@@ -1,0 +1,36 @@
+{
+   "scripts": {
+      "create-db-and-migrate": "node createDatabase.js && npx sequelize-cli db:migrate",
+      "start": "nodemon server.js",
+      "db:create": "npx sequelize-cli db:create --config config/config.js",
+      "db:migrate": "npx sequelize-cli db:migrate --config config/config.js",
+      "db:undo": "npx sequelize-cli db:migrate:undo --config config/config.js",
+      "db:undo:all": "npx sequelize-cli db:migrate:undo:all --config config/config.js",
+      "migrate": "npx sequelize-cli db:migrate --config config/config.js",
+      "seed": "npx sequelize-cli db:seed:all --config config/config.js"
+   },
+   "dependencies": {
+      "@azure/storage-blob": "^12.26.0",
+      "bcryptjs": "^2.4.3",
+      "body-parser": "^1.20.3",
+      "cors": "^2.8.5",
+      "dotenv": "^16.4.5",
+      "express": "^4.21.2",
+      "express-validator": "^7.2.1",
+      "fs": "^0.0.1-security",
+      "joi": "^17.13.3",
+      "jsonwebtoken": "^9.0.2",
+      "morgan": "^1.10.0",
+      "multer": "^1.4.5-lts.1",
+      "mysql2": "^3.14.0",
+      "nodemailer": "^6.10.0",
+      "nodemon": "^3.1.7",
+      "path": "^0.12.7",
+      "react-barcode": "^1.6.1",
+      "sequelize": "^6.37.7",
+      "sequelize-cli": "^6.6.2",
+      "umzug": "^3.8.2",
+      "uuid": "^11.1.0",
+      "winston": "^3.15.0"
+   }
+}

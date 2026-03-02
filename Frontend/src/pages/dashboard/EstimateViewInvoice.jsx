@@ -1,0 +1,1029 @@
+// import React, { useEffect, useState, useRef } from 'react';
+// import { useParams, useLocation, useNavigate } from 'react-router-dom';
+// import { FiPrinter, FiArrowLeft, FiDownload } from 'react-icons/fi';
+// import toast from 'react-hot-toast';
+// import { useGetEstimateByIdQuery } from '../../store/api/estimateApi';
+// import { useGetProductsQuery } from '../../store/api/productApi';
+// import { useGetCategoriesQuery } from '../../store/api/categoryApi';
+// import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
+// import html2pdf from 'html2pdf.js';
+
+// const EstimateViewInvoice = () => {
+//   const params = useParams();
+//   const { estimateId } = params;
+//   const location = useLocation();
+//   const navigate = useNavigate();
+//   const [invoiceData, setInvoiceData] = useState(null);
+//   const [isDownloading, setIsDownloading] = useState(false);
+//   const componentRef = useRef();
+//   const previousEstimateIdRef = useRef(null);
+  
+//   // Extract estimate ID from path manually as backup
+//   const pathSegments = location.pathname.split('/');
+//   const estimateIdFromPath = pathSegments[pathSegments.length - 1];
+  
+//   // Use the most reliable estimate ID source
+//   const effectiveEstimateId = estimateId || estimateIdFromPath;
+  
+//   // Query for getting estimate details
+//   const { data: estimateData, isLoading: isLoadingEstimate, refetch } = useGetEstimateByIdQuery(effectiveEstimateId, {
+//     skip: !effectiveEstimateId,
+//     refetchOnMountOrArgChange: true,
+//     forceRefetch: true
+//   });
+
+//   // Query for getting products
+//   const { data: productsData } = useGetProductsQuery();
+
+//   // Query for getting categories
+//   const { data: categoriesData } = useGetCategoriesQuery();
+
+//   // Query for getting subcategories
+//   const { data: subcategoriesData } = useGetSubcategoriesQuery();
+
+//   // Clear invoice data when estimateId changes
+//   useEffect(() => {
+//     if (previousEstimateIdRef.current !== effectiveEstimateId) {
+//       setInvoiceData(null);
+//       previousEstimateIdRef.current = effectiveEstimateId;
+      
+//       if (effectiveEstimateId) {
+//         refetch();
+//       }
+//     }
+//   }, [effectiveEstimateId, refetch]);
+ 
+//   useEffect(() => {
+//     const loadInvoiceData = async () => {
+//       try {
+//         if (estimateData && productsData && categoriesData && subcategoriesData) {
+//           // Format date correctly
+//           const estimateDate = new Date(estimateData.estimate_date);
+//           const formattedDate = estimateDate.toLocaleDateString('en-US', {
+//             month: 'long',
+//             day: 'numeric',
+//             year: 'numeric'
+//           });
+
+//           // Get store data with proper fallbacks
+//           let storeData = {
+//             name: 'Jewelry Palace',
+//             address: '456 Jewelry Lane, Gold City, India',
+//             phone: '+91 1234567890',
+//             gst: 'GSTIN12345678901'
+//           };
+
+//           if (estimateData.Store) {
+//             storeData = {
+//               name: estimateData.Store.store_name || storeData.name,
+//               address: estimateData.Store.address || storeData.address,
+//               phone: estimateData.Store.phone || storeData.phone,
+//               gst: estimateData.Store.gst_number || estimateData.Store.gst || storeData.gst
+//             };
+//           }
+          
+//           // Transform estimate data into invoice format
+//           const transformedData = {
+//             invoice_id: estimateData.estimate_number || estimateData.estimate_id,
+//             estimate_id: estimateData.estimate_id,
+//             date: formattedDate,
+//             validity_days: estimateData.validity_days,
+//             customer: {
+//               name: estimateData.Customer?.name || 'Unknown Customer',
+//               mobile: estimateData.Customer?.phone || 'N/A',
+//               email: estimateData.Customer?.email || 'N/A',
+//               address: estimateData.Customer?.address || 'Address not provided',
+//             },
+//             items: (estimateData.EstimateItems || []).map(item => {
+//               // Find matching product from productsData
+//               const matchingProduct = productsData.results.find(p => p.product_id === item.product_id);
+              
+//               const totalPrice = parseFloat(item.item_price || 0);
+//               const unitPrice = parseFloat(item.rate_per_gram || 0);
+              
+//               return {
+//                 id: item.estimate_item_id,
+//                 name: matchingProduct?.product_name || 'Unknown Product',
+//                 quantity: parseInt(item.quantity || 1),
+//                 weight: parseFloat(item.weight || 0),
+//                 purity: (item.purity_percentage || 0) + '%',
+//                 fine_weight: parseFloat(item.fine_weight || 0),
+//                 price: totalPrice,
+//                 hsn_code: matchingProduct?.hsn_code || item.hsn_code || 'N/A',
+//                 product_code: matchingProduct?.product_code || 'N/A',
+//                 rate_per_gram: parseFloat(item.rate_per_gram || 0),
+//                 making_charges: parseFloat(item.making_charges || 0),
+//                 stone_charges: parseFloat(item.stone_charges || 0),
+//                 wastage_percentage: parseFloat(item.wastage_percentage || 0),
+//                 wastage_amount: parseFloat(item.wastage_amount || 0),
+//                 gst_percentage: parseFloat(item.gst_percentage || 0),
+//                 gst_amount: parseFloat(item.gst_amount || 0),
+//                 unit_price: unitPrice,
+//                 total_price: totalPrice,
+//               };
+//             }),
+//             payment: {
+//               subtotal: parseFloat(estimateData.total_amount || 0),
+//               discount: parseFloat(estimateData.discount_amount || 0),
+//               exchangeValue: (estimateData.ExchangeProduct || []).reduce((sum, item) => sum + parseFloat(item.value || 0), 0),
+//               total: parseFloat(estimateData.final_amount || 0),
+//               mode: estimateData.payment_mode || 'Cash',
+//               is_credit: !!estimateData.is_credit,
+//               initial_payment: estimateData.CreditLedger?.[0]?.paid_amount ? 
+//                 parseFloat(estimateData.CreditLedger[0].paid_amount) : 0,
+//               balance_due: estimateData.CreditLedger?.[0]?.balance_amount ? 
+//                 parseFloat(estimateData.CreditLedger[0].balance_amount) : 0,
+//             },
+//             store: storeData,
+//             exchange_products: (estimateData.ExchangeProduct || []).map(item => ({
+//               name: item.exchange_product_name || 'Exchange Item',
+//               category_id: item.category_id,
+//               subcategory_id: item.subcategory_id,
+//               weight: parseFloat(item.weight || 0),
+//               value: parseFloat(item.value || 0),
+//             })),
+//           };
+          
+//           setInvoiceData(transformedData);
+          
+//           if (!transformedData.items || transformedData.items.length === 0) {
+//             toast.error('No items found in this estimate');
+//           }
+//         } else {
+//           toast.error('Estimate data not found');
+//           navigate('/estimateslist');
+//         }
+//       } catch (error) {
+//         console.error('Error loading estimate data:', error);
+//         toast.error('Failed to load estimate data');
+//         navigate('/estimateslist');
+//       }
+//     };
+
+//     if (estimateData) {
+//       loadInvoiceData();
+//     }
+//   }, [navigate, effectiveEstimateId, estimateData, productsData]);
+ 
+//   const handlePrint = () => {
+//     const printWindow = window.open('', '_blank');
+//     const invoiceContent = componentRef.current.cloneNode(true);
+//     const hiddenElements = invoiceContent.querySelectorAll('.print\\:hidden');
+//     hiddenElements.forEach(el => el.remove());
+    
+//     printWindow.document.write(`
+//       <html>
+//         <head>
+//           <title>Estimate #${invoiceData?.invoice_id || effectiveEstimateId}</title>
+//           <style>
+//             body {
+//               font-family: Arial, sans-serif;
+//               padding: 20px;
+//               margin: 0;
+//               background: white;
+//             }
+//             .invoice-content {
+//               max-width: 210mm;
+//               margin: 0 auto;
+//               padding: 10mm;
+//             }
+//             table {
+//               width: 100%;
+//               border-collapse: collapse;
+//             }
+//             th, td {
+//               padding: 4px 8px;
+//               border: 1px solid #000;
+//               font-size: 12px;
+//             }
+//             th {
+//               background-color: #f4f4f4;
+//               font-weight: bold;
+//               text-align: left;
+//             }
+//             @page {
+//               size: A4 landscape;
+//               margin: 10mm;
+//             }
+//           </style>
+//         </head>
+//         <body>
+//           <div class="invoice-content">
+//             ${invoiceContent.innerHTML}
+//           </div>
+//         </body>
+//       </html>
+//     `);
+    
+//     printWindow.document.close();
+//     printWindow.focus();
+    
+//     setTimeout(() => {
+//       printWindow.print();
+//     }, 500);
+//   };
+ 
+//   const handleBack = () => {
+//     navigate('/estimateslist');
+//   };
+ 
+//   const handleDownloadPDF = () => {
+//     setIsDownloading(true);
+//     const element = componentRef.current;
+//     const opt = {
+//       margin: [10, 10, 10, 10],
+//       filename: `Estimate-${invoiceData?.invoice_id || effectiveEstimateId}.pdf`,
+//       image: { type: 'jpeg', quality: 0.98 },
+//       html2canvas: {
+//         scale: 2,
+//         useCORS: true,
+//         letterRendering: true,
+//         scrollY: 0
+//       },
+//       jsPDF: {
+//         unit: 'mm',
+//         format: 'a4',
+//         orientation: 'landscape'
+//       }
+//     };
+ 
+//     const downloadButton = document.querySelector('.download-button');
+//     if (downloadButton) {
+//       downloadButton.style.display = 'none';
+//     }
+ 
+//     html2pdf().set(opt).from(element).save().then(() => {
+//       if (downloadButton) {
+//         downloadButton.style.display = 'flex';
+//       }
+//       toast.success('PDF downloaded successfully!');
+//       setTimeout(() => {
+//         setIsDownloading(false);
+//         navigate('/estimateslist');
+//       }, 3000);
+//     }).catch(error => {
+//       console.error('PDF generation failed:', error);
+//       toast.error('Failed to download PDF');
+//       if (downloadButton) {
+//         downloadButton.style.display = 'flex';
+//       }
+//       setIsDownloading(false);
+//     });
+//   };
+ 
+//   if (isLoadingEstimate || !invoiceData) {
+//     return <div className="container mx-auto px-4 py-6">Loading estimate data...</div>;
+//   }
+ 
+//   const totalCGST = invoiceData.items.reduce((sum, item) => {
+//     const gstAmount = parseFloat(item.gst_amount) || 0;
+//     return sum + gstAmount / 2;
+//   }, 0);
+ 
+//   const totalSGST = totalCGST;
+ 
+//   return (
+//     <div className="container mx-auto px-4 py-6">
+//       {isDownloading && (
+//         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+//           <div className="bg-white p-6 rounded-lg shadow-lg text-center">
+//             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+//             <p className="text-gray-700">Downloading PDF...</p>
+//           </div>
+//         </div>
+//       )}
+     
+//       <div className="max-w-4xl mx-auto bg-white" ref={componentRef}>
+//         <div className="p-6 border border-gray-200">
+//           {/* Header */}
+//           <div className="mb-8 text-center">
+//             <h1 className="text-3xl font-bold text-gray-800">{invoiceData.store.name}</h1>
+//             <p className="text-sm text-gray-600">{invoiceData.store.address}</p>
+//             <p className="text-sm text-gray-600">Phone: {invoiceData.store.phone}</p>
+//             <p className="text-sm text-gray-600">Tamil Nadu GSTIN: {invoiceData.store.gst}</p>
+//           </div>
+
+//           {/* Estimate Info */}
+//           <div className="flex justify-between mb-8">
+//             <div>
+//               <h2 className="text-xl font-semibold text-gray-800">Estimate</h2>
+//               <p className="text-sm text-gray-600">Estimate ID: {invoiceData.invoice_id}</p>
+//               {/* <p className="text-sm text-gray-600">Valid for: {invoiceData.validity_days} days</p> */}
+//             </div>
+//             <div className="text-right">
+//               <p className="text-sm text-gray-600">Date: {invoiceData.date}</p>
+//             </div>
+//           </div>
+ 
+//           {/* Customer Details */}
+//           <div className="mb-8">
+//             <h3 className="text-lg font-medium text-gray-700 mb-2">Bill To</h3>
+//             <div className="border p-4 rounded-md">
+//               <p className="text-sm text-gray-600">
+//                 <span className="font-medium">Name:</span> {invoiceData.customer.name}
+//               </p>
+//               <p className="text-sm text-gray-600">
+//                 <span className="font-medium">Mobile:</span> {invoiceData.customer.mobile}
+//               </p>
+//               <p className="text-sm text-gray-600">
+//                 <span className="font-medium">Email:</span> {invoiceData.customer.email}
+//               </p>
+//               <p className="text-sm text-gray-600">
+//                 <span className="font-medium">Address:</span> {invoiceData.customer.address}
+//               </p>
+//             </div>
+//           </div>
+ 
+//           {/* Estimate Items Table */}
+//           <div className="mb-8">
+//             <h3 className="text-lg font-medium text-gray-700 mb-4">Estimate Items</h3>
+//             <div className="overflow-x-auto">
+//               <table className="min-w-full border-collapse table-fixed">
+//                 <thead>
+//                   <tr className="bg-gray-50">
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/6">Item</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">Product Code</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Quantity</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Weight (g)</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Purity</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Fine Weight</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Rate/Gram</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Making Charges</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">GST</th>
+//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">Total</th>
+//                   </tr>
+//                 </thead>
+//                 <tbody>
+//                   {Array.isArray(invoiceData.items) && invoiceData.items.length > 0 ? (
+//                     invoiceData.items.map((item, index) => {
+//                       const cgstPercentage = (Number(item.gst_percentage) || 0) / 2;
+//                       const cgstAmount = (Number(item.gst_amount) || 0) / 2;
+                      
+//                       return (
+//                         <tr key={item.id || index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+//                           <td className="border px-2 py-2 text-sm text-gray-600 truncate">
+//                             {item.name || 'Unknown Product'}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {item.product_code || 'N/A'}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {item.quantity || 1}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {Number(item.weight || 0).toFixed(2)}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {item.purity || 'N/A'}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {Number(item.fine_weight || 0).toFixed(2)}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             ₹{Number(item.rate_per_gram || 0).toFixed(2)}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             ₹{Number(item.making_charges || 0).toFixed(2)}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             CGST: {cgstPercentage.toFixed(2)}%<br />
+//                             SGST: {cgstPercentage.toFixed(2)}%
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             ₹{Number(item.total_price || 0).toFixed(2)}
+//                           </td>
+//                         </tr>
+//                       );
+//                     })
+//                   ) : (
+//                     <tr>
+//                       <td colSpan="10" className="border px-2 py-4 text-sm text-center text-gray-500">
+//                         No items found in this estimate. Please check the estimate details.
+//                       </td>
+//                     </tr>
+//                   )}
+//                 </tbody>
+//               </table>
+//             </div>
+//           </div>
+
+//           {/* Exchange Products Section */}
+//           {invoiceData.exchange_products && invoiceData.exchange_products.length > 0 && (
+//             <div className="mb-8">
+//               <h3 className="text-lg font-medium text-gray-700 mb-4">Exchange Products</h3>
+//               <div className="overflow-x-auto">
+//                 <table className="min-w-full border-collapse table-fixed">
+//                   <thead>
+//                     <tr className="bg-gray-50">
+//                       <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700">Product Name</th>
+//                       <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700">Category</th>
+//                       <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700">Subcategory</th>
+//                       <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700">Weight (g)</th>
+//                       <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700">Value</th>
+//                     </tr>
+//                   </thead>
+//                   <tbody>
+//                     {invoiceData.exchange_products.map((item, index) => {
+//                       // Find matching category and subcategory from the API responses
+//                       const matchingCategory = categoriesData?.results?.find(
+//                         cat => cat.category_id === item.category_id
+//                       );
+//                       const matchingSubcategory = subcategoriesData?.results?.find(
+//                         sub => sub.subcategory_id === item.subcategory_id
+//                       );
+
+//                       console.log('Exchange Item:', {
+//                         item,
+//                         category_id: item.category_id,
+//                         subcategory_id: item.subcategory_id,
+//                         matchingCategory,
+//                         matchingSubcategory,
+//                         categoriesData: categoriesData?.results,
+//                         subcategoriesData: subcategoriesData?.results
+//                       });
+
+//                       return (
+//                         <tr key={index}>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">{item.name}</td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {matchingCategory?.category_name || 'N/A'}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                             {matchingSubcategory?.subcategory_name || 'N/A'}
+//                           </td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">{Number(item.weight).toFixed(2)}</td>
+//                           <td className="border px-2 py-2 text-sm text-gray-600">₹{Number(item.value).toFixed(2)}</td>
+//                         </tr>
+//                       );
+//                     })}
+//                   </tbody>
+//                 </table>
+//               </div>
+//             </div>
+//           )}
+ 
+//           {/* Payment Summary */}
+//           <div className="mb-8">
+//             <h3 className="text-lg font-medium text-gray-700 mb-4">Payment Summary</h3>
+//             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+//               <div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">Subtotal:</span>
+//                   <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.subtotal || 0).toFixed(2)}</span>
+//                 </div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">CGST :</span>
+//                   <span className="text-sm text-gray-600">₹{totalCGST.toFixed(2)}</span>
+//                 </div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">SGST :</span>
+//                   <span className="text-sm text-gray-600">₹{totalSGST.toFixed(2)}</span>
+//                 </div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">Discount:</span>
+//                   <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.discount || 0).toFixed(2)}</span>
+//                 </div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">Exchange Value:</span>
+//                   <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.exchangeValue || 0).toFixed(2)}</span>
+//                 </div>
+//                 <div className="flex justify-between py-2 font-bold">
+//                   <span className="text-sm text-gray-700">Total:</span>
+//                   <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.total || 0).toFixed(2)}</span>
+//                 </div>
+//               </div>
+//               <div>
+//                 <div className="flex justify-between py-2 border-b">
+//                   <span className="text-sm font-medium text-gray-700">Payment Mode:</span>
+//                   <span className="text-sm text-gray-600">{invoiceData.payment.mode}</span>
+//                 </div>
+//                 {invoiceData.payment.is_credit && (
+//                   <>
+//                     <div className="flex justify-between py-2 border-b">
+//                       <span className="text-sm font-medium text-gray-700">Initial Payment:</span>
+//                       <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.initial_payment || 0).toFixed(2)}</span>
+//                     </div>
+//                     <div className="flex justify-between py-2 border-b">
+//                       <span className="text-sm font-medium text-gray-700">Balance Due:</span>
+//                       <span className="text-sm text-gray-600">₹{Number(invoiceData.payment.balance_due || 0).toFixed(2)}</span>
+//                     </div>
+//                   </>
+//                 )}
+//               </div>
+//             </div>
+//           </div>
+ 
+//           {/* Action Buttons */}
+//           <div className="flex justify-end mt-6 print:hidden">
+//             <button
+//               onClick={handleBack}
+//               className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+//             >
+//               <FiArrowLeft className="mr-2" /> Back to List
+//             </button>
+//             <button
+//               onClick={handlePrint}
+//               className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+//             >
+//               <FiPrinter className="mr-2" /> Print Estimate
+//             </button>
+//             <button
+//               onClick={handleDownloadPDF}
+//               className="download-button flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+//               disabled={isDownloading}
+//             >
+//               <FiDownload className="mr-2" /> {isDownloading ? 'Processing...' : 'Download PDF'}
+//             </button>
+//           </div>
+ 
+//           {/* Footer */}
+//           <div className="text-center text-sm text-gray-600 mt-8">
+//             <p className="font-bold mb-2">Thank You for Your Business!</p>
+//             <p>This estimate is valid for {invoiceData.validity_days} days from the date of issue.</p>
+//             <p>Please contact us at {invoiceData.store.phone} for any queries.</p>
+//           </div>
+//         </div>
+//       </div>
+ 
+//       {/* Print-specific styles */}
+//       <style>
+//         {`
+//         @media print {
+//           .print\\:hidden {
+//             display: none;
+//           }
+//           body {
+//             background: white;
+//             margin: 0;
+//             padding: 0;
+//           }
+//           .container {
+//             margin: 0;
+//             padding: 10mm;
+//             width: 100%;
+//             max-width: 297mm;
+//             min-height: 210mm;
+//             box-sizing: border-box;
+//           }
+//           .border {
+//             border: 1px solid #000 !important;
+//           }
+//           .shadow-sm {
+//             box-shadow: none;
+//           }
+//           .rounded-md {
+//             border-radius: 0;
+//           }
+//           @page {
+//             size: A4 landscape;
+//             margin: 10mm;
+//           }
+//           table {
+//             width: 100% !important;
+//             table-layout: fixed !important;
+//           }
+//           th, td {
+//             padding: 4px !important;
+//             font-size: 10pt !important;
+//           }
+//         }
+//         `}
+//       </style>
+//     </div>
+//   );
+// };
+ 
+// export default EstimateViewInvoice; 
+
+
+
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { FiPrinter, FiDownload, FiArrowLeft } from 'react-icons/fi';
+import html2pdf from 'html2pdf.js';
+import { useGetEstimateByIdQuery, useGetStoreByIdQuery } from '../../store/api/estimateApi';
+import { useGetProductsQuery } from '../../store/api/productApi';
+import { useGetStoresQuery } from '../../store/api/storeApi';
+
+const EstimateViewInvoice = () => {
+  const { estimateId } = useParams();
+  const navigate = useNavigate();
+  const invoiceRef = useRef();
+  const [invoice, setInvoice] = useState(null);
+  
+  // Fetch estimate data by ID
+  const { data: estimateData, isLoading } = useGetEstimateByIdQuery(estimateId, {
+    skip: !estimateId,
+    refetchOnMountOrArgChange: true,
+    forceRefetch: true,
+  });
+
+  // Fetch all stores
+  const { data: storesData, isLoading: isStoresLoading } = useGetStoresQuery();
+  const stores = storesData?.results || storesData || [];
+
+  // Fetch store details by store_id (from estimateData)
+  const storeId = estimateData?.store_id;
+  const foundStore = stores.find(s => s.store_id === storeId);
+  const { data: storeData, isLoading: isStoreLoading } = useGetStoreByIdQuery(storeId, { skip: !storeId });
+
+  // Fetch all products
+  const { data: productsData } = useGetProductsQuery();
+  const products = productsData?.results || productsData || [];
+ 
+  useEffect(() => {
+    if (estimateData) {
+      // Customer mapping
+      const customer = estimateData.customer || estimateData.Customer || {};
+      // Items mapping
+      const items = (estimateData.items || estimateData.EstimateItems || []).map(item => {
+        const product = products.find(p => p.product_id === item.product_id);
+        return {
+          ...item,
+          name: product?.product_name || item.product_name || 'Unknown Product',
+          hsn_code: item.hsn_code || '-',
+          quantity: item.quantity || 0,
+          weight: item.weight || 0,
+          purity: item.purity || item.purity_percentage || '-',
+          rate_per_gram: item.rate_per_gram || 0,
+          value_added: item.value_added || item.making_charges || '-',
+          gst_percentage: item.gst_percentage || 0,
+          price: item.price || item.total_price || item.item_price || 0,
+        };
+      });
+      // Exchange products mapping
+      let exchangeProducts = estimateData.exchangeProducts || estimateData.exchange_products || estimateData.ExchangeProduct || [];
+      exchangeProducts = exchangeProducts.map(item => ({
+        exchange_product_name: item.exchange_product_name || item.name || '-',
+        weight: item.weight || 0,
+        value: item.value || 0,
+      }));
+      // Payment mapping
+      const subtotal = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+      const discount = parseFloat(estimateData.discount_amount) || 0;
+      const exchangeValue = exchangeProducts.reduce((sum, item) => sum + (parseFloat(item.value) || 0), 0);
+      const total = subtotal - discount - exchangeValue;
+      const initialPayment = estimateData.CreditLedger && estimateData.CreditLedger.length > 0
+        ? parseFloat(estimateData.CreditLedger[0].paid_amount) || 0
+        : 0;
+      const balanceDue = estimateData.CreditLedger && estimateData.CreditLedger.length > 0
+        ? parseFloat(estimateData.CreditLedger[0].balance_amount) || 0
+        : 0;
+      const payment = {
+        subtotal,
+        discount,
+        exchangeValue,
+        total,
+        mode: estimateData.payment_mode || '-',
+        initial_payment: initialPayment,
+        is_credit: estimateData.is_credit || false,
+        balance_due: balanceDue,
+      };
+      setInvoice({
+        ...estimateData,
+        store: foundStore || {},
+        customer: {
+          name: customer.name || '-',
+          mobile: customer.mobile || customer.phone || '-',
+          address: customer.address || '-',
+        },
+        items,
+        exchangeProducts,
+        payment,
+        date: estimateData.estimate_date || estimateData.date || '-',
+        estimate_id: estimateData.estimate_id,
+        estimate_number: estimateData.estimate_number,
+        invoice_id: estimateData.estimate_number || estimateData.invoice_id || estimateData.estimate_id,
+      });
+    }
+  }, [estimateData, foundStore, products]);
+
+  if (isLoading || !invoice) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-gray-500">Loading estimate...</div>
+      </div>
+    );
+  }
+
+  const formatCurrency = (amount) => {
+    amount = parseFloat(amount) || 0;
+    return amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
+  };
+ 
+  const handlePrint = () => {
+    window.print();
+  };
+ 
+  const handleDownloadPDF = () => {
+    if (!invoiceRef.current) return;
+    
+    const opt = {
+      margin: [0.5, 0.5, 0.5, 0.5],
+      filename: `${invoice.estimate_id || invoice.invoice_id || 'Estimate'}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { 
+        scale: 2,
+        useCORS: true,
+        letterRendering: true,
+        allowTaint: false
+      },
+      jsPDF: { 
+        unit: 'in', 
+        format: 'a4', 
+        orientation: 'portrait',
+        compress: true
+      },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    html2pdf()
+      .set(opt)
+      .from(invoiceRef.current)
+      .save();
+  };
+
+  // Calculate GST, CGST, SGST
+  const totalGST = (invoice.items?.reduce((sum, item) => sum + (parseFloat(item.gst_amount) || 0), 0)) || 0;
+  const cgst = totalGST / 2;
+  const sgst = totalGST / 2;
+
+  // Add a date formatting helper
+  const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('en-IN') : '-';
+ 
+  return (
+    <>
+      {/* Print Styles */}
+      <style jsx>{`
+        @media print {
+          @page {
+            size: A4;
+            margin: 0.5in;
+          }
+          
+          body {
+            -webkit-print-color-adjust: exact;
+            color-adjust: exact;
+          }
+          
+          .print-container {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+          }
+          
+          .print-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 10px !important;
+          }
+          
+          .print-table th,
+          .print-table td {
+            padding: 4px !important;
+            font-size: 10px !important;
+            border: 1px solid #000 !important;
+            word-wrap: break-word !important;
+            max-width: none !important;
+          }
+          
+          .print-header {
+            margin-bottom: 15px !important;
+          }
+          
+          .print-summary {
+            width: 40% !important;
+            float: right !important;
+            margin-top: 10px !important;
+          }
+          
+          .no-break {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+          }
+        }
+      `}</style>
+
+      <div className="bg-[#fffbe6] min-h-screen py-8 print:bg-white print:py-0">
+        {/* Header (Hidden in Print) */}
+        <div className="print:hidden flex justify-between items-center max-w-4xl mx-auto mb-6 px-4">
+          <button
+            className="flex items-center text-gray-600 hover:text-primary-700"
+            onClick={() => navigate('/estimateslist')}
+          >
+            <FiArrowLeft className="mr-2" /> Back to Estimates
+          </button>
+          <div className="flex gap-4">
+            <button
+              className="flex items-center bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded shadow"
+              onClick={handlePrint}
+            >
+              <FiPrinter className="mr-2" /> Print
+            </button>
+            <button
+              className="flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow"
+              onClick={handleDownloadPDF}
+            >
+              <FiDownload className="mr-2" /> Download PDF
+            </button>
+          </div>
+        </div>
+
+        {/* Invoice Content */}
+        <div
+          ref={invoiceRef}
+          className="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 print:shadow-none print:p-0 border border-yellow-300 print:border-none print-container"
+          style={{ fontFamily: 'Arial, sans-serif' }}
+        >
+          {/* Branding */}
+          <div className="flex justify-between items-start border-b-2 border-yellow-400 pb-4 mb-4 print-header no-break">
+            <div className="flex-1">
+              {isStoreLoading ? (
+                <div className="text-gray-500">Loading store info...</div>
+              ) : (
+                <>
+                  <h1 className="text-2xl font-bold text-yellow-700 mb-2 print:text-xl">
+                    {storeData?.store_name || 'Store Name'}
+                  </h1>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p>{storeData?.address || foundStore?.address || 'Address'}</p>
+                    <p>Phone: {foundStore?.phone || storeData?.phone || '-'}</p>
+                    <p>GSTIN: {foundStore?.GSTIN || storeData?.GSTIN || '-'}</p>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Invoice Info & Customer Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 no-break">
+            {/* Left Side - Invoice Info */}
+            <div>
+              <div className="text-lg font-bold text-gray-800 mb-2">
+                {invoice.estimate_number ? `Estimate #${invoice.estimate_number}` : 'Estimate'}
+              </div>
+              <div className="text-sm text-gray-600 space-y-1">
+                <div>Date: {formatDate(invoice.date)}</div>
+                {invoice.validUntil && (
+                  <div>Valid Until: {invoice.validUntil}</div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Side - Customer & Payment Info */}
+            <div>
+              <div className="mb-4">
+                <div className="font-semibold text-gray-700 mb-2">Billed To:</div>
+                <div className="text-sm space-y-1">
+                  <div className="font-bold">{invoice.customer?.name}</div>
+                  <div>{invoice.customer?.mobile}</div>
+                  {invoice.customer?.address && invoice.customer.address !== 'Address will appear here' && (
+                    <div>{invoice.customer.address}</div>
+                  )}
+                </div>
+              </div>
+              
+              <div className="text-sm space-y-1">
+                <div><span className="font-semibold">Payment Mode:</span> {invoice.payment?.mode}</div>
+                {invoice.payment?.is_credit && invoice.payment?.initial_payment !== undefined && (
+                  <div><span className="font-semibold">Initial Payment:</span> {formatCurrency(invoice.payment?.initial_payment)}</div>
+                )}
+              </div>
+            </div>
+          </div>
+ 
+          {/* Items Table */}
+          <div className="mb-6 no-break">
+            <div className="overflow-x-auto">
+              <table className="w-full border border-gray-300 text-xs print-table">
+                <thead className="bg-yellow-100">
+                  <tr>
+                    <th className="p-2 border border-gray-300 text-center">#</th>
+                    <th className="p-2 border border-gray-300">Item</th>
+                    <th className="p-2 border border-gray-300">HSN</th>
+                    <th className="p-2 border border-gray-300">Qty</th>
+                    <th className="p-2 border border-gray-300">Wt(g)</th>
+                    <th className="p-2 border border-gray-300">Purity</th>
+                    <th className="p-2 border border-gray-300">Rate/g</th>
+                    <th className="p-2 border border-gray-300">VA</th>
+                    <th className="p-2 border border-gray-300">GST</th>
+                    <th className="p-2 border border-gray-300">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {invoice.items?.map((item, idx) => (
+                    <tr key={item.id || idx}>
+                      <td className="p-2 border border-gray-300 text-center text-xs">{idx + 1}</td>
+                      <td className="p-2 border border-gray-300 text-xs" style={{ maxWidth: '120px', wordWrap: 'break-word' }}>
+                        {item.name}
+                      </td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">{item.hsn_code || '-'}</td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">{item.quantity}</td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">{item.weight}</td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">{item.purity}</td>
+                      <td className="p-2 border border-gray-300 text-xs text-right">
+                        ₹{(parseFloat(item.rate_per_gram) || 0).toFixed(0)}
+                      </td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">
+                        {item.value_added ? `${item.value_added}%` : '-'}
+                      </td>
+                      <td className="p-2 border border-gray-300 text-xs text-center">
+                        {item.gst_percentage ? `${item.gst_percentage}%` : '-'}
+                      </td>
+                      <td className="p-2 border border-gray-300 text-xs text-right">
+                        {formatCurrency(item.price || item.total_price || 0)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Exchange Items */}
+          {invoice.exchangeProducts?.length > 0 && (
+            <div className="mb-6 no-break">
+              <div className="font-semibold text-gray-700 mb-2 text-sm">Exchange Products:</div>
+              <div className="overflow-x-auto">
+                <table className="w-full border border-gray-300 text-xs print-table">
+                  <thead className="bg-yellow-50">
+                    <tr>
+                      <th className="p-2 border border-gray-300">Item</th>
+                      <th className="p-2 border border-gray-300">Weight (g)</th>
+                      <th className="p-2 border border-gray-300">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoice.exchangeProducts.map((item, idx) => (
+                      <tr key={item.id || idx}>
+                        <td className="p-2 border border-gray-300 text-xs">{item.exchange_product_name}</td>
+                        <td className="p-2 border border-gray-300 text-xs text-center">{item.weight}</td>
+                        <td className="p-2 border border-gray-300 text-xs text-right">{formatCurrency(item.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+ 
+          {/* Summary */}
+          <div className="flex justify-end mb-6 no-break">
+            <div className="w-full md:w-1/2 bg-yellow-50 rounded p-4 border border-yellow-200 print-summary">
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="font-medium">Subtotal:</span>
+                  <span>{formatCurrency(invoice.payment?.subtotal)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">Discount:</span>
+                  <span>{formatCurrency(invoice.payment?.discount)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">Exchange Value:</span>
+                  <span>{formatCurrency(invoice.payment?.exchangeValue)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">CGST:</span>
+                  <span>{formatCurrency(cgst)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">SGST:</span>
+                  <span>{formatCurrency(sgst)}</span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-yellow-300 font-bold text-base">
+                  <span>Total:</span>
+                  <span>{formatCurrency(invoice.payment?.total)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Terms & Footer */}
+          <div className="mt-8 pt-4 border-t border-gray-200 no-break">
+            <div className="text-yellow-700 font-semibold text-sm text-center mb-6">Thank you for your interest!</div>
+            
+            {/* Signature Area */}
+            <div className="flex justify-between mt-8">
+              <div className="text-center">
+                <div className="border-t border-gray-400 w-48 mb-2"></div>
+                <div className="text-sm text-gray-600">Customer Signature</div>
+              </div>
+              <div className="text-center">
+                <div className="border-t border-gray-400 w-48 mb-2"></div>
+                <div className="text-sm text-gray-600">Authorized Signature</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+ 
+export default EstimateViewInvoice;

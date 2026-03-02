@@ -1,0 +1,25 @@
+<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background elegant circle -->
+  <circle cx="150" cy="100" r="70" fill="#F9F5E9" stroke="#D4AF37" stroke-width="2" />
+  
+  <!-- Central diamond -->
+  <path d="M150 40 L190 100 L150 160 L110 100 Z" fill="#D4AF37" stroke="#FFF" stroke-width="1"/>
+  
+  <!-- Diamond facets -->
+  <path d="M150 40 L190 100 L150 100 Z" fill="#F1E5AC" stroke="#FFF" stroke-width="0.5"/>
+  <path d="M150 40 L110 100 L150 100 Z" fill="#E5D292" stroke="#FFF" stroke-width="0.5"/>
+  <path d="M110 100 L150 160 L150 100 Z" fill="#BF9B30" stroke="#FFF" stroke-width="0.5"/>
+  <path d="M190 100 L150 160 L150 100 Z" fill="#A88A29" stroke="#FFF" stroke-width="0.5"/>
+  
+  <!-- Sparkle effects -->
+  <circle cx="130" cy="60" r="2" fill="white" />
+  <circle cx="170" cy="70" r="3" fill="white" />
+  <circle cx="145" cy="130" r="2.5" fill="white" />
+  
+  <!-- Decorative ring around diamond -->
+  <circle cx="150" cy="100" r="85" fill="none" stroke="#D4AF37" stroke-width="1" stroke-dasharray="2,3" />
+  
+  <!-- Small accent diamonds -->
+  <path d="M80 100 L90 85 L100 100 L90 115 Z" fill="#D4AF37" stroke="#FFF" stroke-width="0.5"/>
+  <path d="M200 100 L210 85 L220 100 L210 115 Z" fill="#D4AF37" stroke="#FFF" stroke-width="0.5"/>
+</svg>

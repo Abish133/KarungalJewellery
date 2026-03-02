@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-gold-lightest: #FFF6D9;
+  --color-gold-lighter: #FFE7A0;
+  --color-gold-light: #F5D77F;
+  --color-gold: #D4AF37;
+  --color-gold-dark: #BF9B30;
+  --color-gold-darker: #A88A29;
+  --color-gold-darkest: #8C7224;
+  
+  --color-primary: #4F46E5;
+  --color-primary-light: #818CF8;
+  --color-primary-dark: #4338CA;
+  
+  --luxury-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.15), 0 8px 10px -6px rgba(212, 175, 55, 0.1);
+  --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-luxury-cream text-luxury-charcoal antialiased;
+  }
+  h1 {
+    @apply font-heading text-3xl md:text-4xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply font-heading text-2xl md:text-3xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply font-heading text-xl md:text-2xl font-medium tracking-tight;
+  }
+  h4 {
+    @apply font-display text-lg md:text-xl font-medium;
+  }
+  h5 {
+    @apply font-display text-base md:text-lg font-medium;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex justify-center items-center px-4 py-2.5 
+           text-sm font-medium rounded-md shadow-sm focus:outline-none 
+           focus:ring-2 focus:ring-offset-1 transition-all duration-200;
+  }
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+  }
+  .btn-secondary {
+    @apply bg-white text-luxury-charcoal border border-gray-200 
+           hover:border-gray-300 hover:bg-gray-50 focus:ring-primary-500;
+  }
+  .btn-gold {
+    @apply bg-gradient-luxury text-white border-0 
+           hover:shadow-gold focus:ring-gold transition-all;
+  }
+  .btn-outline-gold {
+    @apply bg-transparent text-gold-dark border border-gold 
+           hover:bg-gold-lightest focus:ring-gold;
+  }
+  .input-field {
+    @apply block w-full px-4 py-3 border border-gray-200 rounded-md 
+           shadow-sm placeholder-gray-400 focus:outline-none focus:ring-gold-light 
+           focus:border-gold-light sm:text-sm transition-all duration-200;
+  }
+  .card {
+    @apply bg-white rounded-lg shadow-card p-6 border border-gray-100;
+  }
+  .card-luxury {
+    @apply bg-white rounded-lg shadow-luxury p-6 border border-gold-lightest;
+  }
+  .animate-fade-in {
+    @apply opacity-0 animate-[fadeIn_0.5s_ease-in-out_forwards];
+  }
+  .table-container {
+    @apply overflow-x-auto relative shadow-card rounded-lg border border-gray-100;
+  }
+  .data-table {
+    @apply min-w-full divide-y divide-gray-200;
+  }
+  .data-table th {
+    @apply px-6 py-3.5 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
+  }
+  .data-table td {
+    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-600;
+  }
+  .data-table tr {
+    @apply hover:bg-gold-lightest/30 transition-colors duration-150;
+  }
+  .section-title {
+    @apply text-xl font-heading font-medium text-luxury-charcoal pb-1 border-b border-gold/30 mb-4;
+  }
+  .luxury-divider {
+    @apply h-0.5 w-full bg-gradient-luxury rounded-full my-4 opacity-80;
+  }
+  .text-gold {
+    color: var(--color-gold);
+  }
+  .text-gold-light {
+    color: var(--color-gold-light);
+  }
+  .text-gold-dark {
+    color: var(--color-gold-dark);
+  }
+  .bg-gold {
+    background-color: var(--color-gold);
+  }
+  .bg-gold-light {
+    background-color: var(--color-gold-light);
+  }
+  .bg-gold-gradient {
+    @apply bg-gradient-luxury;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ScrollBar styling */
+::-webkit-scrollbar {
+  @apply w-2 h-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-luxury-cream rounded;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gold-lighter rounded hover:bg-gold-light;
+}
+
+/* Glassy effect elements */
+.glass-panel {
+  @apply backdrop-blur-sm bg-white/70 border border-white/20;
+}
+
+/* Highlight effect for luxury elements */
+.gold-highlight {
+  @apply relative;
+}
+
+.gold-highlight::after {
+  content: '';
+  @apply absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-luxury;
+  transition: width 0.3s ease;
+}
+
+.gold-highlight:hover::after {
+  @apply w-full;
+}

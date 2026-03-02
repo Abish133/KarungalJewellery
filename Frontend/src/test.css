@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Test explicit classes */
+.bg-gray-50-test {
+  background-color: #F9FAFB;
+}
+
+.text-gray-500-test {
+  color: #6B7280;
+} 
