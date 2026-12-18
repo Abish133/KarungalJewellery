@@ -2455,17 +2455,8 @@ const UpdateEstimatePage = () => {
                       <button
                         type="button"
                         className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-md"
-                        onClick={() => {
-                          toast.info('Scanning product code...');
-                          setTimeout(() => {
-                            const randomProduct = productOptions[Math.floor(Math.random() * productOptions.length)];
-                            if (randomProduct) {
-                              updateEstimateItem(index, 'product_code', randomProduct.product_code);
-                              updateEstimateItem(index, 'product_id', randomProduct.value);
-                              toast.success(`Product scanned: ${randomProduct.label}`);
-                            }
-                          }, 1000);
-                        }}
+                        title="Put the cursor in the code box to scan"
+                        onClick={(e) => e.currentTarget.parentElement.querySelector('input')?.focus()}
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

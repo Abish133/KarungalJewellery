@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
+  tagTypes: ['Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -162,6 +162,75 @@ export const opsApi = createApi({
       invalidatesTags: ['PurchaseReturns', 'Reports'],
     }),
 
+    // ---- piece tags
+    getPieces: builder.query({
+      query: (params = {}) => ({ url: '/stockdetail/pieces', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Pieces'],
+    }),
+    generatePieces: builder.mutation({
+      query: (body) => ({ url: '/stockdetail/pieces/generate', method: 'POST', body }),
+      invalidatesTags: ['Pieces'],
+    }),
+    updatePiece: builder.mutation({
+      query: ({ piece_id, ...body }) => ({ url: `/stockdetail/pieces/${piece_id}`, method: 'PUT', body }),
+      invalidatesTags: ['Pieces'],
+    }),
+    lookupPiece: builder.query({
+      query: (code) => `/stockdetail/pieces/lookup/${encodeURIComponent(code)}`,
+      transformResponse: (r) => r?.data,
+      keepUnusedDataFor: 5,
+    }),
+
+    // ---- diamonds / gemstones
+    getStones: builder.query({
+      query: (productIds) => ({ url: '/stockdetail/stones', params: { product_ids: [].concat(productIds).join(',') } }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Stones'],
+    }),
+    saveStones: builder.mutation({
+      query: ({ product_id, ...body }) => ({ url: `/stockdetail/stones/${product_id}`, method: 'PUT', body }),
+      invalidatesTags: ['Stones'],
+    }),
+
+    // ---- old gold, melting, buy-back
+    getOldGold: builder.query({
+      query: (params = {}) => ({ url: '/stockdetail/oldgold', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['OldGold'],
+    }),
+    setOldGoldPurity: builder.mutation({
+      query: ({ exchange_id, purity_percentage }) => ({ url: `/stockdetail/oldgold/${exchange_id}`, method: 'PUT', body: { purity_percentage } }),
+      invalidatesTags: ['OldGold'],
+    }),
+    getMeltBatches: builder.query({
+      query: () => '/stockdetail/melting',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['OldGold'],
+    }),
+    createMeltBatch: builder.mutation({
+      query: (body) => ({ url: '/stockdetail/melting', method: 'POST', body }),
+      invalidatesTags: ['OldGold'],
+    }),
+    receiveMeltBatch: builder.mutation({
+      query: ({ batch_id, ...body }) => ({ url: `/stockdetail/melting/${batch_id}/receive`, method: 'POST', body }),
+      invalidatesTags: ['OldGold'],
+    }),
+    getBuybacks: builder.query({
+      query: () => '/stockdetail/buybacks',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['OldGold'],
+    }),
+    getBuybackLines: builder.query({
+      query: (customerId) => ({ url: '/stockdetail/buybacks/lines', params: { customer_id: customerId } }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['OldGold'],
+    }),
+    createBuyback: builder.mutation({
+      query: (body) => ({ url: '/stockdetail/buybacks', method: 'POST', body }),
+      invalidatesTags: ['OldGold', 'Reports', 'Pieces'],
+    }),
+
     // ---- audit log (admin)
     getAuditLog: builder.query({
       query: (params = {}) => ({ url: '/audit', params }),
@@ -173,6 +242,20 @@ export const opsApi = createApi({
 });
 
 export const {
+  useGetPiecesQuery,
+  useGeneratePiecesMutation,
+  useUpdatePieceMutation,
+  useLazyLookupPieceQuery,
+  useGetStonesQuery,
+  useSaveStonesMutation,
+  useGetOldGoldQuery,
+  useSetOldGoldPurityMutation,
+  useGetMeltBatchesQuery,
+  useCreateMeltBatchMutation,
+  useReceiveMeltBatchMutation,
+  useGetBuybacksQuery,
+  useGetBuybackLinesQuery,
+  useCreateBuybackMutation,
   useGetPurchaseReturnsQuery,
   useGetReturnablePurchaseQuery,
   useCreatePurchaseReturnMutation,

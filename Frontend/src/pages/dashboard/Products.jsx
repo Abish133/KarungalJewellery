@@ -1386,6 +1386,8 @@ import toast from 'react-hot-toast';
 import { hasPermission } from '../../utils/permissions';
 import Barcode from 'react-barcode';
 import { FiEdit2 } from 'react-icons/fi';
+import { GiCutDiamond } from 'react-icons/gi';
+import StonesDrawer from '../../components/StonesDrawer';
 // import { FiX } from 'react-icons/fi';
 
 const Products = () => {
@@ -1426,6 +1428,7 @@ const Products = () => {
 
   const [isModalsOpen, setIsModalsOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [stonesFor, setStonesFor] = useState(null);
 
   const handleUpdateIconClick = (row) => {
     console.log("Selected Product Row: ", row);
@@ -2458,6 +2461,22 @@ const Products = () => {
           </div>
         );
       },
+    },
+    {
+      key: 'stones',
+      header: 'Stones',
+      sortable: false,
+      render: (row) => (
+        <div className="flex items-center justify-center">
+          <button
+            onClick={() => setStonesFor(row)}
+            className="p-1 text-violet-600 hover:text-violet-800 transition-colors rounded-full hover:bg-violet-100"
+            title="Stones & diamonds"
+          >
+            <GiCutDiamond size={18} />
+          </button>
+        </div>
+      ),
     }
   ];
 
@@ -2929,6 +2948,7 @@ const Products = () => {
         product_id={selectedProductId}
         rowData={selectedRow}
       />
+      <StonesDrawer product={stonesFor} onClose={() => setStonesFor(null)} onSaved={refetch} />
     </motion.div>
   );
 };

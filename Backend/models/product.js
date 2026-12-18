@@ -451,6 +451,8 @@ module.exports = (sequelize, DataTypes) => {
       // Check if models exist before setting up associations
       if (models.Inventory) this.hasMany(models.Inventory, { foreignKey: 'product_id' });
       if (models.SaleItems) this.hasMany(models.SaleItems, { foreignKey: 'product_id' });
+      if (models.ProductStone) this.hasMany(models.ProductStone, { foreignKey: 'product_id', as: 'Stones' });
+      if (models.ProductPiece) this.hasMany(models.ProductPiece, { foreignKey: 'product_id', as: 'Pieces' });
       if (models.EstimateItems) this.hasMany(models.EstimateItems, { foreignKey: 'product_id' });
 
       // Self-referential for created_by/updated_by

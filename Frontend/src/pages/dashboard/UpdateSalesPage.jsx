@@ -16,6 +16,7 @@ import {
   useGetRatesQuery,
 } from '../../store/api/salesApi';
 import { priceLine, pickRate } from '../../utils/pricing';
+import { useLazyLookupPieceQuery } from '../../store/api/opsApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
@@ -226,6 +227,8 @@ if (!userId || isNaN(parseInt(userId))) {
             fine_weight: item.fine_weight?.toString() || '0.00',
             rate_per_gram: item.rate_per_gram?.toString() || '0.00',
             rate_basis: item.rate_basis || 'fine',
+        piece_id: item.piece_id || null,
+        huid: item.huid || undefined,
             value_added: item.value_added?.toString() || '0.00',
             discount_amount: item.discount_amount?.toString() || '0.00',
             hsn_code: item.hsn_code || '',
@@ -431,6 +434,10 @@ if (!userId || isNaN(parseInt(userId))) {
           const updatedItem = { ...item, [field]: value };
 
           // If product_id changes, update related fields
+          if (field === 'product_id' && String(item.product_id) !== String(value)) {
+            updatedItem.piece_id = null;
+            updatedItem.huid = '';
+          }
           if (field === 'product_id') {
             const fullProduct = products.find((p) => p.product_id.toString() === value);
             if (fullProduct) {
@@ -540,6 +547,38 @@ if (!userId || isNaN(parseInt(userId))) {
   );
 
   // Add sale item
+
+  // A scanned piece tag (e.g. RING01-003) brings in that one piece: its own weight and HUID
+  const [lookupPiece] = useLazyLookupPieceQuery();
+  const scanPieceTag = async (itemId, code) => {
+    const tag = String(code || '').trim();
+    if (!tag) return;
+    if (products.some((p) => String(p.product_code || '').toLowerCase() === tag.toLowerCase())) return;
+    try {
+      const piece = await lookupPiece(tag).unwrap();
+      if (!piece) return;
+      if (piece.status !== 'In Stock' && !saleItems.some((i) => i.id === itemId && String(i.piece_id) === String(piece.piece_id))) {
+        toast.error(`${piece.tag_code} is ${piece.status === 'Sold' ? 'already sold' : 'not in stock'}`);
+        return;
+      }
+      if (saleItems.some((i) => i.id !== itemId && String(i.piece_id) === String(piece.piece_id))) {
+        toast.error(`${piece.tag_code} is already on this bill`);
+        return;
+      }
+      handleSaleItemChange(itemId, 'product_id', String(piece.product_id));
+      handleSaleItemChange(itemId, 'quantity', '1');
+      handleSaleItemChange(itemId, 'stone_weight', String(piece.stone_weight ?? '0'));
+      handleSaleItemChange(itemId, 'weight', String(piece.gross_weight ?? '0'));
+      handleSaleItemChange(itemId, 'huid', piece.huid || '');
+      handleSaleItemChange(itemId, 'piece_id', piece.piece_id);
+      handleSaleItemChange(itemId, 'product_code', piece.tag_code);
+      toast.success(`Piece ${piece.tag_code} added`);
+    } catch (err) {
+      if (err?.status === 404) toast.error('No product or piece tag with that code');
+      else toast.error(err?.data?.message || 'Could not look up the tag');
+    }
+  };
+
   const addSaleItem = useCallback(() => {
     const newId = saleItems.length > 0 ? Math.max(...saleItems.map((item) => item.id)) + 1 : 1;
     setSaleItems([
@@ -816,6 +855,8 @@ if (!userId || isNaN(parseInt(userId))) {
         fine_weight: parseFloat(item.fine_weight || '0') || 0,
         rate_per_gram: parseFloat(item.rate_per_gram || '0') || 0,
         rate_basis: item.rate_basis || 'fine',
+        piece_id: item.piece_id || null,
+        huid: item.huid || undefined,
         value_added: parseFloat(item.value_added || '0') || 0,
         stone_weight: parseFloat(item.stone_weight || '0') || 0,
         net_weight: parseFloat(item.net_weight || '0') || 0,
@@ -1124,6 +1165,12 @@ if (!userId || isNaN(parseInt(userId))) {
                         className="input-field"
                         placeholder="Enter or scan product code"
                         value={item.product_code}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            scanPieceTag(item.id, e.currentTarget.value);
+                          }
+                        }}
                         onChange={(e) => {
                           const code = e.target.value;
                           handleSaleItemChange(item.id, 'product_code', code);
@@ -1143,25 +1190,8 @@ if (!userId || isNaN(parseInt(userId))) {
                       <button
                         type="button"
                         className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-md"
-                        onClick={() => {
-                          toast.info('Scanning product code...');
-                          setTimeout(() => {
-                            const randomProduct = productOptions[Math.floor(Math.random() * productOptions.length)];
-                            if (randomProduct) {
-                              // Update product_code first
-                              setSaleItems(prevItems => 
-                                prevItems.map(i => 
-                                  i.id === item.id 
-                                    ? {...i, product_code: randomProduct.product_code || ''} 
-                                    : i
-                                )
-                              );
-                              // Then update other product fields
-                              handleSaleItemChange(item.id, 'product_id', randomProduct.value);
-                              toast.success(`Product scanned: ${randomProduct.label}`);
-                            }
-                          }, 1000);
-                        }}
+                        title="Put the cursor in the code box to scan"
+                        onClick={(e) => e.currentTarget.parentElement.querySelector('input')?.focus()}
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

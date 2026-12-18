@@ -1424,6 +1424,10 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       defaultValue: 'fine'
     },
+    piece_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
     quantity: {
       type: DataTypes.INTEGER,
       allowNull: false,

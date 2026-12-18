@@ -63,10 +63,26 @@ const dayBook = wrap('day book', async (req) => {
         AND cl.reference_id=e.estimate_id AND cl.parent_credit_id IS NULL LIMIT 1),0) ELSE e.final_amount END) amount
     FROM estimates e WHERE e.status IN ('Active','Expired') AND e.estimate_date BETWEEN :from AND :to ${storeClause('e', r.storeId)}
     GROUP BY e.payment_mode`, p);
+  // Settlement entries; debit notes (purchase returns) reduce vendor dues without any money moving
   const settlements = await q(`
     SELECT COALESCE(cl.payment_mode,'Cash') mode, cl.reference_type ref, SUM(cl.paid_amount) amount FROM credit_ledgers cl
     WHERE cl.parent_credit_id IS NOT NULL AND cl.is_deleted=0 AND cl.payment_date BETWEEN :from AND :to ${storeClause('cl', r.storeId)}
+      AND NOT (cl.payment_mode IS NULL AND cl.payment_reference LIKE 'DN-%')
     GROUP BY COALESCE(cl.payment_mode,'Cash'), cl.reference_type`, p);
+  const schemePayments = await q(`
+    SELECT sp.payment_mode mode, SUM(sp.amount) amount FROM scheme_payments sp
+    JOIN scheme_members sm ON sm.member_id = sp.member_id
+    WHERE sp.paid_on BETWEEN :from AND :to ${storeClause('sm', r.storeId)} GROUP BY sp.payment_mode`, p);
+  // What was paid when purchases were made (credit purchases: only the amount paid up front)
+  const purchasePaid = await q(`
+    SELECT pu.payment_mode mode,
+      SUM(CASE WHEN pu.is_credit THEN COALESCE((SELECT cl.paid_amount FROM credit_ledgers cl WHERE cl.reference_type='Purchase'
+        AND cl.reference_id=pu.purchase_id AND cl.parent_credit_id IS NULL LIMIT 1),0) ELSE pu.final_amount END) amount
+    FROM purchases pu WHERE pu.deleted_at IS NULL AND pu.purchase_date BETWEEN :from AND :to ${storeClause('pu', r.storeId)}
+    GROUP BY pu.payment_mode`, p);
+  const buybacks = await q(`
+    SELECT b.payment_mode mode, SUM(b.amount) amount FROM buybacks b
+    WHERE b.created_at BETWEEN :from AND :to ${storeClause('b', r.storeId)} GROUP BY b.payment_mode`, p);
   const advances = await q(`
     SELECT a.payment_mode mode, SUM(a.amount) amount FROM advance_receipts a
     WHERE a.receipt_date BETWEEN :from AND :to ${storeClause('a', r.storeId)} GROUP BY a.payment_mode`, p);
@@ -83,20 +99,27 @@ const dayBook = wrap('day book', async (req) => {
   const modes = {};
   const addMode = (rows, key, sign = 1) => rows.forEach((row) => {
     const m = row.mode || 'Cash';
-    modes[m] = modes[m] || { mode: m, sales: 0, estimates: 0, collections: 0, advances: 0, refunds: 0 };
+    modes[m] = modes[m] || { mode: m, sales: 0, estimates: 0, collections: 0, advances: 0, schemes: 0, refunds: 0, buybacks: 0, vendor_paid: 0 };
     modes[m][key] += sign * n(row.amount);
   });
   addMode(salePayments, 'sales');
   addMode(estimatePayments, 'estimates');
-  addMode(settlements, 'collections');
+  addMode(settlements.filter((s) => s.ref !== 'Purchase'), 'collections');
+  addMode(settlements.filter((s) => s.ref === 'Purchase'), 'vendor_paid');
+  addMode(purchasePaid, 'vendor_paid');
   addMode(advances, 'advances');
+  addMode(schemePayments, 'schemes');
   addMode(refunds, 'refunds');
-  const byMode = Object.values(modes).map((m) => ({ ...m, net: n(m.sales + m.estimates + m.collections + m.advances - m.refunds) }));
+  addMode(buybacks, 'buybacks');
+  const byMode = Object.values(modes).map((m) => ({
+    ...m,
+    net: n(m.sales + m.estimates + m.collections + m.advances + m.schemes - m.refunds - m.buybacks - m.vendor_paid),
+  }));
 
   const income = n(finance.find((f) => f.type === 'Income')?.amount);
   const expense = n(finance.find((f) => f.type === 'Expense')?.amount);
-  const totalIn = n(byMode.reduce((t, m) => t + m.sales + m.estimates + m.collections + m.advances, 0) + income);
-  const totalOut = n(byMode.reduce((t, m) => t + m.refunds, 0) + expense + n(purchases.amount));
+  const totalIn = n(byMode.reduce((t, m) => t + m.sales + m.estimates + m.collections + m.advances + m.schemes, 0) + income);
+  const totalOut = n(byMode.reduce((t, m) => t + m.refunds + m.buybacks + m.vendor_paid, 0) + expense);
   const cashRow = byMode.find((m) => m.mode === 'Cash');
 
   return {
@@ -110,7 +133,9 @@ const dayBook = wrap('day book', async (req) => {
       refunds: n(refunds.reduce((t, x) => t + n(x.amount), 0)),
       advances: n(advances.reduce((t, x) => t + n(x.amount), 0)),
       collections: n(settlements.filter((s) => s.ref !== 'Purchase').reduce((t, x) => t + n(x.amount), 0)),
-      vendor_payments: n(settlements.filter((s) => s.ref === 'Purchase').reduce((t, x) => t + n(x.amount), 0)),
+      vendor_payments: n(byMode.reduce((t, m) => t + m.vendor_paid, 0)),
+      scheme_collections: n(schemePayments.reduce((t, x) => t + n(x.amount), 0)),
+      buybacks: n(buybacks.reduce((t, x) => t + n(x.amount), 0)),
       total_in: totalIn,
       total_out: totalOut,
       cash_in_hand_change: n((cashRow ? cashRow.net : 0) + income - expense),

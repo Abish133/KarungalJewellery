@@ -1949,6 +1949,7 @@ const { Op } = require('sequelize');
 const { Customer, Store, RateMaster, Category, ExchangeProduct, EmployeeMaster, Inventory, InventorySettings, Product } = require('../models');
 const { v4: uuidv4 } = require('uuid');
 const { sequelize } = require('../models');
+const { claimPieces, releasePieces } = require('../utils/pieces');
 
 
 // Get model references, with fallbacks for each model
@@ -2281,6 +2282,7 @@ const createSaleWithItemsAndLedger = async (req, res) => {
       }));
 
       const saleItemRecords = await SaleItems.bulkCreate(saleItems, { transaction });
+      await claimPieces(saleItems, saleRecord.sale_id, transaction);
 
       console.log(`Created ${saleItemRecords.length} sale items`);
       Logger.info(`Created ${saleItemRecords.length} sale items`);
@@ -2423,8 +2425,8 @@ const createSaleWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -2989,12 +2991,14 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         }
       }
 
-      // Step 4: Update SaleItem records
+      // Step 4: Update SaleItem records (tagged pieces are released, then claimed again by the new lines)
+      await releasePieces(parsed_sale_id, transaction);
       await SaleItems.destroy({
         where: { sale_id: parsed_sale_id },
         transaction,
       });
 
+      await claimPieces(stampedItems, parsed_sale_id, transaction);
       for (const item of stampedItems) {
         await SaleItems.create(
           {
@@ -3152,8 +3156,8 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -3381,6 +3385,7 @@ const deleteSaleWithItemsAndLedger = async (req, res) => {
       { where: { reference_type: 'Sale', reference_id: parsed_sale_id }, transaction },
     );
 
+    await releasePieces(parsed_sale_id, transaction);
     await sale.update({
       status: 'Cancelled',
       cancel_reason: reason.slice(0, 1000),
@@ -3457,6 +3462,7 @@ const permanentlyDeleteSaleWithItemsAndLedger = async (req, res) => {
           await addStock({ store_id: sale.store_id, product_id: item.product_id, quantity: item.quantity }, transaction);
         }
       }
+      await releasePieces(parsed_sale_id, transaction);
       await models.BillPayment.destroy({ where: { reference_type: 'Sale', reference_id: parsed_sale_id }, transaction });
       await ExchangeProduct.destroy({ where: { sale_id: parsed_sale_id }, transaction });
 

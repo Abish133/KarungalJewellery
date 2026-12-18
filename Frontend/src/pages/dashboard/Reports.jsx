@@ -85,24 +85,28 @@ const DayBook = ({ data }) => {
     { key: 'estimates', header: 'Estimates', num: true, render: (r) => inr(r.estimates) },
     { key: 'collections', header: 'Dues collected', num: true, render: (r) => inr(r.collections) },
     { key: 'advances', header: 'Advances', num: true, render: (r) => inr(r.advances) },
+    { key: 'schemes', header: 'Schemes', num: true, render: (r) => inr(r.schemes || 0) },
     { key: 'refunds', header: 'Refunds', num: true, render: (r) => inr(-r.refunds) },
-    { key: 'net', header: 'Net in', num: true, render: (r) => <b>{inr(r.net)}</b> },
+    { key: 'buybacks', header: 'Buy-backs', num: true, render: (r) => inr(-(r.buybacks || 0)) },
+    { key: 'vendor_paid', header: 'Paid to vendors', num: true, render: (r) => inr(-(r.vendor_paid || 0)) },
+    { key: 'net', header: 'Net', num: true, render: (r) => <b>{inr(r.net)}</b> },
   ];
-  const tot = (k) => inr(data.by_mode.reduce((t, r) => t + r[k], 0) * (k === 'refunds' ? -1 : 1));
+  const OUT = ['refunds', 'buybacks', 'vendor_paid'];
+  const tot = (k) => inr(data.by_mode.reduce((t, r) => t + (r[k] || 0), 0) * (OUT.includes(k) ? -1 : 1));
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat dark label="Sales" value={inr(s.sales_amount)} hint={`${s.sales_bills} bills · GST ${inr(s.sales_gst)}`} />
         <Stat label="Estimates" value={inr(s.estimate_amount)} hint={`${s.estimate_bills} bills`} />
-        <Stat label="Money in" value={inr(s.total_in)} hint={`Dues ${inr(s.collections)} · Advances ${inr(s.advances)}`} />
-        <Stat label="Money out" value={inr(s.total_out)} hint={`Purchases ${inr(s.purchase_amount)} · Expenses ${inr(s.expenses)}`} />
-        <Stat label="Cash in hand change" value={inr(s.cash_in_hand_change)} hint="Cash in − cash refunds ± other income/expense" />
+        <Stat label="Money in" value={inr(s.total_in)} hint={`Dues ${inr(s.collections)} · Advances ${inr(s.advances)} · Schemes ${inr(s.scheme_collections || 0)}`} />
+        <Stat label="Money out" value={inr(s.total_out)} hint={`Vendors ${inr(s.vendor_payments)} · Buy-backs ${inr(s.buybacks || 0)} · Expenses ${inr(s.expenses)}`} />
+        <Stat label="Cash in hand change" value={inr(s.cash_in_hand_change)} hint="Cash in − cash paid out ± other income/expense" />
         <Stat label="Refunds (returns)" value={inr(s.refunds)} />
-        <Stat label="Vendor payments" value={inr(s.vendor_payments)} />
+        <Stat label="Purchases billed" value={inr(s.purchase_amount)} hint={`${s.purchase_bills} bills`} />
         <Stat label="Cancelled bills" value={s.cancelled_bills} hint={inr(s.cancelled_amount)} />
       </div>
       <Section title="By payment mode" action={csvButton(`daybook-${data.range.from}.csv`, cols.map((c) => ({ ...c, value: (r) => r[c.key] })), data.by_mode)}>
-        <Table columns={cols} rows={data.by_mode} totals={{ sales: tot('sales'), estimates: tot('estimates'), collections: tot('collections'), advances: tot('advances'), refunds: tot('refunds'), net: tot('net') }} />
+        <Table columns={cols} rows={data.by_mode} totals={{ sales: tot('sales'), estimates: tot('estimates'), collections: tot('collections'), advances: tot('advances'), schemes: tot('schemes'), refunds: tot('refunds'), buybacks: tot('buybacks'), vendor_paid: tot('vendor_paid'), net: tot('net') }} />
       </Section>
     </div>
   );

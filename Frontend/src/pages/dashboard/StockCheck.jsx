@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiCheckCircle, FiClipboard, FiDownload, FiRotateCcw, FiSave } from 'react-icons/fi';
 import Drawer from '../../components/ui/Drawer';
-import { useGetReportQuery, useGetStockChecksQuery, useSaveStockCheckMutation } from '../../store/api/opsApi';
+import { useGetPiecesQuery, useGetReportQuery, useGetStockChecksQuery, useSaveStockCheckMutation } from '../../store/api/opsApi';
 import { useGetStoresQuery } from '../../store/api/salesApi';
 import { fmtDateTime, toList, downloadCsv } from '../../utils/format';
 import { confirmDrawer } from '../../components/ui/ConfirmDrawer';
@@ -18,9 +18,11 @@ const StockCheck = () => {
   const effectiveStore = storeId || stores[0]?.store_id || '';
   const { data: stock, isFetching } = useGetReportQuery({ name: 'stock', store_id: effectiveStore }, { skip: !effectiveStore });
   const { data: history = [] } = useGetStockChecksQuery();
+  const { data: pieces = [] } = useGetPiecesQuery({ store_id: effectiveStore, status: 'In Stock' }, { skip: !effectiveStore });
   const [saveCheck, { isLoading: saving }] = useSaveStockCheckMutation();
 
   const [counts, setCounts] = useState({}); // code -> count
+  const [seenTags, setSeenTags] = useState({}); // piece tag -> true, so a tag counts once
   const [code, setCode] = useState('');
   const [last, setLast] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -31,6 +33,15 @@ const StockCheck = () => {
   const items = useMemo(() => stock?.items || [], [stock]);
   const byCode = useMemo(() => new Map(items.map((i) => [String(i.product_code || '').toUpperCase(), i])), [items]);
   const byHuid = useMemo(() => new Map(items.filter((i) => i.huid).map((i) => [String(i.huid).toUpperCase(), i])), [items]);
+  // Piece tags (and piece HUIDs) point at their product
+  const pieceByCode = useMemo(() => {
+    const m = new Map();
+    pieces.forEach((p) => {
+      m.set(String(p.tag_code).toUpperCase(), p);
+      if (p.huid) m.set(String(p.huid).toUpperCase(), p);
+    });
+    return m;
+  }, [pieces]);
 
   const lines = useMemo(() => {
     const known = items.map((i) => {
@@ -61,10 +72,22 @@ const StockCheck = () => {
     e.preventDefault();
     const raw = code.trim().toUpperCase();
     if (!raw) return;
-    const item = byCode.get(raw) || byHuid.get(raw);
-    const key = item ? String(item.product_code).toUpperCase() : raw;
+    const piece = pieceByCode.get(raw);
+    if (piece) {
+      const tag = String(piece.tag_code).toUpperCase();
+      if (seenTags[tag]) {
+        toast.error(`${piece.tag_code} was already counted`);
+        setCode('');
+        inputRef.current?.focus();
+        return;
+      }
+      setSeenTags((s) => ({ ...s, [tag]: true }));
+    }
+    const productCode = piece?.Product?.product_code;
+    const item = byCode.get(raw) || byHuid.get(raw) || (productCode ? byCode.get(String(productCode).toUpperCase()) : undefined);
+    const key = item ? String(item.product_code).toUpperCase() : productCode ? String(productCode).toUpperCase() : raw;
     setCounts((c) => ({ ...c, [key]: (c[key] || 0) + 1 }));
-    setLast({ key, name: item ? item.product_name : 'Unknown code', ok: !!item });
+    setLast({ key, name: item ? `${item.product_name}${piece ? ` · ${piece.tag_code}` : ''}` : 'Unknown code', ok: !!item });
     setCode('');
     inputRef.current?.focus();
   };
@@ -72,6 +95,7 @@ const StockCheck = () => {
   const reset = async () => {
     if (Object.keys(counts).length && !(await confirmDrawer({ title: 'Start over?', message: 'All scanned counts will be cleared.', confirmText: 'Clear counts', tone: 'danger' }))) return;
     setCounts({});
+    setSeenTags({});
     setLast(null);
     setNotes('');
   };

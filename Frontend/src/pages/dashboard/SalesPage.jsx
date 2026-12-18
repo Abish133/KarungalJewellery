@@ -1601,6 +1601,7 @@ import {
 } from '../../store/api/salesApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { priceLine, pickRate } from '../../utils/pricing';
+import { useLazyLookupPieceQuery } from '../../store/api/opsApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
 import { useGetInventoriesQuery } from '../../store/api/salesApi';
@@ -1924,6 +1925,10 @@ const AddSalePage = () => {
           const updatedItem = { ...item, [field]: value };
 
           // If product_id changes, update related fields
+          if (field === 'product_id' && String(item.product_id) !== String(value)) {
+            updatedItem.piece_id = null;
+            updatedItem.huid = '';
+          }
           if (field === 'product_id') {
             const fullProduct = products.find((p) => p.product_id.toString() === value);
             if (fullProduct) {
@@ -2100,6 +2105,38 @@ const AddSalePage = () => {
 
 
   // Add new sale item
+
+  // A scanned piece tag (e.g. RING01-003) brings in that one piece: its own weight and HUID
+  const [lookupPiece] = useLazyLookupPieceQuery();
+  const scanPieceTag = async (itemId, code) => {
+    const tag = String(code || '').trim();
+    if (!tag) return;
+    if (products.some((p) => String(p.product_code || '').toLowerCase() === tag.toLowerCase())) return;
+    try {
+      const piece = await lookupPiece(tag).unwrap();
+      if (!piece) return;
+      if (piece.status !== 'In Stock' && !saleItems.some((i) => i.id === itemId && String(i.piece_id) === String(piece.piece_id))) {
+        toast.error(`${piece.tag_code} is ${piece.status === 'Sold' ? 'already sold' : 'not in stock'}`);
+        return;
+      }
+      if (saleItems.some((i) => i.id !== itemId && String(i.piece_id) === String(piece.piece_id))) {
+        toast.error(`${piece.tag_code} is already on this bill`);
+        return;
+      }
+      handleSaleItemChange(itemId, 'product_id', String(piece.product_id));
+      handleSaleItemChange(itemId, 'quantity', '1');
+      handleSaleItemChange(itemId, 'stone_weight', String(piece.stone_weight ?? '0'));
+      handleSaleItemChange(itemId, 'weight', String(piece.gross_weight ?? '0'));
+      handleSaleItemChange(itemId, 'huid', piece.huid || '');
+      handleSaleItemChange(itemId, 'piece_id', piece.piece_id);
+      handleSaleItemChange(itemId, 'product_code', piece.tag_code);
+      toast.success(`Piece ${piece.tag_code} added`);
+    } catch (err) {
+      if (err?.status === 404) toast.error('No product or piece tag with that code');
+      else toast.error(err?.data?.message || 'Could not look up the tag');
+    }
+  };
+
   const addSaleItem = useCallback(() => {
     const newId = saleItems.length > 0 ? Math.max(...saleItems.map((item) => item.id)) + 1 : 1;
 
@@ -2435,6 +2472,8 @@ const AddSalePage = () => {
         value_added: parseFloat(item.value_added) || 0,
         discount_amount: parseFloat(item.discount_amount) || 0,
         rate_basis: item.rate_basis || 'fine',
+        piece_id: item.piece_id || null,
+        huid: item.huid || undefined,
         gst_percentage: parseFloat(item.gst_percentage) || 3.00,
         gst_amount: parseFloat(item.gst_amount) || 0,
       })),
@@ -2881,6 +2920,12 @@ const AddSalePage = () => {
                         className="input-field"
                         placeholder="Enter or scan product code"
                         value={item.product_code}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            scanPieceTag(item.id, e.currentTarget.value);
+                          }
+                        }}
                         onChange={(e) => {
                           const code = e.target.value;
                           handleSaleItemChange(item.id, 'product_code', code);
@@ -2919,18 +2964,8 @@ const AddSalePage = () => {
                       <button
                         type="button"
                         className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-md"
-                        onClick={() => {
-                          toast.info('Scanning product code...');
-                          setTimeout(() => {
-                            const randomIndex = Math.floor(Math.random() * productOptions.length);
-                            const randomProduct = productOptions[randomIndex | 0];
-                            if (randomProduct) {
-                              handleSaleItemChange(item.id, 'product_code', randomProduct.product_code);
-                              handleSaleItemChange(item.id, 'product_id', randomProduct.value);
-                              toast.success(`Product scanned: ${randomProduct.label}`);
-                            }
-                          }, 1000);
-                        }}
+                        title="Put the cursor in the code box to scan"
+                        onClick={(e) => e.currentTarget.parentElement.querySelector('input')?.focus()}
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

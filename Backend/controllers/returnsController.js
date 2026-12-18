@@ -181,6 +181,8 @@ const createReturn = async (req, res) => {
         amount: l.amount,
       }, { transaction });
       await addStock({ store_id: sale.store_id, product_id: l.line.product_id, quantity: l.qty, user_id: userId }, transaction);
+      // a returned tagged piece is back on the shelf
+      if (l.line.piece_id) await require('../utils/pieces').releasePieces(sale.sale_id, transaction, [l.line.piece_id]);
     }
 
     // Returned value no longer earns points

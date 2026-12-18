@@ -90,6 +90,20 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false
     },
+    purity_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: true
+    },
+    // where the old gold came from; buy-backs are added here when they go for melting
+    source: {
+      type: DataTypes.ENUM('Exchange', 'Buy-back', 'Purchase'),
+      allowNull: false,
+      defaultValue: 'Exchange'
+    },
+    melt_batch_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
     created_at: {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW

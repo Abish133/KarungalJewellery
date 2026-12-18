@@ -108,11 +108,17 @@ async function stampHuid(items, transaction) {
     transaction,
   });
   const byId = new Map(products.map((p) => [p.product_id, p]));
+  // A scanned piece tag carries that piece's own HUID
+  const pieceIds = items.map((i) => parseInt(i.piece_id, 10)).filter(Boolean);
+  const pieces = pieceIds.length && models.ProductPiece
+    ? await models.ProductPiece.findAll({ where: { piece_id: pieceIds }, attributes: ['piece_id', 'huid'], transaction })
+    : [];
+  const pieceHuid = new Map(pieces.map((p) => [p.piece_id, p.huid]));
   return items.map((item) => {
     const p = byId.get(parseInt(item.product_id, 10));
     return {
       ...item,
-      huid: item.huid || (p && p.huid) || null,
+      huid: item.huid || pieceHuid.get(parseInt(item.piece_id, 10)) || (p && p.huid) || null,
       hsn_code: item.hsn_code || (p && p.hsn_code) || null,
     };
   });

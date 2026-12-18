@@ -7,7 +7,7 @@ import {
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
   FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool, FiAward, FiRepeat, FiActivity, FiDatabase,
 } from 'react-icons/fi';
-import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
+import { GiGoldBar, GiJewelCrown, GiDiamondRing, GiMeltingMetal } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
 import { RiMoneyDollarCircleLine } from 'react-icons/ri';
 import { MdOutlineRequestQuote } from 'react-icons/md';
@@ -50,6 +50,7 @@ export const navigation = [
   { name: 'Savings Schemes', href: '/schemes', icon: FiAward, screenId: 'schemes' },
   { name: 'Stock Transfers', href: '/transfers', icon: FiRepeat, screenId: 'transfers' },
   { name: 'Purchase Returns', href: '/purchase-returns', icon: FiCornerUpLeft, screenId: 'purchasereturns' },
+  { name: 'Old Gold', href: '/old-gold', icon: GiMeltingMetal, screenId: 'oldgold' },
   { name: 'Audit Log', href: '/audit', icon: FiActivity, screenId: 'audit' },
   { name: 'Backup', href: '/backup', icon: FiDatabase, screenId: 'backup' },
 ];
@@ -83,6 +84,7 @@ const MENUS = [
       { label: 'Tags & Labels', hint: 'Print barcode price tags', href: '/tags', icon: FiTag, screenId: 'tags' },
       { label: 'Stock Verification', hint: 'Scan and count stock', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
       { label: 'Stock Transfers', hint: 'Move stock between branches', href: '/transfers', icon: FiRepeat, screenId: 'transfers' },
+      { label: 'Old Gold', hint: 'Melting, refining, buy-backs', href: '/old-gold', icon: GiMeltingMetal, screenId: 'oldgold' },
       { section: 'Masters' },
       { label: 'Categories', hint: 'Metals', href: '/categories', icon: FiTag, screenId: 'categories' },
       { label: 'Subcategories', hint: 'Ornament types', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },

@@ -1171,6 +1171,7 @@ import { useGetSaleByIdQuery } from '../../store/api/salesApi';
 import html2pdf from 'html2pdf.js';
 import { useGetStoresQuery } from '../../store/api/storeApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
+import { useGetStonesQuery } from '../../store/api/opsApi';
 
 const Invoice = () => {
   // Use saleId from params or path
@@ -1183,6 +1184,10 @@ const Invoice = () => {
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true';
   const invoiceRef = useRef();
   const previousSaleIdRef = useRef(null);
+  // Diamonds and gemstones set in the billed products, printed under each item
+  const stoneProductIds = [...new Set((invoiceData?.items || []).map((i) => i.product_id).filter(Boolean))].sort((a, b) => a - b);
+  const { data: invoiceStones = [] } = useGetStonesQuery(stoneProductIds, { skip: !stoneProductIds.length });
+  const stonesOf = (productId) => invoiceStones.filter((s) => String(s.product_id) === String(productId));
   
   // Extract sale ID from path manually as backup
   const pathSegments = location.pathname.split('/');
@@ -1681,6 +1686,13 @@ const Invoice = () => {
                       <td className="p-2 border border-gray-300 text-center text-xs">{idx + 1}</td>
                       <td className="p-2 border border-gray-300 text-xs" style={{ maxWidth: '120px', wordWrap: 'break-word' }}>
                         {item.name}
+                        {stonesOf(item.product_id).map((s) => (
+                          <div key={s.stone_id} className="text-[10px] leading-tight text-gray-600">
+                            {s.pieces > 1 ? `${s.pieces} × ` : ''}{s.stone_type}{s.shape ? ` ${s.shape}` : ''} {parseFloat(s.carat_weight)} ct
+                            {[s.color, s.clarity, s.cut].filter(Boolean).length ? ` · ${[s.color, s.clarity, s.cut].filter(Boolean).join('/')}` : ''}
+                            {s.certificate_no ? ` · ${s.certificate_lab || 'Cert'} ${s.certificate_no}` : ''}
+                          </div>
+                        ))}
                       </td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.hsn_code || '-'}</td>
                       {showHuid && <td className="p-2 border border-gray-300 text-xs text-center font-mono">{item.huid || '-'}</td>}
