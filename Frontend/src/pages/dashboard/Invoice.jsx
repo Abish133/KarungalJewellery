@@ -1172,6 +1172,7 @@ import html2pdf from 'html2pdf.js';
 import { useGetStoresQuery } from '../../store/api/storeApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { useGetStonesQuery } from '../../store/api/opsApi';
+import { QRCodeSVG } from 'qrcode.react';
 
 const Invoice = () => {
   // Use saleId from params or path
@@ -1625,6 +1626,12 @@ const Invoice = () => {
                   <div className="text-[11px] leading-snug">
                     <div className="break-all">IRN: <span className="font-mono">{saleData.irn}</span></div>
                     {saleData.irn_ack_no && <div>Ack No: {saleData.irn_ack_no}{saleData.irn_ack_date ? ` · ${formatDate(saleData.irn_ack_date)}` : ''}</div>}
+                    {saleData.irn_signed_qr && (
+                      <div className="mt-2">
+                        <QRCodeSVG value={saleData.irn_signed_qr} size={110} level="L" />
+                        <div className="mt-0.5 text-[10px] text-gray-500">e-Invoice QR</div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
