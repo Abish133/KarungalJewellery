@@ -46,10 +46,19 @@ export const opsApi = createApi({
       query: ({ id, ...body }) => ({ url: `/returns/advances/${id}/close`, method: 'POST', body }),
       invalidatesTags: ['Advances'],
     }),
+
+    // reports: name is one of daybook, sales-register, gst, stock, weight, outstanding, staff, occasions
+    getReport: builder.query({
+      query: ({ name, ...params }) => ({ url: `/reports/${name}`, params }),
+      transformResponse: (r) => r?.data,
+      providesTags: ['Reports'],
+      keepUnusedDataFor: 30,
+    }),
   }),
 });
 
 export const {
+  useGetReportQuery,
   useGetReturnsQuery,
   useGetReturnableLinesQuery,
   useCreateReturnMutation,

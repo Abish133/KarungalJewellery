@@ -43,6 +43,7 @@ import Store from './pages/dashboard/Store'
 import FinanceTransaction from './pages/dashboard/FinanceTransaction'
 import Returns from './pages/dashboard/Returns'
 import Advances from './pages/dashboard/Advances'
+import Reports from './pages/dashboard/Reports'
 import Vendors from './pages/dashboard/Vendors'
 import { NotificationProvider } from './pages/dashboard/NotificationContext';
 
@@ -209,6 +210,7 @@ function App() {
           <Route path="dashboard" element={<ProtectedRoute requiredScreen="dashboard" requiredPermission="read" resource="dashboard"><Dashboard /></ProtectedRoute>} />
           <Route path="financeTransaction" element={<ProtectedRoute requiredScreen="financeTransaction" requiredPermission="read" resource="financeTransaction"><FinanceTransaction /></ProtectedRoute>} />
           <Route path="returns" element={<ProtectedRoute requiredScreen="returns" requiredPermission="read" resource="returns"><Returns /></ProtectedRoute>} />
+          <Route path="reports" element={<ProtectedRoute requiredScreen="reports" requiredPermission="read" resource="reports"><Reports /></ProtectedRoute>} />
           <Route path="advances" element={<ProtectedRoute requiredScreen="advances" requiredPermission="read" resource="advances"><Advances /></ProtectedRoute>} />
 
           <Route path="store" element={<ProtectedRoute requiredScreen="store" requiredPermission="read" resourceType="store"><Store /></ProtectedRoute>} />

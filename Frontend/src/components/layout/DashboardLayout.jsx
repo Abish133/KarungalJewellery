@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -43,6 +43,7 @@ export const navigation = [
   { name: 'Login Status', href: '/login-status', icon: FiClock, screenId: 'loginstatus' },
   { name: 'Returns & Credit Notes', href: '/returns', icon: FiCornerUpLeft, screenId: 'returns' },
   { name: 'Advance Receipts', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
+  { name: 'Reports', href: '/reports', icon: FiBarChart2, screenId: 'reports' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -84,6 +85,7 @@ const MENUS = [
       { label: 'Vendor Credit', hint: 'Pay supplier balances', href: '/vendorcreditsettlement', icon: RiMoneyDollarCircleLine, screenId: 'creditsettlement' },
     ],
   },
+  { key: 'reports', label: 'Reports', icon: FiBarChart2, href: '/reports', screenId: 'reports' },
   {
     key: 'people', label: 'People', icon: FiUsers, items: [
       { label: 'Customers', hint: 'Customer master', href: '/customer', icon: FiUser, screenId: 'null' },
