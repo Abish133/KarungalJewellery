@@ -7,7 +7,7 @@
 // import { format } from 'date-fns';
 // import DataTable from '../../components/ui/DataTable';
 // import toast from 'react-hot-toast';
-// import { useGetAllSalesQuery, useDeleteSaleMutation } from '../../store/api/salesApi';
+// import { useGetAllSalesQuery, useCancelSaleMutation } from '../../store/api/salesApi';
 
 // const SalesListPage = () => {
 //   const navigate = useNavigate();
@@ -407,7 +407,7 @@ import { FiPlus, FiUser, FiCalendar, FiDollarSign, FiPercent, FiCreditCard, FiFi
 import { format } from 'date-fns';
 import DataTable from '../../components/ui/DataTable';
 import toast from 'react-hot-toast';
-import { useGetAllSalesQuery, useDeleteSaleMutation } from '../../store/api/salesApi';
+import { useGetAllSalesQuery, useCancelSaleMutation } from '../../store/api/salesApi';
 
 const SalesListPage = () => {
   const navigate = useNavigate();
@@ -416,10 +416,11 @@ const SalesListPage = () => {
   const [phoneSearch, setPhoneSearch] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedSale, setSelectedSale] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
 
   // Fetch sales using RTK Query
   const { data: sales = [], isLoading, isError, refetch } = useGetAllSalesQuery();
-  const [deleteSale] = useDeleteSaleMutation();
+  const [cancelSale, { isLoading: isCancelling }] = useCancelSaleMutation();
 
   // Format currency for Indian Rupees
   const formatCurrency = (amount) => {
@@ -440,6 +441,9 @@ const SalesListPage = () => {
   const filteredSales = sales.filter((sale) => {
     if (sale.is_deleted) return false;
 
+    const isCancelled = sale.status === 'Cancelled';
+    if (statusFilter === 'cancelled' && !isCancelled) return false;
+    if ((statusFilter === 'credit' || statusFilter === 'non-credit') && isCancelled) return false;
     if (statusFilter === 'credit' && !sale.is_credit) return false;
     if (statusFilter === 'non-credit' && sale.is_credit) return false;
 
@@ -454,6 +458,10 @@ const SalesListPage = () => {
 
   // Handle edit sale
   const handleEdit = (sale) => {
+    if (sale.status === 'Cancelled') {
+      toast.error('This invoice is cancelled and cannot be edited');
+      return;
+    }
     navigate(`/sales/${sale.sale_id}`);
   };
 
@@ -465,19 +473,29 @@ const SalesListPage = () => {
 
   // Handle delete sale
   const handleDelete = async (saleId) => {
+    if (!cancelReason.trim()) {
+      toast.error('Please enter a reason for cancelling');
+      return;
+    }
     try {
-      await deleteSale(saleId).unwrap();
-      toast.success('Sale deleted successfully');
+      await cancelSale({ id: saleId, reason: cancelReason.trim() }).unwrap();
+      toast.success('Invoice cancelled and stock restored');
       setIsDeleteModalOpen(false);
+      setCancelReason('');
     } catch (error) {
-      console.error('Error deleting sale:', error);
-      toast.error('Failed to delete sale');
+      console.error('Error cancelling sale:', error);
+      toast.error(error?.data?.message || 'Failed to cancel invoice');
     }
   };
 
-  // Open delete confirmation modal
+  // Open cancel drawer
   const openDeleteModal = (sale) => {
+    if (sale.status === 'Cancelled') {
+      toast.error('This invoice is already cancelled');
+      return;
+    }
     setSelectedSale(sale);
+    setCancelReason('');
     setIsDeleteModalOpen(true);
   };
 
@@ -590,13 +608,22 @@ const SalesListPage = () => {
       sortable: true,
       render: (row) => (
         <div className="flex items-center">
-          <span
-            className={`px-2 py-1 text-xs font-medium rounded-md ${
-              row.is_credit ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
-            }`}
-          >
-            {row.is_credit ? 'Credit' : 'Paid'}
-          </span>
+          {row.status === 'Cancelled' ? (
+            <span
+              className="px-2 py-1 text-xs font-medium rounded-md bg-rose-100 text-rose-700"
+              title={row.cancel_reason || ''}
+            >
+              Cancelled
+            </span>
+          ) : (
+            <span
+              className={`px-2 py-1 text-xs font-medium rounded-md ${
+                row.is_credit ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
+              }`}
+            >
+              {row.is_credit ? 'Credit' : 'Paid'}
+            </span>
+          )}
         </div>
       ),
     },
@@ -630,20 +657,29 @@ const SalesListPage = () => {
         open={isDeleteModalOpen && !!selectedSale}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => handleDelete(selectedSale?.sale_id)}
-        title="Delete Sale"
-        confirmText="Delete Sale"
+        title="Cancel Invoice"
+        confirmText="Cancel Invoice"
+        cancelText="Keep Invoice"
         tone="danger"
+        loading={isCancelling}
         message={
           <>
-            Are you sure you want to delete sale <span className="font-semibold text-zinc-900">#{selectedSale?.sale_id}</span> for
+            Cancel invoice <span className="font-semibold text-zinc-900">{selectedSale?.invoice_id || `#${selectedSale?.sale_id}`}</span> for
             customer <span className="font-semibold text-zinc-900">{selectedSale?.Customer?.name || 'Unknown'}</span>?
-            This action cannot be undone.
+            The bill stays on record marked as cancelled, its items go back into stock and any pending dues are closed.
           </>
         }
       >
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <strong>Warning:</strong> Deleting this sale may affect reports and financial records.
-        </div>
+        <label className="label" htmlFor="cancelReason">Reason for cancelling</label>
+        <textarea
+          id="cancelReason"
+          rows={3}
+          value={cancelReason}
+          onChange={(e) => setCancelReason(e.target.value)}
+          className="input-field"
+          placeholder="e.g. Customer returned the item / billing mistake"
+          autoFocus
+        />
       </ConfirmDrawer>
     );
   };
@@ -700,6 +736,7 @@ const SalesListPage = () => {
               <option value="all">All Credit Status</option>
               <option value="credit">Credit Only</option>
               <option value="non-credit">Non-Credit Only</option>
+              <option value="cancelled">Cancelled</option>
             </select>
           </div>
 

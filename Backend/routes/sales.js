@@ -60,7 +60,14 @@ router.put('/:id',
   salesController.updateSaleWithItemsAndLedger
 );
 
-// DELETE sale - requires delete permission
+// CANCEL sale (keeps the bill, restores stock) - requires delete permission
+router.post('/:id/cancel',
+  authenticate,
+  hasPermission('delete'),
+  salesController.deleteSaleWithItemsAndLedger
+);
+
+// DELETE sale = cancel (body: { reason }) - requires delete permission
 router.delete('/:id',
   authenticate,
   hasPermission('delete'),

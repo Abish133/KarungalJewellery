@@ -330,11 +330,21 @@ export const estimateApi = createApi({
     }),
 
     deleteEstimate: builder.mutation({
-      query: (estimateId) => ({
-        url: `/estimates/${estimateId}`,
+      query: (arg) => ({
+        url: `/estimates/${typeof arg === 'object' ? arg.id : arg}`,
         method: 'DELETE',
+        body: typeof arg === 'object' ? { reason: arg.reason } : undefined,
       }),
       invalidatesTags: ['Estimates'],
+    }),
+    // Estimate -> GST sale invoice (stock is already held by the estimate)
+    convertEstimate: builder.mutation({
+      query: ({ id, gst_percentage = 3, is_interstate = false }) => ({
+        url: `/estimates/${id}/convert`,
+        method: 'POST',
+        body: { gst_percentage, is_interstate },
+      }),
+      invalidatesTags: ['Estimates', 'Sales'],
     }),
     
     // updateEstimate: builder.mutation({
@@ -436,6 +446,7 @@ export const {
   useAddEstimateMutation,
   useGetAllEstimatesQuery,
   useDeleteEstimateMutation,
+  useConvertEstimateMutation,
   useUpdateEstimateMutation,
   useGetAllRateMasterQuery,
   useGetEstimateByIdQuery,

@@ -2396,6 +2396,7 @@ const { sequelize } = require('../models');
 const Estimate = models.Estimate || null;
 const EstimateItem = models.EstimateItem || null;
 const CreditLedger = models.CreditLedger || null;
+const { round2, addStock, stampHuid } = require('../utils/billing');
 
 const getStoreNameById = async (req, res) => {
   try {
@@ -2641,9 +2642,10 @@ const createEstimateWithItemsAndLedger = async (req, res) => {
         throw error;
       }
 
-      // Step 2: Create EstimateItem records (singular not plural)
+      // Step 2: Create EstimateItem records (singular not plural), with each product's HUID
+      const stampedItems = await stampHuid(estimate_items, transaction);
       try {
-        for (const item of estimate_items) {
+        for (const item of stampedItems) {
           await EstimateItem.create({
             estimate_id: estimateRecord.estimate_id,
             ...item,
@@ -2937,6 +2939,19 @@ const updateEstimateWithItemsAndLedger = async (req, res) => {
         });
       }
 
+      // Converted / cancelled estimates are closed
+      const current = await Estimate.findByPk(id, { transaction });
+      if (current && ['Converted', 'Cancelled'].includes(current.status)) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: `This estimate is ${current.status.toLowerCase()} and can no longer be edited`,
+          statusCode: 400,
+          error: 'Estimate closed',
+        });
+      }
+
       // Step 1: Update the estimate record
       await Estimate.update(
         {
@@ -2951,7 +2966,8 @@ const updateEstimateWithItemsAndLedger = async (req, res) => {
           is_credit: estimate.is_credit,
           initial_payment: estimate.is_credit ? parseFloat(estimate.initial_payment || 0) : 0,
           validity_days: estimate.validity_days,
-          status: estimate.status,
+          status: ['Active', 'Expired'].includes(estimate.status) ? estimate.status : 'Active',
+          round_off: round2(estimate.round_off),
           expiry_date: estimate.expiry_date,
           notes: estimate.notes,
           updated_by,
@@ -3103,13 +3119,26 @@ const updateEstimateWithItemsAndLedger = async (req, res) => {
         }
       }
 
+      // Step 3b: Lines removed from the estimate go back into stock
+      const keptProductIds = new Set(estimate_items.map((i) => parseInt(i.product_id, 10)));
+      for (const oldItem of existingEstimateItems) {
+        if (!keptProductIds.has(parseInt(oldItem.product_id, 10))) {
+          await addStock({
+            store_id: parseInt(estimate.store_id),
+            product_id: oldItem.product_id,
+            quantity: oldItem.quantity,
+            user_id: updated_by,
+          }, transaction);
+        }
+      }
+
       // Step 4: Update EstimateItem records
       await EstimateItem.destroy({
         where: { estimate_id: id },
         transaction,
       });
 
-      for (const item of estimate_items) {
+      for (const item of await stampHuid(estimate_items, transaction)) {
         await EstimateItem.create(
           {
             estimate_id: id,
@@ -3413,10 +3442,34 @@ const deleteEstimateWithItemsAndLedger = async (req, res) => {
         });
       }
 
-      // Soft delete is not handled by updating status field, not is_deleted since that doesn't exist
+      if (estimate.status === 'Cancelled') {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null, status: 'error', message: 'This estimate is already cancelled', statusCode: 400, error: 'Already cancelled',
+        });
+      }
+      if (estimate.status === 'Converted') {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: 'This estimate was converted into a sale. Cancel the sale invoice instead.',
+          statusCode: 400,
+          error: 'Estimate converted',
+        });
+      }
+
+      // Estimates hold stock, so cancelling puts the pieces back
+      const heldItems = await EstimateItem.findAll({ where: { estimate_id: id }, transaction });
+      for (const item of heldItems) {
+        await addStock({ store_id: estimate.store_id, product_id: item.product_id, quantity: item.quantity }, transaction);
+      }
+
+      const reason = String((req.body && req.body.reason) || '').trim();
       await Estimate.update(
         {
           status: 'Cancelled',
+          cancel_reason: reason ? reason.slice(0, 1000) : null,
           updated_at: new Date(),
         },
         {
@@ -3497,6 +3550,14 @@ const permanentlyDeleteEstimateWithItemsAndLedger = async (req, res) => {
           statusCode: 404,
           error: 'Estimate not found',
         });
+      }
+
+      // An active estimate still holds stock: release it first
+      if (estimate.status === 'Active' || estimate.status === 'Expired') {
+        const heldItems = await EstimateItem.findAll({ where: { estimate_id: id }, transaction });
+        for (const item of heldItems) {
+          await addStock({ store_id: estimate.store_id, product_id: item.product_id, quantity: item.quantity }, transaction);
+        }
       }
 
       // Permanently delete the exchange products first (due to foreign key constraints)
@@ -3597,7 +3658,146 @@ const searchCustomersByPhone = async (req, res) => {
   }
 };
 
+/**
+ * Turn an estimate into a GST sale invoice.
+ * The estimate already holds the stock, so no stock moves here. GST is (re)applied to each
+ * line at `gst_percentage` (default 3%), credit dues move over to the new invoice and the
+ * estimate is marked Converted.
+ * POST /estimates/:id/convert  body: { gst_percentage?, is_interstate? }
+ */
+const convertEstimateToSale = async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const gstPct = req.body && req.body.gst_percentage !== undefined ? parseFloat(req.body.gst_percentage) : 3;
+  const isInterstate = !!(req.body && req.body.is_interstate);
+  const userId = (req.user && (req.user.employee_id || req.user.id)) || null;
+  if (isNaN(id) || isNaN(gstPct) || gstPct < 0 || gstPct > 28) {
+    return responseHandler(res, {
+      data: null, status: 'error', message: 'Invalid estimate or GST rate', statusCode: 400, error: 'Invalid input',
+    });
+  }
+
+  const { gstSplit, savePayments, PAYMENT_MODES } = require('../utils/billing');
+  const transaction = await models.sequelize.transaction();
+  try {
+    const estimate = await Estimate.findByPk(id, { include: [{ model: EstimateItem }], transaction });
+    if (!estimate) {
+      await transaction.rollback();
+      return responseHandler(res, { data: null, status: 'error', message: 'Estimate not found', statusCode: 404, error: 'Not found' });
+    }
+    if (estimate.status !== 'Active' && estimate.status !== 'Expired') {
+      await transaction.rollback();
+      return responseHandler(res, {
+        data: null, status: 'error', message: `This estimate is already ${estimate.status.toLowerCase()}`, statusCode: 400, error: 'Estimate closed',
+      });
+    }
+
+    const lines = (estimate.EstimateItems || []).map((it) => {
+      const qty = parseInt(it.quantity, 10) || 1;
+      const taxable = round2((parseFloat(it.item_price) || 0) - (parseFloat(it.gst_amount) || 0));
+      const gstAmount = round2((taxable * gstPct) / 100);
+      return {
+        product_id: it.product_id,
+        store_id: estimate.store_id,
+        hsn_code: it.hsn_code,
+        huid: it.huid,
+        weight: it.weight,
+        purity_percentage: it.purity_percentage || 0,
+        fine_weight: it.fine_weight || 0,
+        rate_per_gram: it.rate_per_gram || 0,
+        stone_charges: it.stone_charges || 0,
+        stone_weight: 0,
+        net_weight: it.weight,
+        value_added: it.wastage_percentage || 0,
+        gst_percentage: gstPct,
+        gst_amount: gstAmount,
+        item_price: round2(taxable + gstAmount),
+        quantity: qty,
+      };
+    });
+    if (!lines.length) {
+      await transaction.rollback();
+      return responseHandler(res, { data: null, status: 'error', message: 'Estimate has no items', statusCode: 400, error: 'Empty estimate' });
+    }
+
+    const total = round2(lines.reduce((t, l) => t + l.item_price, 0));
+    // Keep the estimate's own deductions (discount + exchange) on the invoice
+    const deductions = round2((parseFloat(estimate.total_amount) || 0) - (parseFloat(estimate.final_amount) || 0));
+    const unrounded = round2(total - deductions);
+    const finalAmount = Math.round(unrounded);
+
+    const sale = await models.Sale.create({
+      invoice_id: `TMP-${Date.now()}`,
+      customer_id: estimate.customer_id,
+      store_id: estimate.store_id,
+      employee_id: userId || estimate.employee_id,
+      sale_date: new Date(),
+      total_amount: total,
+      discount_amount: estimate.discount_amount || 0,
+      final_amount: finalAmount,
+      round_off: round2(finalAmount - unrounded),
+      payment_mode: estimate.payment_mode || 'Cash',
+      is_credit: !!estimate.is_credit,
+      is_interstate: isInterstate,
+      ...gstSplit(lines, isInterstate),
+      status: 'Active',
+      estimate_id: estimate.estimate_id,
+      created_by: userId,
+      updated_by: userId,
+      created_at: new Date(),
+      updated_at: new Date(),
+    }, { transaction });
+
+    await models.SaleItems.bulkCreate(lines.map((l) => ({
+      ...l,
+      sale_id: sale.sale_id,
+      created_by: userId,
+      updated_by: userId,
+      created_at: new Date(),
+      updated_at: new Date(),
+    })), { transaction });
+
+    // Exchange items and credit dues follow the bill
+    await ExchangeProduct.update({ sale_id: sale.sale_id }, { where: { estimate_id: id }, transaction });
+    await CreditLedger.update(
+      { reference_type: 'Sale', reference_id: sale.sale_id, updated_at: new Date() },
+      { where: { reference_type: 'Estimate', reference_id: id }, transaction },
+    );
+    if (!estimate.is_credit && PAYMENT_MODES.includes(estimate.payment_mode)) {
+      await savePayments({
+        reference_type: 'Sale',
+        reference_id: sale.sale_id,
+        store_id: sale.store_id,
+        payments: [{ payment_mode: estimate.payment_mode, amount: finalAmount }],
+        user_id: userId,
+      }, transaction);
+    }
+
+    await estimate.update({
+      status: 'Converted',
+      converted_sale_id: sale.sale_id,
+      updated_by: userId,
+      updated_at: new Date(),
+    }, { transaction });
+
+    await transaction.commit();
+    return responseHandler(res, {
+      data: { sale_id: sale.sale_id, invoice_id: sale.invoice_id, estimate_id: id },
+      status: 'success',
+      message: `Estimate converted to invoice ${sale.invoice_id}`,
+      statusCode: 200,
+      error: null,
+    });
+  } catch (error) {
+    await transaction.rollback();
+    Logger.error(`Error converting estimate ${id}: ${error.message}`, { stack: error.stack });
+    return responseHandler(res, {
+      data: null, status: 'error', message: 'Could not convert the estimate', statusCode: 500, error: error.message,
+    });
+  }
+};
+
 module.exports = {
+  convertEstimateToSale,
   getStoreNameById,
   createEstimateWithItemsAndLedger,
   getNextEstimateNumber,

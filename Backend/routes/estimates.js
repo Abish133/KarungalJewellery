@@ -128,6 +128,13 @@ router.post('/',
   estimateController.createEstimateWithItemsAndLedger
 );
 
+// POST convert estimate into a GST sale invoice - requires write permission
+router.post('/:id/convert',
+  authenticate,
+  hasPermission('write'),
+  estimateController.convertEstimateToSale
+);
+
 // PUT update estimate - requires write permission
 router.put('/:id',
   authenticate,

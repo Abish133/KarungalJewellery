@@ -1457,8 +1457,16 @@ const Invoice = () => {
 
   // Calculate GST, CGST, SGST
   const totalGST = (invoiceData?.items?.reduce((sum, item) => sum + (parseFloat(item.gst_amount) || 0), 0)) || 0;
-  const cgst = totalGST / 2;
-  const sgst = totalGST / 2;
+  // Prefer the split stored on the bill (handles inter-state IGST); fall back to half/half
+  const hasStoredSplit = saleData && !isPreview && (parseFloat(saleData.cgst_amount) || parseFloat(saleData.igst_amount));
+  const isInterstate = !!(saleData && !isPreview && saleData.is_interstate);
+  const igst = hasStoredSplit ? parseFloat(saleData.igst_amount) || 0 : 0;
+  const cgst = hasStoredSplit ? parseFloat(saleData.cgst_amount) || 0 : (isInterstate ? 0 : totalGST / 2);
+  const sgst = hasStoredSplit ? parseFloat(saleData.sgst_amount) || 0 : (isInterstate ? 0 : totalGST / 2);
+  const roundOff = saleData && !isPreview ? parseFloat(saleData.round_off) || 0 : 0;
+  const isCancelled = !!(saleData && !isPreview && saleData.status === 'Cancelled');
+  const payments = (saleData && !isPreview && Array.isArray(saleData.Payments)) ? saleData.Payments : [];
+  const showHuid = (invoiceData?.items || []).some((item) => item.huid);
 
   // Add a date formatting helper
   const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('en-IN') : '-';
@@ -1581,7 +1589,16 @@ const Invoice = () => {
               </div>
               <div className="text-sm text-gray-600 space-y-1">
                 <div>Date: {formatDate(invoiceData.date)}</div>
+                {isInterstate && <div>Supply: Inter-state (IGST)</div>}
               </div>
+              {isCancelled && (
+                <div className="mt-3 inline-block rounded-md border-2 border-rose-600 px-3 py-1 text-sm font-bold uppercase tracking-widest text-rose-600">
+                  Cancelled
+                  {saleData?.cancel_reason && (
+                    <span className="ml-2 text-xs font-medium normal-case tracking-normal">— {saleData.cancel_reason}</span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Right Side - Customer & Payment Info */}
@@ -1599,6 +1616,11 @@ const Invoice = () => {
               
               <div className="text-sm space-y-1">
                 <div><span className="font-semibold">Payment Mode:</span> {invoiceData.payment?.mode}</div>
+                {payments.length > 1 && payments.map((p) => (
+                  <div key={p.payment_id} className="pl-3 text-gray-600">
+                    {p.payment_mode}: {formatCurrency(p.amount)}{p.reference_no ? ` (${p.reference_no})` : ''}
+                  </div>
+                ))}
                 {invoiceData.payment?.is_credit && invoiceData.payment?.initial_payment !== undefined && (
                   <div><span className="font-semibold">Initial Payment:</span> {formatCurrency(invoiceData.payment?.initial_payment)}</div>
                 )}
@@ -1615,6 +1637,7 @@ const Invoice = () => {
                     <th className="p-2 border border-gray-300 text-center">#</th>
                     <th className="p-2 border border-gray-300">Item</th>
                     <th className="p-2 border border-gray-300">HSN</th>
+                    {showHuid && <th className="p-2 border border-gray-300">HUID</th>}
                     <th className="p-2 border border-gray-300">Qty</th>
                     <th className="p-2 border border-gray-300">Wt(g)</th>
                     <th className="p-2 border border-gray-300">Purity</th>
@@ -1632,6 +1655,7 @@ const Invoice = () => {
                         {item.name}
                       </td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.hsn_code || '-'}</td>
+                      {showHuid && <td className="p-2 border border-gray-300 text-xs text-center font-mono">{item.huid || '-'}</td>}
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.quantity}</td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.weight}</td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.purity}</td>
@@ -1697,14 +1721,29 @@ const Invoice = () => {
                   <span className="font-medium">Exchange Value:</span>
                   <span>{formatCurrency((invoiceData.exchangeProducts || []).reduce((sum, item) => sum + (parseFloat(item.value) || 0), 0))}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="font-medium">CGST:</span>
-                  <span>{formatCurrency(cgst)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-medium">SGST:</span>
-                  <span>{formatCurrency(sgst)}</span>
-                </div>
+                {igst > 0 || isInterstate ? (
+                  <div className="flex justify-between">
+                    <span className="font-medium">IGST:</span>
+                    <span>{formatCurrency(igst || totalGST)}</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="font-medium">CGST:</span>
+                      <span>{formatCurrency(cgst)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="font-medium">SGST:</span>
+                      <span>{formatCurrency(sgst)}</span>
+                    </div>
+                  </>
+                )}
+                {roundOff !== 0 && (
+                  <div className="flex justify-between">
+                    <span className="font-medium">Round Off:</span>
+                    <span>{roundOff > 0 ? '+' : '−'}{formatCurrency(Math.abs(roundOff))}</span>
+                  </div>
+                )}
                 <div className="flex justify-between pt-2 border-t border-zinc-300 font-bold text-base">
                   <span>Total:</span>
                   <span>{formatCurrency(invoiceData.payment?.total)}</span>

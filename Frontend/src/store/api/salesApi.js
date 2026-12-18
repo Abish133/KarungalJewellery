@@ -146,6 +146,15 @@ addSale: builder.mutation({
       }),
       invalidatesTags: ['Sales'],
     }),
+    // Cancel an invoice: keeps the bill, restores stock, closes its dues
+    cancelSale: builder.mutation({
+      query: ({ id, reason }) => ({
+        url: `/sales/${id}/cancel`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['Sales'],
+    }),
     
     // updateSale: builder.mutation({
     //   query: ({ id, ...saleData }) => ({
@@ -211,6 +220,7 @@ export const {
   useGetProductsQuery,
   useSearchCustomersByPhoneMutation,
   useAddSaleMutation,
+  useCancelSaleMutation,
   useAddEstimateMutation,
   useGetAllSalesQuery,
   useDeleteSaleMutation,

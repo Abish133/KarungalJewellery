@@ -750,6 +750,7 @@ const EstimateViewInvoice = () => {
 
   // Add a date formatting helper
   const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('en-IN') : '-';
+  const showHuid = (invoice?.items || []).some((item) => item.huid);
  
   return (
     <>
@@ -906,6 +907,7 @@ const EstimateViewInvoice = () => {
                     <th className="p-2 border border-gray-300 text-center">#</th>
                     <th className="p-2 border border-gray-300">Item</th>
                     <th className="p-2 border border-gray-300">HSN</th>
+                    {showHuid && <th className="p-2 border border-gray-300">HUID</th>}
                     <th className="p-2 border border-gray-300">Qty</th>
                     <th className="p-2 border border-gray-300">Wt(g)</th>
                     <th className="p-2 border border-gray-300">Purity</th>
@@ -923,6 +925,7 @@ const EstimateViewInvoice = () => {
                         {item.name}
                       </td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.hsn_code || '-'}</td>
+                      {showHuid && <td className="p-2 border border-gray-300 text-xs text-center font-mono">{item.huid || '-'}</td>}
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.quantity}</td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.weight}</td>
                       <td className="p-2 border border-gray-300 text-xs text-center">{item.purity}</td>

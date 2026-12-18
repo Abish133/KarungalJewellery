@@ -429,11 +429,11 @@ import { ConfirmDrawer } from '../../components/ui/ConfirmDrawer';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPlus, FiUser, FiCalendar, FiDollarSign, FiPercent, FiCreditCard, FiFilter, FiRefreshCw, FiPhone, FiFileText, FiTrash } from 'react-icons/fi';
+import { FiPlus, FiUser, FiCalendar, FiDollarSign, FiPercent, FiCreditCard, FiFilter, FiRefreshCw, FiPhone, FiFileText, FiTrash, FiRepeat } from 'react-icons/fi';
 import { format } from 'date-fns';
 import DataTable from '../../components/ui/DataTable';
 import toast from 'react-hot-toast';
-import { useGetAllEstimatesQuery, useDeleteEstimateMutation } from '../../store/api/estimateApi';
+import { useGetAllEstimatesQuery, useDeleteEstimateMutation, useConvertEstimateMutation } from '../../store/api/estimateApi';
 
 const EstimatesListPage = () => {
   const navigate = useNavigate();
@@ -442,10 +442,15 @@ const EstimatesListPage = () => {
   const [phoneSearch, setPhoneSearch] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedEstimate, setSelectedEstimate] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [convertTarget, setConvertTarget] = useState(null);
+  const [convertGst, setConvertGst] = useState('3');
+  const [convertInterstate, setConvertInterstate] = useState(false);
 
   // Fetch estimates using RTK Query
   const { data: estimates = [], isLoading, isError, refetch } = useGetAllEstimatesQuery();
-  const [deleteEstimate] = useDeleteEstimateMutation();
+  const [deleteEstimate, { isLoading: isCancelling }] = useDeleteEstimateMutation();
+  const [convertEstimate, { isLoading: isConverting }] = useConvertEstimateMutation();
 
   // Format currency for Indian Rupees
   const formatCurrency = (amount) => {
@@ -466,6 +471,8 @@ const EstimatesListPage = () => {
   const filteredEstimates = estimates.filter((estimate) => {
     if (estimate.is_deleted) return false;
 
+    const st = estimate.status || 'Active';
+    if (['Active', 'Converted', 'Cancelled'].includes(statusFilter) && st !== statusFilter) return false;
     if (statusFilter === 'credit' && !estimate.is_credit) return false;
     if (statusFilter === 'non-credit' && estimate.is_credit) return false;
 
@@ -480,6 +487,10 @@ const EstimatesListPage = () => {
 
   // Handle edit estimate
   const handleEdit = (estimate) => {
+    if (estimate.status === 'Converted' || estimate.status === 'Cancelled') {
+      toast.error(`This estimate is ${estimate.status.toLowerCase()} and cannot be edited`);
+      return;
+    }
     navigate(`/estimateedit/${estimate.estimate_id}`);
   };
 
@@ -498,19 +509,50 @@ const EstimatesListPage = () => {
   // Handle delete estimate
   const handleDelete = async (estimateId) => {
     try {
-      await deleteEstimate(estimateId).unwrap();
-      toast.success('Estimate deleted successfully');
+      await deleteEstimate({ id: estimateId, reason: cancelReason.trim() }).unwrap();
+      toast.success('Estimate cancelled and stock released');
       setIsDeleteModalOpen(false);
+      setCancelReason('');
+      refetch();
     } catch (error) {
-      console.error('Error deleting estimate:', error);
-      toast.error('Failed to delete estimate');
+      console.error('Error cancelling estimate:', error);
+      toast.error(error?.data?.message || 'Failed to cancel estimate');
     }
   };
 
-  // Open delete confirmation modal
+  // Open cancel drawer
   const openDeleteModal = (estimate) => {
+    if (estimate.status === 'Cancelled' || estimate.status === 'Converted') {
+      toast.error(`This estimate is already ${estimate.status.toLowerCase()}`);
+      return;
+    }
     setSelectedEstimate(estimate);
+    setCancelReason('');
     setIsDeleteModalOpen(true);
+  };
+
+  // Convert an estimate into a GST sale invoice
+  const handleConvert = async () => {
+    if (!convertTarget) return;
+    const pct = parseFloat(convertGst);
+    if (isNaN(pct) || pct < 0) {
+      toast.error('Enter a valid GST %');
+      return;
+    }
+    try {
+      const res = await convertEstimate({
+        id: convertTarget.estimate_id,
+        gst_percentage: pct,
+        is_interstate: convertInterstate,
+      }).unwrap();
+      toast.success(res?.message || 'Estimate converted to invoice');
+      setConvertTarget(null);
+      refetch();
+      const saleId = res?.data?.sale_id;
+      if (saleId) navigate(`/invoice/${saleId}`);
+    } catch (error) {
+      toast.error(error?.data?.message || 'Could not convert the estimate');
+    }
   };
 
   // Refetch estimates data
@@ -620,13 +662,24 @@ const EstimatesListPage = () => {
       sortable: true,
       render: (row) => (
         <div className="flex items-center">
-          <span
-            className={`px-2 py-1 text-xs font-medium rounded-md ${
-              row.is_credit ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
-            }`}
-          >
-            {row.is_credit ? 'Credit' : 'Paid'}
-          </span>
+          {row.status === 'Cancelled' || row.status === 'Converted' ? (
+            <span
+              className={`px-2 py-1 text-xs font-medium rounded-md ${
+                row.status === 'Cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-zinc-900 text-white'
+              }`}
+              title={row.cancel_reason || ''}
+            >
+              {row.status}
+            </span>
+          ) : (
+            <span
+              className={`px-2 py-1 text-xs font-medium rounded-md ${
+                row.is_credit ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
+              }`}
+            >
+              {row.is_credit ? 'Credit' : 'Paid'}
+            </span>
+          )}
         </div>
       ),
     },
@@ -672,6 +725,27 @@ const EstimatesListPage = () => {
           >
             <FiFileText size={18} />
           </button>
+          {(row.status || 'Active') === 'Active' || row.status === 'Expired' ? (
+            <button
+              onClick={() => {
+                setConvertGst('3');
+                setConvertInterstate(false);
+                setConvertTarget(row);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-900 hover:text-white transition-colors"
+              title="Convert to sale invoice"
+            >
+              <FiRepeat size={13} /> Invoice
+            </button>
+          ) : row.status === 'Converted' && row.converted_sale_id ? (
+            <button
+              onClick={() => navigate(`/invoice/${row.converted_sale_id}`)}
+              className="text-xs font-medium text-zinc-600 underline hover:text-zinc-900"
+              title="Open the sale invoice"
+            >
+              View sale
+            </button>
+          ) : null}
         </div>
       ),
     },
@@ -687,23 +761,75 @@ const EstimatesListPage = () => {
         open={isDeleteModalOpen && !!selectedEstimate}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => handleDelete(selectedEstimate?.estimate_id)}
-        title="Delete Estimate"
-        confirmText="Delete Estimate"
+        title="Cancel Estimate"
+        confirmText="Cancel Estimate"
+        cancelText="Keep Estimate"
         tone="danger"
+        loading={isCancelling}
         message={
           <>
-            Are you sure you want to delete estimate <span className="font-semibold text-zinc-900">#{selectedEstimate?.estimate_id}</span> for
+            Cancel estimate <span className="font-semibold text-zinc-900">{selectedEstimate?.estimate_number || `#${selectedEstimate?.estimate_id}`}</span> for
             customer <span className="font-semibold text-zinc-900">{selectedEstimate?.Customer?.name || 'Unknown'}</span>?
-            This action cannot be undone.
+            Its items are released back into stock. The estimate stays on record as cancelled.
           </>
         }
       >
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <strong>Warning:</strong> Deleting this estimate may affect reports and financial records.
-        </div>
+        <label className="label" htmlFor="estCancelReason">Reason (optional)</label>
+        <textarea
+          id="estCancelReason"
+          rows={3}
+          value={cancelReason}
+          onChange={(e) => setCancelReason(e.target.value)}
+          className="input-field"
+          placeholder="e.g. Customer did not proceed"
+        />
       </ConfirmDrawer>
     );
   };
+
+  // Convert drawer
+  const ConvertDrawer = () => (
+    <ConfirmDrawer
+      open={!!convertTarget}
+      onClose={() => setConvertTarget(null)}
+      onConfirm={handleConvert}
+      title="Convert to Sale Invoice"
+      confirmText="Create Invoice"
+      loading={isConverting}
+      message={
+        <>
+          Create a GST sale invoice from estimate{' '}
+          <span className="font-semibold text-zinc-900">{convertTarget?.estimate_number || `#${convertTarget?.estimate_id}`}</span>{' '}
+          for <span className="font-semibold text-zinc-900">{convertTarget?.Customer?.name || 'Unknown'}</span>.
+          The items are already reserved by the estimate, so stock does not change.
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="convertGst">GST %</label>
+          <input
+            id="convertGst"
+            type="number"
+            min="0"
+            step="0.01"
+            value={convertGst}
+            onChange={(e) => setConvertGst(e.target.value)}
+            className="input-field"
+          />
+        </div>
+        <label className="mt-6 flex items-center gap-2 text-sm text-zinc-700">
+          <input
+            type="checkbox"
+            checked={convertInterstate}
+            onChange={(e) => setConvertInterstate(e.target.checked)}
+            className="rounded border-zinc-300"
+          />
+          Inter-state (IGST)
+        </label>
+      </div>
+    </ConfirmDrawer>
+  );
 
   if (isError) {
     return (
@@ -757,6 +883,9 @@ const EstimatesListPage = () => {
               <option value="all">All Credit Status</option>
               <option value="credit">Credit Only</option>
               <option value="non-credit">Non-Credit Only</option>
+              <option value="Active">Open estimates</option>
+              <option value="Converted">Converted</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
           </div>
 
@@ -834,6 +963,7 @@ const EstimatesListPage = () => {
       />
 
       {DeleteConfirmationModal()}
+      {ConvertDrawer()}
     </motion.div>
   );
 };

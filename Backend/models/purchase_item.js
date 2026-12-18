@@ -297,9 +297,10 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING(10),
       allowNull: true
     },
-    hsn_code: {
-      type: DataTypes.STRING(10),
-      allowNull: true
+    product_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: 'When set, the purchased quantity is added to this product\'s stock'
     },
     created_at: {
       type: DataTypes.DATE,

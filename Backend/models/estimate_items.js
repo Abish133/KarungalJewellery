@@ -39,6 +39,10 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: true,
       comment: 'Harmonized System Nomenclature code for the product'
     },
+    huid: {
+      type: DataTypes.STRING(20),
+      allowNull: true
+    },
     product_id: {
       type: DataTypes.INTEGER,
       allowNull: false,

@@ -1586,6 +1586,7 @@ import { FiPlus, FiMinus, FiX } from 'react-icons/fi';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FormField from './SalesFormField';
+import PaymentSplit, { sumPayments } from '../../components/ui/PaymentSplit';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import React from 'react';
@@ -1746,6 +1747,11 @@ const AddSalePage = () => {
   const [paymentMode, setPaymentMode] = useState('Cash');
   const [isCreditSale, setIsCreditSale] = useState(false);
   const [initialPayment, setInitialPayment] = useState('');
+  const [splitRows, setSplitRows] = useState([
+    { payment_mode: 'Cash', amount: '', reference_no: '' },
+    { payment_mode: 'UPI', amount: '', reference_no: '' },
+  ]);
+  const [isInterstate, setIsInterstate] = useState(false);
   const [exchangeProducts, setExchangeProducts] = useState([]);
   const [showExchangeSection, setShowExchangeSection] = useState(false);
   const [saleItems, setSaleItems] = useState([]);
@@ -1753,6 +1759,9 @@ const AddSalePage = () => {
   const [discount, setDiscount] = useState(0);
   const [exchangeValue, setExchangeValue] = useState(0);
   const [finalAmount, setFinalAmount] = useState(0);
+  // Bills are rounded to the nearest rupee; the difference is stored as round-off
+  const payableAmount = Math.round(finalAmount);
+  const roundOff = Math.round((payableAmount - finalAmount) * 100) / 100;
 
   // Update saleId when invoiceData is received
   useEffect(() => {
@@ -2402,9 +2411,16 @@ const AddSalePage = () => {
         }
       }
     }
-    if (isCreditSale && (initialPayment < 0 || initialPayment > finalAmount)) {
+    if (isCreditSale && (initialPayment < 0 || initialPayment > payableAmount)) {
       toast.error('Initial payment must be between 0 and the final amount');
       return false;
+    }
+    if (paymentMode === 'Mixed') {
+      const paidNow = isCreditSale ? parseFloat(initialPayment) || 0 : payableAmount;
+      if (Math.abs(sumPayments(splitRows) - paidNow) > 0.5) {
+        toast.error(`Payment split must add up to ₹${paidNow.toFixed(2)}`);
+        return false;
+      }
     }
     if (showExchangeSection && exchangeProducts.length > 0) {
       const hasValidExchangeProducts = exchangeProducts.every(
@@ -2424,6 +2440,9 @@ const AddSalePage = () => {
     saleItems,
     totalAmount,
     finalAmount,
+    payableAmount,
+    paymentMode,
+    splitRows,
     isCreditSale,
     initialPayment,
     showExchangeSection,
@@ -2456,10 +2475,12 @@ const AddSalePage = () => {
         is_credit: isCreditSale,
         initial_payment: isCreditSale ? parseFloat(initialPayment) || 0 : 0,
         total_amount: totalAmount,
-        final_amount: finalAmount,
+        final_amount: payableAmount,
+        round_off: roundOff,
+        is_interstate: isInterstate,
+        payments: paymentMode === 'Mixed' ? splitRows : undefined,
         discount_amount: discount,
         exchange_value: exchangeValue,
-        status: 'completed',
         invoice_id: saleId,
       },
       sale_items: saleItems.map((item) => ({
@@ -2580,45 +2601,6 @@ const AddSalePage = () => {
       toast.error(errorMessage);
       console.log('Full error response:', JSON.stringify(error, null, 2));
 
-      const tempId = new Date().getTime();
-      localStorage.setItem(
-        'previewSaleData',
-        JSON.stringify({
-          invoiceNumber: saleId || `INV-${tempId}`,
-          date: new Date().toLocaleDateString(),
-          customer: {
-            name: customerName,
-            mobile: customerMobile,
-            address: 'Address will appear here',
-          },
-          items: saleItems.map((item) => ({
-            id: item.id,
-            name: productOptions.find((p) => p.value === item.product_id)?.label || 'Product',
-            quantity: parseInt(item.quantity) || 1,
-            weight: item.weight,
-            purity: item.purity_percentage + '%',
-            price: parseFloat(item.total_price) || 0,
-            hsn_code: item.hsn_code || '',
-          })),
-          payment: {
-            subtotal: totalAmount,
-            discount: discount,
-            exchangeValue: exchangeValue,
-            total: finalAmount,
-            mode: paymentMode,
-            initial_payment: isCreditSale ? parseFloat(initialPayment) || 0 : 0,
-          },
-          store: {
-            name: storeData?.store_name || 'Jewelry Palace',
-            address: '456 Jewelry Lane, Gold City, India',
-            phone: '+91 1234567890',
-            gst: 'GSTIN12345678901',
-          },
-        })
-      );
-      // Debug log
-      console.log('Saved previewSaleData (error):', localStorage.getItem('previewSaleData'));
-      navigate(`/print-sale/${tempId}/invoice?preview=true`);
     }
   };
 
@@ -2826,10 +2808,21 @@ const AddSalePage = () => {
                   >
                     <option value="Cash">Cash</option>
                     <option value="UPI">UPI</option>
-                    <option value="Credit Card">Credit Card</option>
-                    <option value="Debit Card">Debit Card</option>
-                    <option value="card">Card</option>
+                    <option value="Card">Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Mixed">Mixed (split)</option>
                   </select>
+                  <div className="flex items-center ml-4 whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      id="interstate-sale"
+                      className="mr-2"
+                      checked={isInterstate}
+                      onChange={(e) => setIsInterstate(e.target.checked)}
+                    />
+                    <label htmlFor="interstate-sale" className="text-sm font-medium text-gray-700" title="Customer is outside the store's state: GST is charged as IGST">Inter-state (IGST)</label>
+                  </div>
                   <div className="flex items-center ml-4">
                     <input
                       type="checkbox"
@@ -2841,6 +2834,15 @@ const AddSalePage = () => {
                     <label htmlFor="credit-sale" className="text-sm font-medium text-gray-700">Credit Sale</label>
                   </div>
                 </div>
+                {paymentMode === 'Mixed' && (
+                  <div className="mt-3">
+                    <PaymentSplit
+                      rows={splitRows}
+                      onChange={setSplitRows}
+                      amountDue={isCreditSale ? parseFloat(initialPayment) || 0 : payableAmount}
+                    />
+                  </div>
+                )}
               </div>
             </div>
             {selectedCustomer && (
@@ -3316,9 +3318,13 @@ const AddSalePage = () => {
                   <label className="label">Exchange Value</label>
                   <div className="input-field num bg-zinc-50 text-right">₹{exchangeValue.toFixed(2)}</div>
                 </div>
+                <div className="mb-4">
+                  <label className="label">Round Off</label>
+                  <div className="input-field num bg-zinc-50 text-right">{roundOff >= 0 ? '+' : '−'}₹{Math.abs(roundOff).toFixed(2)}</div>
+                </div>
                 <div>
-                  <label className="label">Final Amount</label>
-                  <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">₹{finalAmount.toFixed(2)}</div>
+                  <label className="label">Net Payable</label>
+                  <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">₹{payableAmount.toFixed(2)}</div>
                 </div>
               </div>
               {isCreditSale && (
@@ -3326,7 +3332,7 @@ const AddSalePage = () => {
                   <h2 className="section-title">Credit Summary</h2>
                   <div className="mb-4">
                     <label className="label">Total Due</label>
-                    <div className="input-field num bg-zinc-50 text-right">₹{finalAmount.toFixed(2)}</div>
+                    <div className="input-field num bg-zinc-50 text-right">₹{payableAmount.toFixed(2)}</div>
                   </div>
                   <div className="mb-4">
                     <label className="label">Initial Payment</label>
@@ -3337,7 +3343,7 @@ const AddSalePage = () => {
                   <div>
                     <label className="label">Remaining Due</label>
                     <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
-                      ₹{(finalAmount - (parseFloat(initialPayment) || 0)).toFixed(2)}
+                      ₹{(payableAmount - (parseFloat(initialPayment) || 0)).toFixed(2)}
                     </div>
                   </div>
                 </div>

@@ -1364,6 +1364,11 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: true,
       comment: 'Harmonized System Nomenclature code for the product'
     },
+    huid: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      comment: 'BIS hallmark unique ID of the piece sold'
+    },
     purity_percentage: {
       type: DataTypes.DECIMAL(5, 3),
       allowNull: false

@@ -8,6 +8,30 @@ const { Op } = require('sequelize');  // Import Op directly from sequelize
 const Purchase = models.Purchase || null;
 const PurchaseItem = models.PurchaseItem || null; 
 const CreditLedger = models.CreditLedger || null;
+const { addStock, removeStock } = require('../utils/billing');
+
+/** Pieces per product on purchase lines that are linked to a product. */
+const linkedQuantities = (items) => {
+  const map = new Map();
+  for (const item of items || []) {
+    const pid = parseInt(item.product_id, 10);
+    if (!pid) continue;
+    map.set(pid, (map.get(pid) || 0) + (parseInt(item.quantity, 10) || 0));
+  }
+  return map;
+};
+
+/** Move stock by the difference between the old and new linked lines of a purchase. */
+const applyPurchaseStock = async (storeId, oldItems, newItems, userId, transaction) => {
+  const before = linkedQuantities(oldItems);
+  const after = linkedQuantities(newItems);
+  const ids = new Set([...before.keys(), ...after.keys()]);
+  for (const pid of ids) {
+    const delta = (after.get(pid) || 0) - (before.get(pid) || 0);
+    if (delta > 0) await addStock({ store_id: storeId, product_id: pid, quantity: delta, user_id: userId }, transaction);
+    if (delta < 0) await removeStock({ store_id: storeId, product_id: pid, quantity: -delta }, transaction);
+  }
+};
 
 const createPurchaseWithItemsAndLedger = async (req, res) => {
   try {
@@ -73,6 +97,9 @@ const createPurchaseWithItemsAndLedger = async (req, res) => {
 
       const purchaseItemRecords = await PurchaseItem.bulkCreate(purchaseItems, { transaction });
 
+      // Lines linked to a product add their pieces to that store's stock
+      await applyPurchaseStock(parseInt(purchase.store_id, 10), [], purchase_items, created_by, transaction);
+
       console.log(`Created ${purchaseItemRecords.length} purchase items`);
       Logger.info(`Created ${purchaseItemRecords.length} purchase items`);
 
@@ -121,8 +148,8 @@ const createPurchaseWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -131,8 +158,8 @@ const createPurchaseWithItemsAndLedger = async (req, res) => {
     return responseHandler(res, {
       data: null,
       status: 'error',
-      message: 'Internal server error',
-      statusCode: 500,
+      message: error.statusCode ? error.message : 'Internal server error',
+      statusCode: error.statusCode || 500,
       error: error.message,
     });
   }
@@ -245,6 +272,10 @@ const updatePurchaseWithItemsAndLedger = async (req, res) => {
 
       console.log(`Updated purchase record: ${JSON.stringify(existingPurchase)}`);
       Logger.info(`Updated purchase record: ${JSON.stringify(existingPurchase)}`);
+
+      // Step 1b: Adjust stock for lines linked to a product (old vs new quantities)
+      const oldItems = await PurchaseItem.findAll({ where: { purchase_id: parsed_purchase_id }, transaction });
+      await applyPurchaseStock(parseInt(purchase.store_id || existingPurchase.store_id, 10), oldItems, purchase_items, updated_by, transaction);
 
       // Step 2: Update existing PurchaseItems
       const updatedPurchaseItemIds = [];
@@ -381,8 +412,8 @@ const updatePurchaseWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -391,8 +422,8 @@ const updatePurchaseWithItemsAndLedger = async (req, res) => {
     return responseHandler(res, {
       data: null,
       status: 'error',
-      message: 'Internal server error',
-      statusCode: 500,
+      message: error.statusCode ? error.message : 'Internal server error',
+      statusCode: error.statusCode || 500,
       error: error.message,
     });
   }
@@ -630,6 +661,10 @@ const deletePurchaseWithItemsAndLedger = async (req, res) => {
 
       const deletionTimestamp = new Date();
 
+      // Take back the pieces this purchase added to stock (fails if they were already sold)
+      const linkedItems = await PurchaseItem.findAll({ where: { purchase_id: parsed_purchase_id }, transaction });
+      await applyPurchaseStock(purchase.store_id, linkedItems, [], null, transaction);
+
       // Step 2: Soft delete the Purchase record
       await Purchase.update(
         {
@@ -682,8 +717,8 @@ const deletePurchaseWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -692,8 +727,8 @@ const deletePurchaseWithItemsAndLedger = async (req, res) => {
     return responseHandler(res, {
       data: null,
       status: 'error',
-      message: 'Internal server error',
-      statusCode: 500,
+      message: error.statusCode ? error.message : 'Internal server error',
+      statusCode: error.statusCode || 500,
       error: error.message,
     });
   }
@@ -789,8 +824,8 @@ const permanentlyDeletePurchaseWithItemsAndLedger = async (req, res) => {
       return responseHandler(res, {
         data: null,
         status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
+        message: error.statusCode ? error.message : 'Internal server error',
+        statusCode: error.statusCode || 500,
         error: error.message,
       });
     }
@@ -799,8 +834,8 @@ const permanentlyDeletePurchaseWithItemsAndLedger = async (req, res) => {
     return responseHandler(res, {
       data: null,
       status: 'error',
-      message: 'Internal server error',
-      statusCode: 500,
+      message: error.statusCode ? error.message : 'Internal server error',
+      statusCode: error.statusCode || 500,
       error: error.message,
     });
   }

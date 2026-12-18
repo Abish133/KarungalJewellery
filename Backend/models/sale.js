@@ -304,6 +304,14 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(models.EmployeeMaster, { foreignKey: 'employee_id', as: 'employee' });
       this.hasMany(models.SaleItems, { foreignKey: 'sale_id' });
       this.hasMany(models.ExchangeProduct, { foreignKey: 'sale_id' });
+      if (models.BillPayment) {
+        this.hasMany(models.BillPayment, {
+          foreignKey: 'reference_id',
+          scope: { reference_type: 'Sale' },
+          constraints: false,
+          as: 'Payments'
+        });
+      }
       this.hasMany(models.CreditLedger, {
      
         foreignKey: 'reference_id',
@@ -386,6 +394,57 @@ module.exports = (sequelize, DataTypes) => {
     is_credit: {
       type: DataTypes.BOOLEAN,
       defaultValue: false
+    },
+    status: {
+      type: DataTypes.ENUM('Active', 'Cancelled'),
+      allowNull: false,
+      defaultValue: 'Active'
+    },
+    cancel_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    cancelled_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    cancelled_by: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    is_interstate: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
+    taxable_amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    cgst_amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    sgst_amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    igst_amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    round_off: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    estimate_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     created_at: {
       type: DataTypes.DATE,

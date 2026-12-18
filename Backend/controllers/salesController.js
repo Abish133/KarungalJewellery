@@ -1955,6 +1955,35 @@ const { sequelize } = require('../models');
 const Sale = models.Sale || null;
 const SaleItems = models.SaleItems || null;
 const CreditLedger = models.CreditLedger || null;
+const { round2, addStock, stampHuid, gstSplit, normalizePayments, savePayments, PAYMENT_MODES } = require('../utils/billing');
+
+/**
+ * Validate a bill's payment split and return the rows to store.
+ * Single-mode bills get one row for the amount paid now; "Mixed" bills must send `payments`
+ * that add up to that amount. Returns { error } when the split does not add up.
+ */
+const resolvePayments = (sale) => {
+  const paidNow = round2(sale.is_credit ? sale.initial_payment : sale.final_amount);
+  const payments = normalizePayments(sale.payments);
+  if (sale.payment_mode === 'Mixed') {
+    const sum = round2(payments.reduce((t, p) => t + p.amount, 0));
+    if (!payments.length || Math.abs(sum - paidNow) > 1) {
+      return { error: `Split payments add up to ${sum.toFixed(2)} but the amount paid is ${paidNow.toFixed(2)}` };
+    }
+    return { rows: payments };
+  }
+  if (PAYMENT_MODES.includes(sale.payment_mode) && paidNow > 0) {
+    return { rows: [{ payment_mode: sale.payment_mode, amount: paidNow, reference_no: sale.payment_reference || null }] };
+  }
+  return { rows: [] };
+};
+
+/** Bill fields the client may set (status / cancellation are server-controlled). */
+const pickSaleFields = (sale) => {
+  // eslint-disable-next-line no-unused-vars
+  const { status, cancel_reason, cancelled_at, cancelled_by, payments, ...fields } = sale;
+  return fields;
+};
 
 const getStoreNameById = async (req, res) => {
   try {
@@ -2152,12 +2181,31 @@ const createSaleWithItemsAndLedger = async (req, res) => {
         }
       }
 
+      // Copy each product's HUID / HSN onto the lines, split the GST and check the payment split
+      const stampedItems = await stampHuid(sale_items, transaction);
+      const gst = gstSplit(stampedItems, !!sale.is_interstate);
+      const paymentCheck = resolvePayments(sale);
+      if (paymentCheck.error) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: paymentCheck.error,
+          statusCode: 400,
+          error: 'Invalid payment split',
+        });
+      }
+
       // Generate a unique invoice_id
       const invoiceId = sale.invoice_id || uuidv4();
 
       // Prepare sale data with generated invoice_id and explicit store_id
       const saleData = {
-        ...sale,
+        ...pickSaleFields(sale),
+        ...gst,
+        is_interstate: !!sale.is_interstate,
+        round_off: round2(sale.round_off),
+        status: 'Active',
         invoice_id: invoiceId,
         store_id: parseInt(sale.store_id),
         created_by,
@@ -2204,7 +2252,7 @@ const createSaleWithItemsAndLedger = async (req, res) => {
       Logger.info(`Created a new sale record: ${JSON.stringify(saleRecord)}`);
 
       // Step 2: Create associated SaleItems and update inventory
-      const saleItems = sale_items.map((item) => ({
+      const saleItems = stampedItems.map((item) => ({
         ...item,
         sale_id: saleRecord.sale_id,
         hsn_code: item.hsn_code || null,
@@ -2289,6 +2337,15 @@ const createSaleWithItemsAndLedger = async (req, res) => {
         Logger.info(`Created ${exchangeProductRecords.length} exchange products`);
       }
 
+      // Step 4b: Record how the bill was paid (one row per mode)
+      await savePayments({
+        reference_type: 'Sale',
+        reference_id: saleRecord.sale_id,
+        store_id: saleRecord.store_id,
+        payments: paymentCheck.rows,
+        user_id: created_by,
+      }, transaction);
+
       // Step 5: Create CreditLedger entry if sale is on credit
       if (sale.is_credit) {
         const paidAmount = parseFloat(sale.initial_payment) || 0;
@@ -2327,6 +2384,7 @@ const createSaleWithItemsAndLedger = async (req, res) => {
           { model: SaleItems },
           { model: ExchangeProduct },
           { model: CreditLedger }, // Include CreditLedger for verification
+          { model: models.BillPayment, as: 'Payments' },
         ],
       });
 
@@ -2716,10 +2774,38 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         });
       }
 
+      if (existingSale.status === 'Cancelled') {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: 'This invoice is cancelled and can no longer be edited',
+          statusCode: 400,
+          error: 'Sale cancelled',
+        });
+      }
+
+      const stampedItems = await stampHuid(sale_items, transaction);
+      const gst = gstSplit(stampedItems, !!sale.is_interstate);
+      const paymentCheck = resolvePayments(sale);
+      if (paymentCheck.error) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: paymentCheck.error,
+          statusCode: 400,
+          error: 'Invalid payment split',
+        });
+      }
+
       try {
         await existingSale.update(
           {
-            ...sale,
+            ...pickSaleFields(sale),
+            ...gst,
+            is_interstate: !!sale.is_interstate,
+            round_off: round2(sale.round_off),
             store_id: parseInt(sale.store_id),
             created_by,
             updated_by,
@@ -2883,13 +2969,26 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         }
       }
 
+      // Step 3b: Lines removed from the bill go back into stock
+      const keptProductIds = new Set(sale_items.map((i) => parseInt(i.product_id, 10)));
+      for (const oldItem of existingSaleItems) {
+        if (!keptProductIds.has(parseInt(oldItem.product_id, 10))) {
+          await addStock({
+            store_id: parseInt(sale.store_id),
+            product_id: oldItem.product_id,
+            quantity: oldItem.quantity,
+            user_id: updated_by,
+          }, transaction);
+        }
+      }
+
       // Step 4: Update SaleItem records
       await SaleItems.destroy({
         where: { sale_id: parsed_sale_id },
         transaction,
       });
 
-      for (const item of sale_items) {
+      for (const item of stampedItems) {
         await SaleItems.create(
           {
             sale_id: parsed_sale_id,
@@ -3011,6 +3110,14 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         Logger.info(`Deleted credit ledger entry for sale_id: ${parsed_sale_id}`);
       }
 
+      await savePayments({
+        reference_type: 'Sale',
+        reference_id: parsed_sale_id,
+        store_id: parseInt(sale.store_id),
+        payments: paymentCheck.rows,
+        user_id: updated_by,
+      }, transaction);
+
       // Commit the transaction
       await transaction.commit();
 
@@ -3020,6 +3127,7 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         include: [
           { model: SaleItems },
           { model: ExchangeProduct },
+          { model: models.BillPayment, as: 'Payments' },
         ],
       });
 
@@ -3153,6 +3261,7 @@ const getSaleById = async (req, res) => {
       include: [
         { model: SaleItems, as: 'SaleItems' }, // Include SaleItems
         { model: ExchangeProduct, as: 'ExchangeProducts' }, // Include ExchangeProducts
+        { model: models.BillPayment, as: 'Payments' },
         {
           model: CreditLedger,
           as: 'CreditLedgers',
@@ -3202,95 +3311,82 @@ const getSaleById = async (req, res) => {
 };
 
 
+/**
+ * Cancel an invoice. The bill stays on record (marked Cancelled with a reason),
+ * the sold pieces go back into stock and any outstanding credit is closed.
+ * Used by DELETE /sales/:id and POST /sales/:id/cancel.
+ */
 const deleteSaleWithItemsAndLedger = async (req, res) => {
-  try {
-    if (!Sale || !SaleItems || !CreditLedger) {
-      return responseHandler(res, {
-        data: null,
-        status: 'error',
-        message: 'One or more required models are not defined in the system',
-        statusCode: 500,
-        error: 'Model configuration error',
-      });
-    }
-
-    const transaction = await models.sequelize.transaction();
-
-    try {
-      const { id } = req.params;
-      const parsed_sale_id = parseInt(id, 10);
-
-      if (isNaN(parsed_sale_id)) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Invalid sale ID',
-          statusCode: 400,
-          error: 'Sale ID must be a number',
-        });
-      }
-
-      // Step 1: Find the Sale record
-      const sale = await Sale.findByPk(parsed_sale_id, { transaction });
-      if (!sale) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Sale not found',
-          statusCode: 404,
-          error: 'Sale not found',
-        });
-      }
-
-      // Step 2: Delete associated CreditLedger entry
-      await CreditLedger.destroy({
-        where: {
-          reference_type: 'Sale',
-          reference_id: parsed_sale_id
-        },
-        transaction
-      });
-
-      // Step 3: Delete associated SaleItems
-      await SaleItems.destroy({
-        where: { sale_id: parsed_sale_id },
-        transaction
-      });
-
-      // Step 4: Delete the Sale record
-      await sale.destroy({ transaction });
-
-      // Commit transaction
-      await transaction.commit();
-
-      return responseHandler(res, {
-        data: { sale_id: parsed_sale_id },
-        status: 'success',
-        message: 'Sale, sale items, and credit ledger deleted successfully',
-        statusCode: 200,
-        error: null,
-      });
-    } catch (error) {
-      await transaction.rollback();
-      console.error(`Transaction error: ${error.message}`);
-      return responseHandler(res, {
-        data: null,
-        status: 'error',
-        message: 'Internal server error',
-        statusCode: 500,
-        error: error.message,
-      });
-    }
-  } catch (error) {
-    console.error(`Outer error: ${error.message}`);
+  const parsed_sale_id = parseInt(req.params.id, 10);
+  if (isNaN(parsed_sale_id)) {
     return responseHandler(res, {
-      data: null,
-      status: 'error',
-      message: 'Internal server error',
-      statusCode: 500,
-      error: error.message,
+      data: null, status: 'error', message: 'Invalid sale ID', statusCode: 400, error: 'Sale ID must be a number',
+    });
+  }
+  const reason = String((req.body && req.body.reason) || '').trim();
+  if (!reason) {
+    return responseHandler(res, {
+      data: null, status: 'error', message: 'Please give a reason for cancelling this invoice', statusCode: 400, error: 'Reason required',
+    });
+  }
+  const userId = (req.user && (req.user.employee_id || req.user.id)) || null;
+
+  const transaction = await models.sequelize.transaction();
+  try {
+    const sale = await Sale.findByPk(parsed_sale_id, { transaction });
+    if (!sale) {
+      await transaction.rollback();
+      return responseHandler(res, {
+        data: null, status: 'error', message: 'Sale not found', statusCode: 404, error: 'Sale not found',
+      });
+    }
+    if (sale.status === 'Cancelled') {
+      await transaction.rollback();
+      return responseHandler(res, {
+        data: null, status: 'error', message: 'This invoice is already cancelled', statusCode: 400, error: 'Already cancelled',
+      });
+    }
+
+    // Put the sold pieces back into stock
+    const items = await SaleItems.findAll({ where: { sale_id: parsed_sale_id }, transaction });
+    for (const item of items) {
+      await addStock({
+        store_id: sale.store_id,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        user_id: userId,
+      }, transaction);
+    }
+
+    // Outstanding dues of a cancelled bill are no longer collectable
+    await CreditLedger.update(
+      { is_deleted: true, updated_at: new Date(), updated_by: userId },
+      { where: { reference_type: 'Sale', reference_id: parsed_sale_id }, transaction },
+    );
+
+    await sale.update({
+      status: 'Cancelled',
+      cancel_reason: reason.slice(0, 1000),
+      cancelled_at: new Date(),
+      cancelled_by: userId,
+      updated_by: userId,
+      updated_at: new Date(),
+    }, { transaction });
+
+    await transaction.commit();
+    Logger.info(`Sale ${parsed_sale_id} cancelled by ${userId}: ${reason}`);
+    return responseHandler(res, {
+      data: { sale_id: parsed_sale_id, status: 'Cancelled' },
+      status: 'success',
+      message: 'Invoice cancelled and stock restored',
+      statusCode: 200,
+      error: null,
+    });
+  } catch (error) {
+    await transaction.rollback();
+    Logger.error(`Error cancelling sale ${parsed_sale_id}: ${error.message}`, { stack: error.stack });
+    return responseHandler(res, {
+      data: null, status: 'error', message: 'Could not cancel the invoice', statusCode: 500, error: error.message,
     });
   }
 };
@@ -3336,6 +3432,16 @@ const permanentlyDeleteSaleWithItemsAndLedger = async (req, res) => {
           error: 'Sale not found',
         });
       }
+
+      // Step 1b: An active bill's pieces go back into stock before it is removed
+      if (sale.status !== 'Cancelled') {
+        const items = await SaleItems.findAll({ where: { sale_id: parsed_sale_id }, transaction });
+        for (const item of items) {
+          await addStock({ store_id: sale.store_id, product_id: item.product_id, quantity: item.quantity }, transaction);
+        }
+      }
+      await models.BillPayment.destroy({ where: { reference_type: 'Sale', reference_id: parsed_sale_id }, transaction });
+      await ExchangeProduct.destroy({ where: { sale_id: parsed_sale_id }, transaction });
 
       // Step 2: Delete associated CreditLedger entry
       await CreditLedger.destroy({

@@ -18,6 +18,7 @@ import { useGetStoresQuery } from '../../store/api/storeApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetRatesQuery, useGetLatestRatesQuery } from '../../store/api/rateApi';
+import { useGetProductsQuery } from '../../store/api/productApi';
 
 const PurchasePage = () => {
   const navigate = useNavigate();
@@ -66,6 +67,10 @@ const PurchasePage = () => {
     refetch: refetchLatestRates,
   } = useGetLatestRatesQuery();
   const { data: purchases } = useGetPurchasesQuery();
+  const { data: productsResponse } = useGetProductsQuery();
+  const productList = Array.isArray(productsResponse)
+    ? productsResponse
+    : productsResponse?.results || productsResponse?.data || [];
   const {
     data: purchaseDataById,
     isLoading: isPurchaseByIdLoading,
@@ -150,6 +155,7 @@ const PurchasePage = () => {
       item_price: '0.00',
       quantity: '',
       hsn_code: '',
+      product_id: '',
     },
   ]);
 
@@ -211,6 +217,7 @@ const PurchasePage = () => {
               item_price: item.item_price ? parseFloat(item.item_price).toFixed(2) : '0.00',
               quantity: item.quantity?.toString() || '',
               hsn_code: item.hsn_code || '',
+              product_id: item.product_id ? item.product_id.toString() : '',
             };
           })
         : [];
@@ -234,6 +241,7 @@ const PurchasePage = () => {
           item_price: '0.00',
           quantity: '',
           hsn_code: '',
+          product_id: '',
         },
       ]);
     }
@@ -325,6 +333,7 @@ const PurchasePage = () => {
       item_price: '0.00',
       quantity: '',
       hsn_code: '',
+      product_id: '',
     };
     setPurchaseItems([...purchaseItems, newItem]);
   };
@@ -445,6 +454,8 @@ const PurchasePage = () => {
           item_price: parseFloat(item.item_price),
           quantity: parseInt(item.quantity),
           hsn_code: item.hsn_code,
+          // Linked lines add their quantity to that product's stock
+          product_id: item.product_id ? parseInt(item.product_id) : null,
         };
         if (isEdit && item.purchase_item_id) {
           itemFormatted.purchase_item_id = parseInt(item.purchase_item_id);
@@ -884,6 +895,27 @@ const PurchasePage = () => {
                       placeholder="Enter HSN Code"
                     />
                   </div>
+                </div>
+
+                <div className="mb-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 p-3">
+                  <label className="label">Add to stock as product (optional)</label>
+                  <select
+                    value={item.product_id || ''}
+                    onChange={(e) => handleItemChange(item.id, 'product_id', e.target.value)}
+                    className="input-field w-full"
+                  >
+                    <option value="">Don't add to stock (raw metal / old gold)</option>
+                    {productList
+                      .filter((p) => !p.is_deleted && (!item.category_id || String(p.category_id) === String(item.category_id)))
+                      .map((p) => (
+                        <option key={p.product_id} value={p.product_id}>
+                          {p.product_code ? `${p.product_code} · ` : ''}{p.product_name}
+                        </option>
+                      ))}
+                  </select>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    When a product is chosen, this line's quantity is added to that product's stock in the selected store.
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">

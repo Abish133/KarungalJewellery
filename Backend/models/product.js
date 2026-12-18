@@ -612,6 +612,12 @@ module.exports = (sequelize, DataTypes) => {
               storeId = employee.store_id;
             }
           }
+          // Admins are not tied to a store: fall back to the product's store or the first store
+          if (!storeId) storeId = product.store_id || null;
+          if (!storeId && sequelize.models.Store) {
+            const firstStore = await sequelize.models.Store.findOne({ order: [['store_id', 'ASC']], transaction: options.transaction });
+            storeId = firstStore ? firstStore.store_id : null;
+          }
 
           // Determine inventory weight based on is_Seconds field
           // Only save actual overall_weight if is_Seconds is truthy (1, true)
