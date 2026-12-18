@@ -65,10 +65,44 @@ export const opsApi = createApi({
       query: (body) => ({ url: '/stockops/checks', method: 'POST', body }),
       invalidatesTags: ['Transfers'],
     }),
+
+    // orders & repairs
+    getJobs: builder.query({
+      query: (params = {}) => ({ url: '/jobs', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Jobs'],
+    }),
+    createJob: builder.mutation({
+      query: (body) => ({ url: '/jobs', method: 'POST', body }),
+      invalidatesTags: ['Jobs'],
+    }),
+    updateJob: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/jobs/${id}`, method: 'PUT', body }),
+      invalidatesTags: ['Jobs'],
+    }),
+    moveJob: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/jobs/${id}/status`, method: 'POST', body }),
+      invalidatesTags: ['Jobs'],
+    }),
+    getKarigars: builder.query({
+      query: () => '/jobs/karigars',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Jobs'],
+    }),
+    saveKarigar: builder.mutation({
+      query: ({ karigar_id, ...body }) => ({ url: karigar_id ? `/jobs/karigars/${karigar_id}` : '/jobs/karigars', method: karigar_id ? 'PUT' : 'POST', body }),
+      invalidatesTags: ['Jobs'],
+    }),
   }),
 });
 
 export const {
+  useGetJobsQuery,
+  useCreateJobMutation,
+  useUpdateJobMutation,
+  useMoveJobMutation,
+  useGetKarigarsQuery,
+  useSaveKarigarMutation,
   useGetStockChecksQuery,
   useSaveStockCheckMutation,
   useGetReportQuery,

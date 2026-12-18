@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -46,6 +46,7 @@ export const navigation = [
   { name: 'Reports', href: '/reports', icon: FiBarChart2, screenId: 'reports' },
   { name: 'Tags & Labels', href: '/tags', icon: FiTag, screenId: 'tags' },
   { name: 'Stock Verification', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
+  { name: 'Orders & Repairs', href: '/orders', icon: FiTool, screenId: 'orders' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -56,6 +57,7 @@ const MENUS = [
       { label: 'New Sale', hint: 'Bill a customer', href: '/salescreate', icon: FiPlus, screenId: 'sales' },
       { label: 'Sales', hint: 'All bills, print and edit', href: '/saleslist', icon: FiFileText, screenId: 'sales' },
       { label: 'Returns', hint: 'Take back items, credit notes', href: '/returns', icon: FiCornerUpLeft, screenId: 'returns' },
+      { label: 'Orders & Repairs', hint: 'Custom orders, repairs, karigars', href: '/orders', icon: FiTool, screenId: 'orders' },
       { section: 'Estimates' },
       { label: 'New Estimate', hint: 'Quote before billing', href: '/estimatecreate', icon: FiPlus, screenId: 'estimate' },
       { label: 'Estimates', hint: 'All estimates', href: '/estimateslist', icon: MdOutlineRequestQuote, screenId: 'estimate' },
