@@ -54,10 +54,23 @@ export const opsApi = createApi({
       providesTags: ['Reports'],
       keepUnusedDataFor: 30,
     }),
+
+    // stock verification
+    getStockChecks: builder.query({
+      query: () => '/stockops/checks',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Transfers'],
+    }),
+    saveStockCheck: builder.mutation({
+      query: (body) => ({ url: '/stockops/checks', method: 'POST', body }),
+      invalidatesTags: ['Transfers'],
+    }),
   }),
 });
 
 export const {
+  useGetStockChecksQuery,
+  useSaveStockCheckMutation,
   useGetReportQuery,
   useGetReturnsQuery,
   useGetReturnableLinesQuery,

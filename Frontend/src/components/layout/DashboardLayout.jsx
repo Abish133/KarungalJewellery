@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -44,6 +44,8 @@ export const navigation = [
   { name: 'Returns & Credit Notes', href: '/returns', icon: FiCornerUpLeft, screenId: 'returns' },
   { name: 'Advance Receipts', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
   { name: 'Reports', href: '/reports', icon: FiBarChart2, screenId: 'reports' },
+  { name: 'Tags & Labels', href: '/tags', icon: FiTag, screenId: 'tags' },
+  { name: 'Stock Verification', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -70,6 +72,8 @@ const MENUS = [
     key: 'stock', label: 'Inventory', icon: FiBox, items: [
       { label: 'Products', hint: 'Items and stock levels', href: '/products', icon: FiBox, screenId: 'products' },
       { label: 'Metal Rates', hint: "Today's gold & silver rates", href: '/rates', icon: GiGoldBar, screenId: 'rates' },
+      { label: 'Tags & Labels', hint: 'Print barcode price tags', href: '/tags', icon: FiTag, screenId: 'tags' },
+      { label: 'Stock Verification', hint: 'Scan and count stock', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
       { section: 'Masters' },
       { label: 'Categories', hint: 'Metals', href: '/categories', icon: FiTag, screenId: 'categories' },
       { label: 'Subcategories', hint: 'Ornament types', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },
