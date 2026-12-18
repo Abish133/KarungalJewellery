@@ -53,6 +53,7 @@ import AuditLog from './pages/dashboard/AuditLog'
 import Backup from './pages/dashboard/Backup'
 import PurchaseReturns from './pages/dashboard/PurchaseReturns'
 import OldGold from './pages/dashboard/OldGold'
+import Girvi from './pages/dashboard/Girvi'
 import Vendors from './pages/dashboard/Vendors'
 import { NotificationProvider } from './pages/dashboard/NotificationContext';
 
@@ -229,6 +230,7 @@ function App() {
           <Route path="backup" element={<ProtectedRoute requiredScreen="backup" requiredPermission="read" resource="backup"><Backup /></ProtectedRoute>} />
           <Route path="purchase-returns" element={<ProtectedRoute requiredScreen="purchasereturns" requiredPermission="read" resource="purchasereturns"><PurchaseReturns /></ProtectedRoute>} />
           <Route path="old-gold" element={<ProtectedRoute requiredScreen="oldgold" requiredPermission="read" resource="oldgold"><OldGold /></ProtectedRoute>} />
+          <Route path="girvi" element={<ProtectedRoute requiredScreen="girvi" requiredPermission="read" resource="girvi"><Girvi /></ProtectedRoute>} />
           <Route path="advances" element={<ProtectedRoute requiredScreen="advances" requiredPermission="read" resource="advances"><Advances /></ProtectedRoute>} />
 
           <Route path="store" element={<ProtectedRoute requiredScreen="store" requiredPermission="read" resourceType="store"><Store /></ProtectedRoute>} />

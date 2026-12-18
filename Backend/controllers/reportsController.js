@@ -83,6 +83,11 @@ const dayBook = wrap('day book', async (req) => {
   const buybacks = await q(`
     SELECT b.payment_mode mode, SUM(b.amount) amount FROM buybacks b
     WHERE b.created_at BETWEEN :from AND :to ${storeClause('b', r.storeId)} GROUP BY b.payment_mode`, p);
+  // Gold loans: money lent (loan, top-up) and money received (interest, principal, auction)
+  const girvi = await q(`
+    SELECT gp.payment_mode mode, CASE WHEN gp.type IN ('Loan','Top-up') THEN 'out' ELSE 'in' END dir, SUM(gp.amount) amount
+    FROM girvi_payments gp WHERE gp.payment_date BETWEEN :from AND :to ${storeClause('gp', r.storeId)}
+    GROUP BY gp.payment_mode, dir`, p);
   const advances = await q(`
     SELECT a.payment_mode mode, SUM(a.amount) amount FROM advance_receipts a
     WHERE a.receipt_date BETWEEN :from AND :to ${storeClause('a', r.storeId)} GROUP BY a.payment_mode`, p);
@@ -99,7 +104,7 @@ const dayBook = wrap('day book', async (req) => {
   const modes = {};
   const addMode = (rows, key, sign = 1) => rows.forEach((row) => {
     const m = row.mode || 'Cash';
-    modes[m] = modes[m] || { mode: m, sales: 0, estimates: 0, collections: 0, advances: 0, schemes: 0, refunds: 0, buybacks: 0, vendor_paid: 0 };
+    modes[m] = modes[m] || { mode: m, sales: 0, estimates: 0, collections: 0, advances: 0, schemes: 0, refunds: 0, buybacks: 0, vendor_paid: 0, girvi_in: 0, girvi_out: 0 };
     modes[m][key] += sign * n(row.amount);
   });
   addMode(salePayments, 'sales');
@@ -111,15 +116,17 @@ const dayBook = wrap('day book', async (req) => {
   addMode(schemePayments, 'schemes');
   addMode(refunds, 'refunds');
   addMode(buybacks, 'buybacks');
+  addMode(girvi.filter((g) => g.dir === 'in'), 'girvi_in');
+  addMode(girvi.filter((g) => g.dir === 'out'), 'girvi_out');
   const byMode = Object.values(modes).map((m) => ({
     ...m,
-    net: n(m.sales + m.estimates + m.collections + m.advances + m.schemes - m.refunds - m.buybacks - m.vendor_paid),
+    net: n(m.sales + m.estimates + m.collections + m.advances + m.schemes + m.girvi_in - m.refunds - m.buybacks - m.vendor_paid - m.girvi_out),
   }));
 
   const income = n(finance.find((f) => f.type === 'Income')?.amount);
   const expense = n(finance.find((f) => f.type === 'Expense')?.amount);
-  const totalIn = n(byMode.reduce((t, m) => t + m.sales + m.estimates + m.collections + m.advances + m.schemes, 0) + income);
-  const totalOut = n(byMode.reduce((t, m) => t + m.refunds + m.buybacks + m.vendor_paid, 0) + expense);
+  const totalIn = n(byMode.reduce((t, m) => t + m.sales + m.estimates + m.collections + m.advances + m.schemes + m.girvi_in, 0) + income);
+  const totalOut = n(byMode.reduce((t, m) => t + m.refunds + m.buybacks + m.vendor_paid + m.girvi_out, 0) + expense);
   const cashRow = byMode.find((m) => m.mode === 'Cash');
 
   return {
@@ -136,6 +143,8 @@ const dayBook = wrap('day book', async (req) => {
       vendor_payments: n(byMode.reduce((t, m) => t + m.vendor_paid, 0)),
       scheme_collections: n(schemePayments.reduce((t, x) => t + n(x.amount), 0)),
       buybacks: n(buybacks.reduce((t, x) => t + n(x.amount), 0)),
+      girvi_received: n(byMode.reduce((t, m) => t + m.girvi_in, 0)),
+      girvi_lent: n(byMode.reduce((t, m) => t + m.girvi_out, 0)),
       total_in: totalIn,
       total_out: totalOut,
       cash_in_hand_change: n((cashRow ? cashRow.net : 0) + income - expense),

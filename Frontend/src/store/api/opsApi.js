@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
+  tagTypes: ['Girvi', 'Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -231,6 +231,31 @@ export const opsApi = createApi({
       invalidatesTags: ['OldGold', 'Reports', 'Pieces'],
     }),
 
+    // ---- girvi (gold loans)
+    getGirviLoans: builder.query({
+      query: (params = {}) => ({ url: '/girvi', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Girvi'],
+    }),
+    getGirviSummary: builder.query({
+      query: (params = {}) => ({ url: '/girvi/summary', params }),
+      transformResponse: (r) => r?.data || {},
+      providesTags: ['Girvi'],
+    }),
+    getGirviLoan: builder.query({
+      query: (id) => `/girvi/${id}`,
+      transformResponse: (r) => r?.data,
+      providesTags: ['Girvi'],
+    }),
+    createGirviLoan: builder.mutation({
+      query: (body) => ({ url: '/girvi', method: 'POST', body }),
+      invalidatesTags: ['Girvi', 'Reports'],
+    }),
+    girviAction: builder.mutation({
+      query: ({ loan_id, action, ...body }) => ({ url: `/girvi/${loan_id}/${action}`, method: 'POST', body }),
+      invalidatesTags: ['Girvi', 'Reports'],
+    }),
+
     // ---- audit log (admin)
     getAuditLog: builder.query({
       query: (params = {}) => ({ url: '/audit', params }),
@@ -256,6 +281,11 @@ export const {
   useGetBuybacksQuery,
   useGetBuybackLinesQuery,
   useCreateBuybackMutation,
+  useGetGirviLoansQuery,
+  useGetGirviSummaryQuery,
+  useGetGirviLoanQuery,
+  useCreateGirviLoanMutation,
+  useGirviActionMutation,
   useGetPurchaseReturnsQuery,
   useGetReturnablePurchaseQuery,
   useCreatePurchaseReturnMutation,
