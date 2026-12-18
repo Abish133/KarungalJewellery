@@ -47,6 +47,10 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: true,
      
     },
+    state: {
+      type: DataTypes.STRING(50),
+      allowNull: true
+    },
     created_at: {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW

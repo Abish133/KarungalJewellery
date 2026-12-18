@@ -43,6 +43,35 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.TEXT,
       allowNull: true
     },
+    pan_number: {
+      type: DataTypes.STRING(10),
+      allowNull: true
+    },
+    aadhaar_last4: {
+      type: DataTypes.STRING(4),
+      allowNull: true
+    },
+    gstin: {
+      type: DataTypes.STRING(15),
+      allowNull: true
+    },
+    state: {
+      type: DataTypes.STRING(50),
+      allowNull: true
+    },
+    date_of_birth: {
+      type: DataTypes.DATEONLY,
+      allowNull: true
+    },
+    anniversary_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true
+    },
+    loyalty_points: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0
+    },
     created_at: {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW

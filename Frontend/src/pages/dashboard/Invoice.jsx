@@ -1611,6 +1611,8 @@ const Invoice = () => {
                   {invoiceData.customer?.address && invoiceData.customer.address !== 'Address will appear here' && (
                     <div>{invoiceData.customer.address}</div>
                   )}
+                  {!isPreview && saleData?.Customer?.gstin && <div>GSTIN: {saleData.Customer.gstin}</div>}
+                  {!isPreview && saleData?.Customer?.pan_number && <div>PAN: {saleData.Customer.pan_number}</div>}
                 </div>
               </div>
               

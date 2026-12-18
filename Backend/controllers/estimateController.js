@@ -829,7 +829,7 @@
 // //       include: [
 // //         {
 // //           model: Customer,
-// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 // //         },
 // //       ],
 // //       order: [['created_at', 'DESC']],
@@ -862,7 +862,7 @@
 // //       include: [
 // //         {
 // //           model: Customer,
-// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 // //         },
 // //       ],
 // //     });
@@ -910,7 +910,7 @@
 // //         },
 // //         {
 // //           model: Customer,
-// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+// //           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 // //         },
 // //       ],
 // //     });
@@ -2019,7 +2019,7 @@
 //       include: [
 //         {
 //           model: Customer,
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 //         },
 //       ],
 //       order: [['created_at', 'DESC']],
@@ -2052,7 +2052,7 @@
 //       include: [
 //         {
 //           model: Customer,
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 //         },
 //       ],
 //     });
@@ -2100,7 +2100,7 @@
 //         },
 //         {
 //           model: Customer,
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 //         },
 //       ],
 //     });
@@ -3278,7 +3278,7 @@ const getAllEstimatesWithCustomers = async (req, res) => {
       include: [
         {
           model: Customer,
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
         },
       ],
       order: [['created_at', 'DESC']],
@@ -3311,7 +3311,7 @@ const getEstimateWithCustomerById = async (req, res) => {
       include: [
         {
           model: Customer,
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
         },
       ],
     });
@@ -3359,7 +3359,7 @@ const getEstimateById = async (req, res) => {
         },
         {
           model: Customer,
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
         },
       ],
     });

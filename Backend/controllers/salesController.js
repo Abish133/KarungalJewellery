@@ -1539,7 +1539,7 @@
 //       include: [
 //         {
 //           model: Customer,
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address']
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state']
 //         }
 //       ],
 //       order: [['sale_date', 'DESC']]
@@ -1578,7 +1578,7 @@
 //       include: [
 //         {
 //           model: Customer,
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address']
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state']
 //         }
 //       ]
 //     });
@@ -1646,7 +1646,7 @@
 //         { 
 //           model: Customer, 
 //           as: 'Customer', // Include Customer details
-//           attributes: ['customer_id', 'name', 'phone', 'email', 'address'] // Select specific fields
+//           attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'] // Select specific fields
 //         }
 //       ]
 //     });
@@ -1901,7 +1901,7 @@
 //           [Op.like]: `%${phone}%`
 //         }
 //       },
-//       attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+//       attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
 //       limit: 10,
 //       order: [['name', 'ASC']]
 //     });
@@ -1976,6 +1976,25 @@ const resolvePayments = (sale) => {
     return { rows: [{ payment_mode: sale.payment_mode, amount: paidNow, reference_no: sale.payment_reference || null }] };
   }
   return { rows: [] };
+};
+
+/** Income-tax limits that apply to every bill (Sec. 269ST cash limit, Rule 114B PAN). */
+const CASH_LIMIT = 200000;
+const PAN_REQUIRED_FROM = 200000;
+
+/** Returns an error message when the bill breaks the cash limit or needs the customer's PAN. */
+const complianceError = async (sale, paymentRows, transaction) => {
+  const cash = paymentRows.filter((p) => p.payment_mode === 'Cash').reduce((t, p) => t + p.amount, 0);
+  if (cash >= CASH_LIMIT) {
+    return 'Cash of Rs 2,00,000 or more cannot be accepted on one bill (Income-tax Sec. 269ST). Take the rest by UPI, card, cheque or bank transfer.';
+  }
+  if ((parseFloat(sale.final_amount) || 0) >= PAN_REQUIRED_FROM) {
+    const customer = await Customer.findByPk(sale.customer_id, { transaction });
+    if (!customer || !customer.pan_number) {
+      return "PAN is required for bills of Rs 2,00,000 or more. Add the customer's PAN in Customers first.";
+    }
+  }
+  return null;
 };
 
 /** Bill fields the client may set (status / cancellation are server-controlled). */
@@ -2193,6 +2212,14 @@ const createSaleWithItemsAndLedger = async (req, res) => {
           message: paymentCheck.error,
           statusCode: 400,
           error: 'Invalid payment split',
+        });
+      }
+
+      const complianceMsg = await complianceError(sale, paymentCheck.rows, transaction);
+      if (complianceMsg) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null, status: 'error', message: complianceMsg, statusCode: 400, error: 'Compliance check failed',
         });
       }
 
@@ -2799,6 +2826,14 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         });
       }
 
+      const complianceMsg = await complianceError(sale, paymentCheck.rows, transaction);
+      if (complianceMsg) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null, status: 'error', message: complianceMsg, statusCode: 400, error: 'Compliance check failed',
+        });
+      }
+
       try {
         await existingSale.update(
           {
@@ -3169,7 +3204,7 @@ const getAllSalesWithCustomers = async (req, res) => {
       include: [
         {
           model: Customer,
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address']
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state']
         }
       ],
       order: [['sale_date', 'DESC']]
@@ -3202,7 +3237,7 @@ const getSaleWithCustomerById = async (req, res) => {
       include: [
         {
           model: Customer,
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address']
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state']
         }
       ]
     });
@@ -3271,7 +3306,7 @@ const getSaleById = async (req, res) => {
         {
           model: Customer,
           as: 'Customer', // Include Customer details
-          attributes: ['customer_id', 'name', 'phone', 'email', 'address'] // Select specific fields
+          attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'] // Select specific fields
         }
       ]
     });
@@ -3523,7 +3558,7 @@ const searchCustomersByPhone = async (req, res) => {
           [Op.like]: `%${phone}%`
         }
       },
-      attributes: ['customer_id', 'name', 'phone', 'email', 'address'],
+      attributes: ['customer_id', 'name', 'phone', 'email', 'address', 'pan_number', 'gstin', 'state'],
       limit: 10,
       order: [['name', 'ASC']]
     });

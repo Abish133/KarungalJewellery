@@ -8,6 +8,16 @@ import FormField from '../../components/ui/FormField';
 import toast from 'react-hot-toast';
 import { hasPermission } from '../../utils/permissions';
 
+// Optional fields go to the API as null instead of '' (dates reject empty strings)
+const OPTIONAL_FIELDS = ['email', 'address', 'pan_number', 'aadhaar_last4', 'gstin', 'state', 'date_of_birth', 'anniversary_date'];
+const cleanCustomerForm = (form) => {
+  const out = { ...form };
+  OPTIONAL_FIELDS.forEach((k) => {
+    if (out[k] === '' || out[k] === undefined) out[k] = null;
+  });
+  return out;
+};
+
 const Customers = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -16,6 +26,12 @@ const Customers = () => {
     phone: '',
     email: '',
     address: '',
+    pan_number: '',
+    aadhaar_last4: '',
+    gstin: '',
+    state: '',
+    date_of_birth: '',
+    anniversary_date: '',
     is_deleted: false
   });
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -129,6 +145,16 @@ const Customers = () => {
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Please enter a valid email address';
     }
+
+    if (formData.pan_number && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(formData.pan_number)) {
+      errors.pan_number = 'PAN looks like ABCDE1234F';
+    }
+    if (formData.aadhaar_last4 && !/^\d{4}$/.test(formData.aadhaar_last4)) {
+      errors.aadhaar_last4 = 'Enter only the last 4 digits';
+    }
+    if (formData.gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(formData.gstin)) {
+      errors.gstin = 'GSTIN has 15 characters, starting with the 2-digit state code';
+    }
     
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -160,6 +186,12 @@ const Customers = () => {
         phone: customer.phone,
         email: customer.email || '',
         address: customer.address || '',
+        pan_number: customer.pan_number || '',
+        aadhaar_last4: customer.aadhaar_last4 || '',
+        gstin: customer.gstin || '',
+        state: customer.state || '',
+        date_of_birth: customer.date_of_birth || '',
+        anniversary_date: customer.anniversary_date || '',
         is_deleted: isDeleted(customer.is_deleted)
       });
     } else {
@@ -169,6 +201,12 @@ const Customers = () => {
         phone: '',
         email: '',
         address: '',
+        pan_number: '',
+        aadhaar_last4: '',
+        gstin: '',
+        state: '',
+        date_of_birth: '',
+        anniversary_date: '',
         is_deleted: false
       });
     }
@@ -282,14 +320,14 @@ const Customers = () => {
         // Update existing customer
         await updateCustomer({
           id: selectedCustomer.customer_id,
-          ...formData,
+          ...cleanCustomerForm(formData),
           updated_by: currentEmployeeId
         }).unwrap();
         toast.success('Customer updated successfully');
       } else {
         // Add new customer
         const newCustomerData = {
-          ...formData,
+          ...cleanCustomerForm(formData),
           is_deleted: Boolean(formData.is_deleted),
           created_by: currentEmployeeId,
           updated_by: currentEmployeeId
@@ -374,6 +412,12 @@ const Customers = () => {
           <span>{row.email || '-'}</span>
         </div>
       ),
+    },
+    {
+      key: 'pan_number',
+      header: 'PAN',
+      sortable: true,
+      render: (row) => <span className="font-mono text-xs">{row.pan_number || '-'}</span>,
     },
     {
       key: 'status',
@@ -526,6 +570,57 @@ const Customers = () => {
         </div>
       </div>
       
+      <div className="mt-5 rounded-xl border border-zinc-200 p-4">
+        <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">KYC & tax (needed for bills of ₹2 lakh+ and B2B)</div>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <FormField
+            label="PAN"
+            name="pan_number"
+            value={formData.pan_number}
+            onChange={(e) => setFormData({ ...formData, pan_number: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })}
+            placeholder="ABCDE1234F"
+            error={formErrors.pan_number}
+          />
+          <FormField
+            label="Aadhaar (last 4 digits)"
+            name="aadhaar_last4"
+            value={formData.aadhaar_last4}
+            onChange={(e) => setFormData({ ...formData, aadhaar_last4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
+            placeholder="1234"
+            error={formErrors.aadhaar_last4}
+          />
+          <FormField
+            label="GSTIN (business customers)"
+            name="gstin"
+            value={formData.gstin}
+            onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15) })}
+            placeholder="33ABCDE1234F1Z5"
+            error={formErrors.gstin}
+          />
+          <FormField
+            label="State"
+            name="state"
+            value={formData.state}
+            onChange={handleChange}
+            placeholder="Tamil Nadu"
+          />
+          <FormField
+            label="Date of birth"
+            name="date_of_birth"
+            type="date"
+            value={formData.date_of_birth}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Anniversary"
+            name="anniversary_date"
+            type="date"
+            value={formData.anniversary_date}
+            onChange={handleChange}
+          />
+        </div>
+      </div>
+
       <div className="mt-4">
         <label className="label">
           Status
