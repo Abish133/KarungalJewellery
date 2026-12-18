@@ -403,7 +403,7 @@ import { ConfirmDrawer } from '../../components/ui/ConfirmDrawer';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPlus, FiUser, FiCalendar, FiDollarSign, FiPercent, FiCreditCard, FiFilter, FiRefreshCw, FiPhone, FiFileText, FiTrash } from 'react-icons/fi';
+import { FiPlus, FiUser, FiCalendar, FiDollarSign, FiPercent, FiCreditCard, FiFilter, FiRefreshCw, FiPhone, FiFileText, FiTrash, FiCornerUpLeft } from 'react-icons/fi';
 import { format } from 'date-fns';
 import DataTable from '../../components/ui/DataTable';
 import toast from 'react-hot-toast';
@@ -642,6 +642,15 @@ const SalesListPage = () => {
           >
             <FiFileText size={18} />
           </button>
+          {row.status !== 'Cancelled' && (
+            <button
+              onClick={() => navigate(`/returns?sale=${row.sale_id}`)}
+              className="p-1 text-zinc-500 hover:text-zinc-900 transition-colors"
+              title="Return items (credit note)"
+            >
+              <FiCornerUpLeft size={18} />
+            </button>
+          )}
         </div>
       ),
     },

@@ -2812,6 +2812,18 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
         });
       }
 
+      const returnCount = await models.SaleReturn.count({ where: { sale_id: parsed_sale_id }, transaction });
+      if (returnCount > 0) {
+        await transaction.rollback();
+        return responseHandler(res, {
+          data: null,
+          status: 'error',
+          message: 'Items on this invoice were returned (credit note issued), so it can no longer be edited',
+          statusCode: 400,
+          error: 'Sale has returns',
+        });
+      }
+
       const stampedItems = await stampHuid(sale_items, transaction);
       const gst = gstSplit(stampedItems, !!sale.is_interstate);
       const paymentCheck = resolvePayments(sale);
@@ -3382,13 +3394,20 @@ const deleteSaleWithItemsAndLedger = async (req, res) => {
       });
     }
 
-    // Put the sold pieces back into stock
+    // Put the sold pieces back into stock (minus pieces already taken back through returns)
     const items = await SaleItems.findAll({ where: { sale_id: parsed_sale_id }, transaction });
+    const returnedRows = await models.SaleReturnItem.findAll({
+      where: { sale_item_id: items.map((i) => i.sale_item_id) },
+      attributes: ['sale_item_id', 'quantity'],
+      transaction,
+    });
+    const returnedQty = new Map();
+    returnedRows.forEach((r) => returnedQty.set(r.sale_item_id, (returnedQty.get(r.sale_item_id) || 0) + r.quantity));
     for (const item of items) {
       await addStock({
         store_id: sale.store_id,
         product_id: item.product_id,
-        quantity: item.quantity,
+        quantity: (parseInt(item.quantity, 10) || 0) - (returnedQty.get(item.sale_item_id) || 0),
         user_id: userId,
       }, transaction);
     }

@@ -118,6 +118,9 @@ async function stampHuid(items, transaction) {
   });
 }
 
+/** GST of a whole line: bill lines carry GST per piece and the price for the whole line. */
+const lineGst = (item) => (parseFloat(item.gst_amount) || 0) * (parseInt(item.quantity, 10) || 1);
+
 /**
  * Split the GST on a bill. Intra-state: half CGST, half SGST. Inter-state: all IGST.
  * taxable = sum of line prices before GST.
@@ -126,7 +129,7 @@ function gstSplit(items, isInterstate) {
   let gst = 0;
   let gross = 0;
   for (const item of items) {
-    gst += parseFloat(item.gst_amount) || 0;
+    gst += lineGst(item);
     gross += parseFloat(item.item_price) || 0;
   }
   gst = round2(gst);
@@ -172,6 +175,7 @@ async function savePayments({ reference_type, reference_id, store_id, payments, 
 module.exports = {
   PAYMENT_MODES,
   round2,
+  lineGst,
   addStock,
   removeStock,
   stampHuid,

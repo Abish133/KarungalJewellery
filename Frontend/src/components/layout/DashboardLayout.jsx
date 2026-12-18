@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -41,6 +41,8 @@ export const navigation = [
   { name: 'EstimatesList', href: '/estimateslist', icon: FiTag, screenId: 'estimate' },
   { name: 'Settings', href: '/settings', icon: FiSettings, screenId: 'settings' },
   { name: 'Login Status', href: '/login-status', icon: FiClock, screenId: 'loginstatus' },
+  { name: 'Returns & Credit Notes', href: '/returns', icon: FiCornerUpLeft, screenId: 'returns' },
+  { name: 'Advance Receipts', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -50,6 +52,7 @@ const MENUS = [
     key: 'sales', label: 'Sales', icon: GiDiamondRing, items: [
       { label: 'New Sale', hint: 'Bill a customer', href: '/salescreate', icon: FiPlus, screenId: 'sales' },
       { label: 'Sales', hint: 'All bills, print and edit', href: '/saleslist', icon: FiFileText, screenId: 'sales' },
+      { label: 'Returns', hint: 'Take back items, credit notes', href: '/returns', icon: FiCornerUpLeft, screenId: 'returns' },
       { section: 'Estimates' },
       { label: 'New Estimate', hint: 'Quote before billing', href: '/estimatecreate', icon: FiPlus, screenId: 'estimate' },
       { label: 'Estimates', hint: 'All estimates', href: '/estimateslist', icon: MdOutlineRequestQuote, screenId: 'estimate' },
@@ -74,6 +77,7 @@ const MENUS = [
   {
     key: 'accounts', label: 'Accounts', icon: FaCashRegister, items: [
       { label: 'Finance Transactions', hint: 'Money in and out', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
+      { label: 'Advance Receipts', hint: 'Booking & rate-lock money', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
       { section: 'Settlements' },
       { label: 'Customer Sales Credit', hint: 'Collect sale balances', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
       { label: 'Customer Estimate Credit', hint: 'Collect estimate balances', href: '/customerestimatesettlement', icon: MdOutlineRequestQuote, screenId: 'customerestimatesettlement' },

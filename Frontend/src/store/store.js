@@ -23,6 +23,7 @@ import { creditLedgerApi } from './api/creditLedgerApi';
 import { customerCreditApi } from './api/customerCreditApi';
 import { estimateCreditApi } from './api/estimateCreditApi';
 import { setupApi } from './api/setupApi';
+import { opsApi } from './api/opsApi';
 // import { estimateApi } from './api/estimateApi';
 export const store = configureStore({
   reducer: {
@@ -56,10 +57,12 @@ export const store = configureStore({
     [estimateApi.reducerPath]:estimateApi.reducer,
     [estimateCreditApi.reducerPath]: estimateCreditApi.reducer,
     [setupApi.reducerPath]: setupApi.reducer,
+    [opsApi.reducerPath]: opsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
       .concat(authApi.middleware)
+      .concat(opsApi.middleware)
       .concat(categoryApi.middleware)
       .concat(subcategoryApi.middleware)
       .concat(roleApi.middleware)

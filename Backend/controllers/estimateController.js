@@ -3693,8 +3693,10 @@ const convertEstimateToSale = async (req, res) => {
 
     const lines = (estimate.EstimateItems || []).map((it) => {
       const qty = parseInt(it.quantity, 10) || 1;
-      const taxable = round2((parseFloat(it.item_price) || 0) - (parseFloat(it.gst_amount) || 0));
-      const gstAmount = round2((taxable * gstPct) / 100);
+      // gst_amount is per piece, item_price is for the whole line
+      const taxable = round2((parseFloat(it.item_price) || 0) - (parseFloat(it.gst_amount) || 0) * qty);
+      const lineGstTotal = round2((taxable * gstPct) / 100);
+      const gstAmount = round2(lineGstTotal / qty);
       return {
         product_id: it.product_id,
         store_id: estimate.store_id,
@@ -3710,7 +3712,7 @@ const convertEstimateToSale = async (req, res) => {
         value_added: it.wastage_percentage || 0,
         gst_percentage: gstPct,
         gst_amount: gstAmount,
-        item_price: round2(taxable + gstAmount),
+        item_price: round2(taxable + lineGstTotal),
         quantity: qty,
       };
     });
