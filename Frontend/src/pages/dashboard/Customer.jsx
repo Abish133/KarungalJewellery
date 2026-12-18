@@ -7,6 +7,7 @@ import Modal from '../../components/ui/Modal';
 import FormField from '../../components/ui/FormField';
 import toast from 'react-hot-toast';
 import { hasPermission } from '../../utils/permissions';
+import LoyaltyDrawer from '../../components/LoyaltyDrawer';
 
 // Optional fields go to the API as null instead of '' (dates reject empty strings)
 const OPTIONAL_FIELDS = ['email', 'address', 'pan_number', 'aadhaar_last4', 'gstin', 'state', 'date_of_birth', 'anniversary_date'];
@@ -19,6 +20,7 @@ const cleanCustomerForm = (form) => {
 };
 
 const Customers = () => {
+  const [loyaltyFor, setLoyaltyFor] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -420,6 +422,21 @@ const Customers = () => {
       render: (row) => <span className="font-mono text-xs">{row.pan_number || '-'}</span>,
     },
     {
+      key: 'loyalty_points',
+      header: 'Points',
+      sortable: true,
+      render: (row) => (
+        <button
+          type="button"
+          onClick={() => setLoyaltyFor(row)}
+          className="rounded-md border border-zinc-200 px-2 py-0.5 text-xs font-semibold text-zinc-800 hover:border-zinc-900"
+          title="Loyalty points"
+        >
+          <span className="num">{row.loyalty_points || 0}</span> pts
+        </button>
+      ),
+    },
+    {
       key: 'status',
       header: 'Status',
       sortable: true,
@@ -725,6 +742,8 @@ const Customers = () => {
           {renderModalContent()}
         </form>
       </Modal>
+
+      <LoyaltyDrawer customer={loyaltyFor} onClose={() => setLoyaltyFor(null)} />
 
       {/* Delete Confirmation Modal */}
       <Modal

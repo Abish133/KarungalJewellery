@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool, FiAward,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -47,6 +47,7 @@ export const navigation = [
   { name: 'Tags & Labels', href: '/tags', icon: FiTag, screenId: 'tags' },
   { name: 'Stock Verification', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
   { name: 'Orders & Repairs', href: '/orders', icon: FiTool, screenId: 'orders' },
+  { name: 'Savings Schemes', href: '/schemes', icon: FiAward, screenId: 'schemes' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -85,6 +86,7 @@ const MENUS = [
     key: 'accounts', label: 'Accounts', icon: FaCashRegister, items: [
       { label: 'Finance Transactions', hint: 'Money in and out', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
       { label: 'Advance Receipts', hint: 'Booking & rate-lock money', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
+      { label: 'Savings Schemes', hint: 'Monthly gold plans', href: '/schemes', icon: FiAward, screenId: 'schemes' },
       { section: 'Settlements' },
       { label: 'Customer Sales Credit', hint: 'Collect sale balances', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
       { label: 'Customer Estimate Credit', hint: 'Collect estimate balances', href: '/customerestimatesettlement', icon: MdOutlineRequestQuote, screenId: 'customerestimatesettlement' },

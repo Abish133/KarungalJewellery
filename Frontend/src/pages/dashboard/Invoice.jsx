@@ -1165,7 +1165,7 @@
 import BusyIndicator from '../../components/ui/BusyIndicator';
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { FiPrinter, FiArrowLeft, FiDownload } from 'react-icons/fi';
+import { FiPrinter, FiArrowLeft, FiDownload, FiSend } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useGetSaleByIdQuery } from '../../store/api/salesApi';
 import html2pdf from 'html2pdf.js';
@@ -1409,6 +1409,24 @@ const Invoice = () => {
     return amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
   };
 
+  /** Opens WhatsApp with a short bill summary addressed to the customer. */
+  const handleWhatsApp = () => {
+    if (!invoiceData) return;
+    const money = (v) => `Rs ${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const lines = [
+      `Dear ${invoiceData.customer?.name || 'Customer'},`,
+      `Thank you for shopping at ${invoiceData.store?.store_name || 'our store'}.`,
+      `Invoice ${invoiceData.invoice_id} dated ${new Date(invoiceData.date).toLocaleDateString('en-IN')}`,
+      ...(invoiceData.items || []).map((it) => `• ${it.name}${parseFloat(it.weight) ? ` ${it.weight} g` : ''}${it.huid ? ` (HUID ${it.huid})` : ''}`),
+      `Bill amount: ${money(invoiceData.payment?.total)}`,
+    ];
+    if (invoiceData.payment?.balance_due > 0) lines.push(`Balance due: ${money(invoiceData.payment.balance_due)}`);
+    lines.push('Please visit again!');
+    const digits = String(invoiceData.customer?.mobile || '').replace(/\D/g, '');
+    const to = digits.length === 10 ? `91${digits}` : digits;
+    window.open(`https://wa.me/${to}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -1546,6 +1564,14 @@ const Invoice = () => {
               disabled={isDownloading}
             >
               <FiPrinter className="mr-2" /> Print
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={handleWhatsApp}
+              disabled={isDownloading || !invoiceData}
+              title="Send bill summary on WhatsApp"
+            >
+              <FiSend className="mr-2" /> WhatsApp
             </button>
             <button
               className="btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-500"

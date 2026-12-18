@@ -183,6 +183,16 @@ const createReturn = async (req, res) => {
       await addStock({ store_id: sale.store_id, product_id: l.line.product_id, quantity: l.qty, user_id: userId }, transaction);
     }
 
+    // Returned value no longer earns points
+    await require('../utils/loyalty').addPoints({
+      customer_id: sale.customer_id,
+      points: -require('../utils/loyalty').pointsFor(total),
+      reason: 'Items returned',
+      reference_type: 'Return',
+      reference_id: ret.return_id,
+      user_id: userId,
+    }, transaction);
+
     await transaction.commit();
     const full = await models.SaleReturn.findByPk(ret.return_id, {
       include: [{ model: models.SaleReturnItem, as: 'Items' }, { model: models.Customer, attributes: ['name', 'phone'] }],

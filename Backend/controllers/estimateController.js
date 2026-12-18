@@ -3774,6 +3774,8 @@ const convertEstimateToSale = async (req, res) => {
       }, transaction);
     }
 
+    await require('../utils/loyalty').awardForSale(sale, userId, transaction);
+
     await estimate.update({
       status: 'Converted',
       converted_sale_id: sale.sale_id,

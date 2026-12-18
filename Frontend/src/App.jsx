@@ -47,6 +47,7 @@ import Reports from './pages/dashboard/Reports'
 import Tags from './pages/dashboard/Tags'
 import StockCheck from './pages/dashboard/StockCheck'
 import Orders from './pages/dashboard/Orders'
+import Schemes from './pages/dashboard/Schemes'
 import Vendors from './pages/dashboard/Vendors'
 import { NotificationProvider } from './pages/dashboard/NotificationContext';
 
@@ -217,6 +218,7 @@ function App() {
           <Route path="tags" element={<ProtectedRoute requiredScreen="tags" requiredPermission="read" resource="tags"><Tags /></ProtectedRoute>} />
           <Route path="stock-check" element={<ProtectedRoute requiredScreen="stockcheck" requiredPermission="read" resource="stockcheck"><StockCheck /></ProtectedRoute>} />
           <Route path="orders" element={<ProtectedRoute requiredScreen="orders" requiredPermission="read" resource="orders"><Orders /></ProtectedRoute>} />
+          <Route path="schemes" element={<ProtectedRoute requiredScreen="schemes" requiredPermission="read" resource="schemes"><Schemes /></ProtectedRoute>} />
           <Route path="advances" element={<ProtectedRoute requiredScreen="advances" requiredPermission="read" resource="advances"><Advances /></ProtectedRoute>} />
 
           <Route path="store" element={<ProtectedRoute requiredScreen="store" requiredPermission="read" resourceType="store"><Store /></ProtectedRoute>} />

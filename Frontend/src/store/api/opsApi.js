@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit'],
+  tagTypes: ['Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -93,10 +93,55 @@ export const opsApi = createApi({
       query: ({ karigar_id, ...body }) => ({ url: karigar_id ? `/jobs/karigars/${karigar_id}` : '/jobs/karigars', method: karigar_id ? 'PUT' : 'POST', body }),
       invalidatesTags: ['Jobs'],
     }),
+
+    // ---- savings schemes & loyalty
+    getSchemes: builder.query({
+      query: () => '/schemes',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Schemes'],
+    }),
+    saveScheme: builder.mutation({
+      query: ({ scheme_id, ...body }) => ({ url: scheme_id ? `/schemes/${scheme_id}` : '/schemes', method: scheme_id ? 'PUT' : 'POST', body }),
+      invalidatesTags: ['Schemes'],
+    }),
+    getSchemeMembers: builder.query({
+      query: (params = {}) => ({ url: '/schemes/members', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Schemes'],
+    }),
+    enrollScheme: builder.mutation({
+      query: (body) => ({ url: '/schemes/members', method: 'POST', body }),
+      invalidatesTags: ['Schemes'],
+    }),
+    payInstallment: builder.mutation({
+      query: ({ member_id, ...body }) => ({ url: `/schemes/members/${member_id}/payments`, method: 'POST', body }),
+      invalidatesTags: ['Schemes'],
+    }),
+    redeemScheme: builder.mutation({
+      query: ({ member_id, ...body }) => ({ url: `/schemes/members/${member_id}/redeem`, method: 'POST', body }),
+      invalidatesTags: ['Schemes'],
+    }),
+    getLoyalty: builder.query({
+      query: (customerId) => `/schemes/loyalty/${customerId}`,
+      transformResponse: (r) => r?.data,
+      providesTags: ['Loyalty'],
+    }),
+    redeemPoints: builder.mutation({
+      query: ({ customer_id, points }) => ({ url: `/schemes/loyalty/${customer_id}/redeem`, method: 'POST', body: { points } }),
+      invalidatesTags: ['Loyalty'],
+    }),
   }),
 });
 
 export const {
+  useGetSchemesQuery,
+  useSaveSchemeMutation,
+  useGetSchemeMembersQuery,
+  useEnrollSchemeMutation,
+  usePayInstallmentMutation,
+  useRedeemSchemeMutation,
+  useGetLoyaltyQuery,
+  useRedeemPointsMutation,
   useGetJobsQuery,
   useCreateJobMutation,
   useUpdateJobMutation,

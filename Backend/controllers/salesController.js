@@ -1956,6 +1956,7 @@ const Sale = models.Sale || null;
 const SaleItems = models.SaleItems || null;
 const CreditLedger = models.CreditLedger || null;
 const { round2, addStock, stampHuid, gstSplit, normalizePayments, savePayments, PAYMENT_MODES } = require('../utils/billing');
+const loyalty = require('../utils/loyalty');
 
 /**
  * Validate a bill's payment split and return the rows to store.
@@ -2372,6 +2373,9 @@ const createSaleWithItemsAndLedger = async (req, res) => {
         payments: paymentCheck.rows,
         user_id: created_by,
       }, transaction);
+
+      // Step 4c: Loyalty points for the customer
+      await loyalty.awardForSale(saleRecord, created_by, transaction);
 
       // Step 5: Create CreditLedger entry if sale is on credit
       if (sale.is_credit) {
@@ -3411,6 +3415,9 @@ const deleteSaleWithItemsAndLedger = async (req, res) => {
         user_id: userId,
       }, transaction);
     }
+
+    // Points earned on this bill are taken back
+    await loyalty.reverseForSale(sale, userId, transaction);
 
     // Outstanding dues of a cancelled bill are no longer collectable
     await CreditLedger.update(
