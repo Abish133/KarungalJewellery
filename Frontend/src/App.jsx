@@ -55,6 +55,8 @@ import PurchaseReturns from './pages/dashboard/PurchaseReturns'
 import OldGold from './pages/dashboard/OldGold'
 import Girvi from './pages/dashboard/Girvi'
 import Approvals from './pages/dashboard/Approvals'
+import EInvoice from './pages/dashboard/EInvoice'
+import Reminders from './pages/dashboard/Reminders'
 import Vendors from './pages/dashboard/Vendors'
 import { NotificationProvider } from './pages/dashboard/NotificationContext';
 
@@ -233,6 +235,8 @@ function App() {
           <Route path="old-gold" element={<ProtectedRoute requiredScreen="oldgold" requiredPermission="read" resource="oldgold"><OldGold /></ProtectedRoute>} />
           <Route path="girvi" element={<ProtectedRoute requiredScreen="girvi" requiredPermission="read" resource="girvi"><Girvi /></ProtectedRoute>} />
           <Route path="approvals" element={<ProtectedRoute requiredScreen="approvals" requiredPermission="read" resource="approvals"><Approvals /></ProtectedRoute>} />
+          <Route path="e-invoice" element={<ProtectedRoute requiredScreen="einvoice" requiredPermission="read" resource="einvoice"><EInvoice /></ProtectedRoute>} />
+          <Route path="reminders" element={<ProtectedRoute requiredScreen="reminders" requiredPermission="read" resource="reminders"><Reminders /></ProtectedRoute>} />
           <Route path="advances" element={<ProtectedRoute requiredScreen="advances" requiredPermission="read" resource="advances"><Advances /></ProtectedRoute>} />
 
           <Route path="store" element={<ProtectedRoute requiredScreen="store" requiredPermission="read" resourceType="store"><Store /></ProtectedRoute>} />

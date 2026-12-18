@@ -44,6 +44,8 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   Logger.info(`Server running on port ${PORT}`);
   console.log(`Server running on port ${PORT}`);
+  // daily customer reminders (dues, scheme instalments, loans, orders ready, wishes)
+  require('./utils/reminders').startScheduler();
 });
 
 module.exports = app;

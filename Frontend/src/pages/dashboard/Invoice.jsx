@@ -1621,6 +1621,12 @@ const Invoice = () => {
               <div className="text-sm text-gray-600 space-y-1">
                 <div>Date: {formatDate(invoiceData.date)}</div>
                 {isInterstate && <div>Supply: Inter-state (IGST)</div>}
+                {saleData?.irn && (
+                  <div className="text-[11px] leading-snug">
+                    <div className="break-all">IRN: <span className="font-mono">{saleData.irn}</span></div>
+                    {saleData.irn_ack_no && <div>Ack No: {saleData.irn_ack_no}{saleData.irn_ack_date ? ` · ${formatDate(saleData.irn_ack_date)}` : ''}</div>}
+                  </div>
+                )}
               </div>
               {isCancelled && (
                 <div className="mt-3 inline-block rounded-md border-2 border-rose-600 px-3 py-1 text-sm font-bold uppercase tracking-widest text-rose-600">

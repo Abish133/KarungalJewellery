@@ -446,6 +446,11 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: true
     },
+    // GST e-invoice (from the IRP after the invoice is uploaded)
+    irn: { type: DataTypes.STRING(64), allowNull: true },
+    irn_ack_no: { type: DataTypes.STRING(30), allowNull: true },
+    irn_ack_date: { type: DataTypes.DATE, allowNull: true },
+    irn_signed_qr: { type: DataTypes.TEXT, allowNull: true },
     created_at: {
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW

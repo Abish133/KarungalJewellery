@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Approvals', 'Girvi', 'Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
+  tagTypes: ['EInvoice', 'Reminders', 'Approvals', 'Girvi', 'Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -231,6 +231,43 @@ export const opsApi = createApi({
       invalidatesTags: ['OldGold', 'Reports', 'Pieces'],
     }),
 
+    // ---- GST e-invoice
+    getEInvoiceBills: builder.query({
+      query: (params) => ({ url: '/einvoice', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['EInvoice'],
+    }),
+    getEInvoiceJson: builder.mutation({
+      query: (saleIds) => ({ url: '/einvoice/json', params: { sale_ids: saleIds.join(',') } }),
+    }),
+    saveIrn: builder.mutation({
+      query: ({ sale_id, ...body }) => ({ url: `/einvoice/${sale_id}`, method: 'PUT', body }),
+      invalidatesTags: ['EInvoice'],
+    }),
+
+    // ---- customer reminders
+    getReminders: builder.query({
+      query: () => '/reminders',
+      transformResponse: (r) => r?.data,
+      providesTags: ['Reminders'],
+    }),
+    getReminderLog: builder.query({
+      query: (params = {}) => ({ url: '/reminders/log', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Reminders'],
+    }),
+    runReminders: builder.mutation({
+      query: () => ({ url: '/reminders/run', method: 'POST' }),
+      invalidatesTags: ['Reminders'],
+    }),
+    markReminder: builder.mutation({
+      query: (body) => ({ url: '/reminders/mark', method: 'POST', body }),
+      invalidatesTags: ['Reminders'],
+    }),
+    testSms: builder.mutation({
+      query: (phone) => ({ url: '/reminders/test-sms', method: 'POST', body: { phone } }),
+    }),
+
     // ---- approvals for big discounts / low rates
     getApprovalSettings: builder.query({
       query: (storeId) => ({ url: '/approvals/settings', params: { store_id: storeId } }),
@@ -309,6 +346,14 @@ export const {
   useGetBuybacksQuery,
   useGetBuybackLinesQuery,
   useCreateBuybackMutation,
+  useGetEInvoiceBillsQuery,
+  useGetEInvoiceJsonMutation,
+  useSaveIrnMutation,
+  useGetRemindersQuery,
+  useGetReminderLogQuery,
+  useRunRemindersMutation,
+  useMarkReminderMutation,
+  useTestSmsMutation,
   useGetApprovalSettingsQuery,
   useSaveApprovalSettingsMutation,
   useGetApprovalsQuery,

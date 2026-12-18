@@ -53,6 +53,8 @@ export const navigation = [
   { name: 'Old Gold', href: '/old-gold', icon: GiMeltingMetal, screenId: 'oldgold' },
   { name: 'Gold Loans', href: '/girvi', icon: FiBriefcase, screenId: 'girvi' },
   { name: 'Approvals', href: '/approvals', icon: FiShield, screenId: 'approvals' },
+  { name: 'GST e-Invoice', href: '/e-invoice', icon: FiFileText, screenId: 'einvoice' },
+  { name: 'Reminders', href: '/reminders', icon: FiBell, screenId: 'reminders' },
   { name: 'Audit Log', href: '/audit', icon: FiActivity, screenId: 'audit' },
   { name: 'Backup', href: '/backup', icon: FiDatabase, screenId: 'backup' },
 ];
@@ -97,6 +99,7 @@ const MENUS = [
       { label: 'Finance Transactions', hint: 'Money in and out', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
       { label: 'Advance Receipts', hint: 'Booking & rate-lock money', href: '/advances', icon: FiDollarSign, screenId: 'advances' },
       { label: 'Savings Schemes', hint: 'Monthly gold plans', href: '/schemes', icon: FiAward, screenId: 'schemes' },
+      { label: 'GST e-Invoice', hint: 'IRN for B2B bills', href: '/e-invoice', icon: FiFileText, screenId: 'einvoice' },
       { label: 'Gold Loans (Girvi)', hint: 'Loans against pledged gold', href: '/girvi', icon: FiBriefcase, screenId: 'girvi' },
       { section: 'Settlements' },
       { label: 'Customer Sales Credit', hint: 'Collect sale balances', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
@@ -108,6 +111,7 @@ const MENUS = [
   {
     key: 'people', label: 'People', icon: FiUsers, items: [
       { label: 'Customers', hint: 'Customer master', href: '/customer', icon: FiUser, screenId: 'null' },
+      { label: 'Reminders', hint: 'Dues, instalments, wishes', href: '/reminders', icon: FiBell, screenId: 'reminders' },
       { label: 'Employees', hint: 'Staff and logins', href: '/employees', icon: FiUsers, screenId: 'employees' },
       { label: 'Roles', hint: 'Who can open what', href: '/roles', icon: FiShield, screenId: 'roles' },
       { label: 'Login Status', hint: 'Sign-in history', href: '/login-status', icon: FiClock, screenId: 'loginstatus' },
