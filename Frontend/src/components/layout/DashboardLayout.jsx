@@ -5,7 +5,7 @@ import { AnimatePresence, motion as _motion } from 'framer-motion';
 import {
   FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
   FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
-  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool, FiAward,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft, FiCornerUpLeft, FiDollarSign, FiBarChart2, FiCheckSquare, FiTool, FiAward, FiRepeat, FiActivity, FiDatabase,
 } from 'react-icons/fi';
 import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { FaStore, FaCashRegister } from 'react-icons/fa';
@@ -48,6 +48,9 @@ export const navigation = [
   { name: 'Stock Verification', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
   { name: 'Orders & Repairs', href: '/orders', icon: FiTool, screenId: 'orders' },
   { name: 'Savings Schemes', href: '/schemes', icon: FiAward, screenId: 'schemes' },
+  { name: 'Stock Transfers', href: '/transfers', icon: FiRepeat, screenId: 'transfers' },
+  { name: 'Audit Log', href: '/audit', icon: FiActivity, screenId: 'audit' },
+  { name: 'Backup', href: '/backup', icon: FiDatabase, screenId: 'backup' },
 ];
 
 /* The top menu bar: screens grouped like a desktop application. */
@@ -77,6 +80,7 @@ const MENUS = [
       { label: 'Metal Rates', hint: "Today's gold & silver rates", href: '/rates', icon: GiGoldBar, screenId: 'rates' },
       { label: 'Tags & Labels', hint: 'Print barcode price tags', href: '/tags', icon: FiTag, screenId: 'tags' },
       { label: 'Stock Verification', hint: 'Scan and count stock', href: '/stock-check', icon: FiCheckSquare, screenId: 'stockcheck' },
+      { label: 'Stock Transfers', hint: 'Move stock between branches', href: '/transfers', icon: FiRepeat, screenId: 'transfers' },
       { section: 'Masters' },
       { label: 'Categories', hint: 'Metals', href: '/categories', icon: FiTag, screenId: 'categories' },
       { label: 'Subcategories', hint: 'Ornament types', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },
@@ -106,6 +110,8 @@ const MENUS = [
     key: 'setup', label: 'Setup', icon: FiSettings, items: [
       { label: 'Store', hint: 'Shop details and logo', href: '/store', icon: FaStore, screenId: 'store' },
       { label: 'Settings', hint: 'Stock and notifications', href: '/settings', icon: FiSettings, screenId: 'settings' },
+      { label: 'Audit Log', hint: 'Who changed what, when', href: '/audit', icon: FiActivity, screenId: 'audit' },
+      { label: 'Backup', hint: 'Download all shop data', href: '/backup', icon: FiDatabase, screenId: 'backup' },
       { label: 'My Profile', hint: 'Your details', href: '/profile', icon: FiUser, screenId: null },
     ],
   },

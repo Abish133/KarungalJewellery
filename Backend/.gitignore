@@ -46,3 +46,6 @@ Thumbs.db
 .cache/
 .temp/
 .tmp/
+
+# Database backups (contain customer data)
+backups/

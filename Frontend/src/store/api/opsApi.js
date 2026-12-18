@@ -130,10 +130,37 @@ export const opsApi = createApi({
       query: ({ customer_id, points }) => ({ url: `/schemes/loyalty/${customer_id}/redeem`, method: 'POST', body: { points } }),
       invalidatesTags: ['Loyalty'],
     }),
+
+    // ---- stock transfers between stores
+    getTransfers: builder.query({
+      query: (params = {}) => ({ url: '/stockops/transfers', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Transfers'],
+    }),
+    createTransfer: builder.mutation({
+      query: (body) => ({ url: '/stockops/transfers', method: 'POST', body }),
+      invalidatesTags: ['Transfers', 'Reports'],
+    }),
+    finishTransfer: builder.mutation({
+      query: ({ transfer_id, action, notes }) => ({ url: `/stockops/transfers/${transfer_id}/${action}`, method: 'POST', body: { notes } }),
+      invalidatesTags: ['Transfers', 'Reports'],
+    }),
+
+    // ---- audit log (admin)
+    getAuditLog: builder.query({
+      query: (params = {}) => ({ url: '/audit', params }),
+      transformResponse: (r) => r?.data || { rows: [], entities: [] },
+      providesTags: ['Audit'],
+      keepUnusedDataFor: 0,
+    }),
   }),
 });
 
 export const {
+  useGetTransfersQuery,
+  useCreateTransferMutation,
+  useFinishTransferMutation,
+  useGetAuditLogQuery,
   useGetSchemesQuery,
   useSaveSchemeMutation,
   useGetSchemeMembersQuery,
