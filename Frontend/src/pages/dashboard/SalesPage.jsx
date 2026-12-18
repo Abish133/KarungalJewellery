@@ -1601,6 +1601,7 @@ import {
 } from '../../store/api/salesApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { priceLine, pickRate } from '../../utils/pricing';
+import ApprovalPrompt from '../../components/ApprovalPrompt';
 import { useLazyLookupPieceQuery } from '../../store/api/opsApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
@@ -2108,6 +2109,8 @@ const AddSalePage = () => {
 
   // A scanned piece tag (e.g. RING01-003) brings in that one piece: its own weight and HUID
   const [lookupPiece] = useLazyLookupPieceQuery();
+  // a bill over the discount / rate limit waits for a manager's approval
+  const [approvalAsk, setApprovalAsk] = useState(null);
   const scanPieceTag = async (itemId, code) => {
     const tag = String(code || '').trim();
     if (!tag) return;
@@ -2571,6 +2574,10 @@ const AddSalePage = () => {
       // Debug log
       console.log('Saved previewSaleData:', localStorage.getItem('previewSaleData'));
     } catch (error) {
+      if (error?.status === 409 && error?.data?.data?.approval_required) {
+        setApprovalAsk({ payload: { kind: 'Sale', sale: formData.sale, sale_items: formData.sale_items }, info: error.data.data });
+        return;
+      }
       console.error('Error creating sale:', error);
       const errorMessage = error?.data?.message || error?.data?.error || 'Failed to create sale';
       toast.error(errorMessage);
@@ -3358,6 +3365,7 @@ const AddSalePage = () => {
           </div>
         </form>
       </div>
+      <ApprovalPrompt ask={approvalAsk} onClose={() => setApprovalAsk(null)} onApproved={() => handleSubmit({ preventDefault() {} })} />
     </ErrorBoundary>
   );
 };

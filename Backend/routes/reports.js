@@ -11,5 +11,7 @@ router.get('/weight', authenticate, hasPermission('read'), r.weightMovement);
 router.get('/outstanding', authenticate, hasPermission('read'), r.outstanding);
 router.get('/staff', authenticate, hasPermission('read'), r.staffPerformance);
 router.get('/occasions', authenticate, hasPermission('read'), r.upcomingOccasions);
+router.get('/profit', authenticate, hasPermission('read'), r.profitReport);
+router.get('/customer-history', authenticate, hasPermission('read'), r.customerHistory);
 
 module.exports = router;

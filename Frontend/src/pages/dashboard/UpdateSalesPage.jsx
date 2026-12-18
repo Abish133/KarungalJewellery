@@ -16,6 +16,7 @@ import {
   useGetRatesQuery,
 } from '../../store/api/salesApi';
 import { priceLine, pickRate } from '../../utils/pricing';
+import ApprovalPrompt from '../../components/ApprovalPrompt';
 import { useLazyLookupPieceQuery } from '../../store/api/opsApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
@@ -550,6 +551,8 @@ if (!userId || isNaN(parseInt(userId))) {
 
   // A scanned piece tag (e.g. RING01-003) brings in that one piece: its own weight and HUID
   const [lookupPiece] = useLazyLookupPieceQuery();
+  // a bill over the discount / rate limit waits for a manager's approval
+  const [approvalAsk, setApprovalAsk] = useState(null);
   const scanPieceTag = async (itemId, code) => {
     const tag = String(code || '').trim();
     if (!tag) return;
@@ -899,6 +902,10 @@ if (!userId || isNaN(parseInt(userId))) {
       // Add a small delay before refreshing the page
     
     } catch (error) {
+      if (error?.status === 409 && error?.data?.data?.approval_required) {
+        setApprovalAsk({ payload: { kind: 'Sale edit', sale: formData.sale, sale_items: formData.sale_items }, info: error.data.data });
+        return;
+      }
       console.error('Error updating sale:', error);
       toast.error(error?.data?.message || 'Failed to update sale');
     }
@@ -1566,6 +1573,7 @@ if (!userId || isNaN(parseInt(userId))) {
           </div>
         </form>
       </div>
+      <ApprovalPrompt ask={approvalAsk} onClose={() => setApprovalAsk(null)} onApproved={() => handleSubmit({ preventDefault() {} })} />
     </ErrorBoundary>
   );
 };

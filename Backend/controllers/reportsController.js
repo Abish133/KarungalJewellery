@@ -369,4 +369,128 @@ const upcomingOccasions = wrap('occasions', async (req) => {
   return out.sort((a, b) => a.in_days - b.in_days);
 });
 
-module.exports = { dayBook, salesRegister, gstSummary, stockReport, weightMovement, outstanding, staffPerformance, upcomingOccasions };
+// ----------------------------------------------------------- profit per bill and item
+/**
+ * Revenue is the value before GST. Cost is the average purchase cost per piece of the
+ * product (before GST); a product never bought through Purchases is costed at its fine
+ * metal at the pure rate on the sale date, and marked "estimated".
+ */
+const profitReport = wrap('profit', async (req) => {
+  const r = range(req);
+  const items = await q(`
+    SELECT si.sale_item_id, si.sale_id, s.invoice_id, s.sale_date, c.name customer_name, e.full_name employee_name,
+      p.product_name, p.product_code, cat.category_name, si.quantity, si.weight, si.fine_weight,
+      si.item_price, si.gst_amount, si.discount_amount,
+      cost.avg_cost,
+      (SELECT rm.rate_per_gram FROM rate_masters rm WHERE rm.category_id = p.category_id AND rm.purity_percentage IS NULL
+        AND rm.is_deleted = 0 AND rm.rate_date <= DATE(s.sale_date) ORDER BY rm.rate_date DESC, rm.rate_id DESC LIMIT 1) metal_rate
+    FROM sale_items si
+    JOIN sales s ON s.sale_id = si.sale_id
+    LEFT JOIN products p ON p.product_id = si.product_id
+    LEFT JOIN categories cat ON cat.category_id = p.category_id
+    LEFT JOIN customers c ON c.customer_id = s.customer_id
+    LEFT JOIN employee_masters e ON e.employee_id = s.employee_id
+    LEFT JOIN (
+      SELECT pi.product_id, SUM(pi.item_price - pi.gst_amount * pi.quantity) / NULLIF(SUM(pi.quantity), 0) avg_cost
+      FROM purchase_items pi JOIN purchases pu ON pu.purchase_id = pi.purchase_id AND pu.deleted_at IS NULL
+      WHERE pi.deleted_at IS NULL AND pi.product_id IS NOT NULL GROUP BY pi.product_id
+    ) cost ON cost.product_id = si.product_id
+    WHERE s.status = 'Active' AND s.sale_date BETWEEN :from AND :to ${storeClause('s', r.storeId)}
+    ORDER BY s.sale_date, s.sale_id, si.sale_item_id`, { from: r.from, to: r.to, storeId: r.storeId });
+
+  const rows = items.map((x) => {
+    const qty = Number(x.quantity) || 0;
+    const revenue = n(n(x.item_price) - n(x.gst_amount) * qty);
+    const hasCost = x.avg_cost !== null && x.avg_cost !== undefined;
+    const cost = hasCost ? n(n(x.avg_cost) * qty) : n(n(x.fine_weight) * qty * n(x.metal_rate));
+    const profit = n(revenue - cost);
+    return {
+      ...x,
+      revenue,
+      cost,
+      cost_basis: hasCost ? 'Purchase' : x.metal_rate ? 'Estimated' : 'Unknown',
+      profit,
+      margin: revenue > 0 ? n((profit / revenue) * 100) : 0,
+    };
+  });
+
+  const bills = new Map();
+  for (const x of rows) {
+    const b = bills.get(x.sale_id) || {
+      sale_id: x.sale_id, invoice_id: x.invoice_id, sale_date: x.sale_date, customer_name: x.customer_name,
+      employee_name: x.employee_name, pieces: 0, revenue: 0, cost: 0, estimated: false,
+    };
+    b.pieces += Number(x.quantity) || 0;
+    b.revenue = n(b.revenue + x.revenue);
+    b.cost = n(b.cost + x.cost);
+    b.estimated = b.estimated || x.cost_basis !== 'Purchase';
+    bills.set(x.sale_id, b);
+  }
+  // a discount on the whole bill lowers the bill's revenue
+  const billRows = await q(`SELECT s.sale_id, s.taxable_amount FROM sales s
+    WHERE s.status = 'Active' AND s.sale_date BETWEEN :from AND :to ${storeClause('s', r.storeId)}`, { from: r.from, to: r.to, storeId: r.storeId });
+  for (const s of billRows) {
+    const b = bills.get(s.sale_id);
+    if (b && n(s.taxable_amount) > 0 && n(s.taxable_amount) < b.revenue) b.revenue = n(s.taxable_amount);
+  }
+  const billList = [...bills.values()].map((b) => ({
+    ...b, profit: n(b.revenue - b.cost), margin: b.revenue > 0 ? n(((b.revenue - b.cost) / b.revenue) * 100) : 0,
+  }));
+  const revenue = n(billList.reduce((t, b) => t + b.revenue, 0));
+  const cost = n(billList.reduce((t, b) => t + b.cost, 0));
+  return {
+    range: { from: r.fromDay, to: r.toDay },
+    bills: billList,
+    items: rows,
+    totals: {
+      bills: billList.length, revenue, cost, profit: n(revenue - cost),
+      margin: revenue > 0 ? n(((revenue - cost) / revenue) * 100) : 0,
+      estimated_items: rows.filter((x) => x.cost_basis !== 'Purchase').length,
+    },
+  };
+});
+
+// ----------------------------------------------------------- one customer's history
+const customerHistory = wrap('customer history', async (req) => {
+  const id = parseInt(req.query.customer_id, 10);
+  if (!id) throw new Error('customer_id is required');
+  const p = { id };
+  const [customer] = await q('SELECT customer_id, name, phone, email, address, gstin, created_at FROM customers WHERE customer_id = :id', p);
+  const sales = await q(`
+    SELECT s.sale_id, s.invoice_id, s.sale_date, s.status, s.final_amount, s.payment_mode, s.is_credit,
+      (SELECT COALESCE(SUM(si.quantity),0) FROM sale_items si WHERE si.sale_id = s.sale_id) pieces,
+      (SELECT COALESCE(SUM(si.weight*si.quantity),0) FROM sale_items si WHERE si.sale_id = s.sale_id) weight,
+      (SELECT GROUP_CONCAT(DISTINCT pr.product_name SEPARATOR ', ') FROM sale_items si JOIN products pr ON pr.product_id = si.product_id WHERE si.sale_id = s.sale_id) items,
+      (SELECT cl.balance_amount FROM credit_ledgers cl WHERE cl.reference_type='Sale' AND cl.reference_id = s.sale_id AND cl.parent_credit_id IS NULL LIMIT 1) balance
+    FROM sales s WHERE s.customer_id = :id ORDER BY s.sale_date DESC, s.sale_id DESC LIMIT 500`, p);
+  const estimates = await q(`SELECT estimate_id, estimate_number, estimate_date, status, final_amount FROM estimates WHERE customer_id = :id ORDER BY estimate_id DESC LIMIT 200`, p);
+  const returns = await q(`SELECT return_id, credit_note_number, return_date, total_amount, sale_id FROM sale_returns WHERE customer_id = :id ORDER BY return_id DESC`, p);
+  const advances = await q(`SELECT receipt_id, receipt_number, receipt_date, amount, status, purpose FROM advance_receipts WHERE customer_id = :id ORDER BY receipt_id DESC`, p);
+  const schemes = await q(`
+    SELECT sm.member_id, sm.member_number, sm.status, sm.start_date, ss.name scheme_name,
+      (SELECT COALESCE(SUM(sp.amount),0) FROM scheme_payments sp WHERE sp.member_id = sm.member_id) paid
+    FROM scheme_members sm JOIN savings_schemes ss ON ss.scheme_id = sm.scheme_id WHERE sm.customer_id = :id ORDER BY sm.member_id DESC`, p);
+  const jobs = await q(`SELECT job_id, job_number, job_type, status, description, due_date, created_at FROM job_cards WHERE customer_id = :id ORDER BY job_id DESC`, p);
+  const loans = await q(`SELECT loan_id, loan_number, loan_date, due_date, principal, principal_outstanding, status FROM girvi_loans WHERE customer_id = :id ORDER BY loan_id DESC`, p);
+  const buybacks = await q(`SELECT buyback_id, buyback_number, created_at, description, amount, disposition FROM buybacks WHERE customer_id = :id ORDER BY buyback_id DESC`, p);
+  const [loyalty] = await q('SELECT COALESCE(SUM(points),0) points FROM loyalty_entries WHERE customer_id = :id', p);
+  const active = sales.filter((s) => s.status === 'Active');
+  const returned = n(returns.reduce((t, x) => t + n(x.total_amount), 0));
+  return {
+    customer,
+    summary: {
+      bills: active.length,
+      spent: n(active.reduce((t, s) => t + n(s.final_amount), 0)),
+      returned,
+      weight: Math.round(active.reduce((t, s) => t + Number(s.weight || 0), 0) * 1000) / 1000,
+      outstanding: n(active.reduce((t, s) => t + n(s.balance), 0)),
+      first_visit: active.length ? active[active.length - 1].sale_date : null,
+      last_visit: active.length ? active[0].sale_date : null,
+      loyalty_points: Number(loyalty?.points || 0),
+      active_loans: loans.filter((l) => l.status === 'Active').length,
+    },
+    sales, estimates, returns, advances, schemes, jobs, loans, buybacks,
+  };
+});
+
+module.exports = { dayBook, salesRegister, gstSummary, stockReport, weightMovement, outstanding, staffPerformance, upcomingOccasions, profitReport, customerHistory };

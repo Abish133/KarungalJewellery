@@ -8,6 +8,7 @@ import FormField from '../../components/ui/FormField';
 import toast from 'react-hot-toast';
 import { hasPermission } from '../../utils/permissions';
 import LoyaltyDrawer from '../../components/LoyaltyDrawer';
+import CustomerHistoryDrawer from '../../components/CustomerHistoryDrawer';
 
 // Optional fields go to the API as null instead of '' (dates reject empty strings)
 const OPTIONAL_FIELDS = ['email', 'address', 'pan_number', 'aadhaar_last4', 'gstin', 'state', 'date_of_birth', 'anniversary_date'];
@@ -21,6 +22,7 @@ const cleanCustomerForm = (form) => {
 
 const Customers = () => {
   const [loyaltyFor, setLoyaltyFor] = useState(null);
+  const [historyFor, setHistoryFor] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -387,10 +389,10 @@ const Customers = () => {
       header: 'Customer Name',
       sortable: true,
       render: (row) => (
-        <div className="flex items-center">
+        <button type="button" className="flex items-center text-left hover:underline" title="Purchase history" onClick={(e) => { e.stopPropagation(); setHistoryFor(row); }}>
           <FiUser className="mr-2 text-primary-500" />
           <span>{row.name}</span>
-        </div>
+        </button>
       ),
     },
     {
@@ -744,6 +746,7 @@ const Customers = () => {
       </Modal>
 
       <LoyaltyDrawer customer={loyaltyFor} onClose={() => setLoyaltyFor(null)} />
+      <CustomerHistoryDrawer customer={historyFor} onClose={() => setHistoryFor(null)} />
 
       {/* Delete Confirmation Modal */}
       <Modal

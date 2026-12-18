@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Girvi', 'Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
+  tagTypes: ['Approvals', 'Girvi', 'Pieces', 'Stones', 'OldGold', 'PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -231,6 +231,34 @@ export const opsApi = createApi({
       invalidatesTags: ['OldGold', 'Reports', 'Pieces'],
     }),
 
+    // ---- approvals for big discounts / low rates
+    getApprovalSettings: builder.query({
+      query: (storeId) => ({ url: '/approvals/settings', params: { store_id: storeId } }),
+      transformResponse: (r) => r?.data,
+      providesTags: ['Approvals'],
+    }),
+    saveApprovalSettings: builder.mutation({
+      query: (body) => ({ url: '/approvals/settings', method: 'PUT', body }),
+      invalidatesTags: ['Approvals'],
+    }),
+    getApprovals: builder.query({
+      query: (params = {}) => ({ url: '/approvals', params }),
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['Approvals'],
+    }),
+    getApproval: builder.query({
+      query: (id) => `/approvals/${id}`,
+      transformResponse: (r) => r?.data,
+    }),
+    createApproval: builder.mutation({
+      query: (body) => ({ url: '/approvals', method: 'POST', body }),
+      invalidatesTags: ['Approvals'],
+    }),
+    decideApproval: builder.mutation({
+      query: ({ request_id, ...body }) => ({ url: `/approvals/${request_id}/decide`, method: 'POST', body }),
+      invalidatesTags: ['Approvals'],
+    }),
+
     // ---- girvi (gold loans)
     getGirviLoans: builder.query({
       query: (params = {}) => ({ url: '/girvi', params }),
@@ -281,6 +309,12 @@ export const {
   useGetBuybacksQuery,
   useGetBuybackLinesQuery,
   useCreateBuybackMutation,
+  useGetApprovalSettingsQuery,
+  useSaveApprovalSettingsMutation,
+  useGetApprovalsQuery,
+  useGetApprovalQuery,
+  useCreateApprovalMutation,
+  useDecideApprovalMutation,
   useGetGirviLoansQuery,
   useGetGirviSummaryQuery,
   useGetGirviLoanQuery,

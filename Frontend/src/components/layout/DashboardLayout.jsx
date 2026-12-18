@@ -52,6 +52,7 @@ export const navigation = [
   { name: 'Purchase Returns', href: '/purchase-returns', icon: FiCornerUpLeft, screenId: 'purchasereturns' },
   { name: 'Old Gold', href: '/old-gold', icon: GiMeltingMetal, screenId: 'oldgold' },
   { name: 'Gold Loans', href: '/girvi', icon: FiBriefcase, screenId: 'girvi' },
+  { name: 'Approvals', href: '/approvals', icon: FiShield, screenId: 'approvals' },
   { name: 'Audit Log', href: '/audit', icon: FiActivity, screenId: 'audit' },
   { name: 'Backup', href: '/backup', icon: FiDatabase, screenId: 'backup' },
 ];
@@ -116,6 +117,7 @@ const MENUS = [
     key: 'setup', label: 'Setup', icon: FiSettings, items: [
       { label: 'Store', hint: 'Shop details and logo', href: '/store', icon: FaStore, screenId: 'store' },
       { label: 'Settings', hint: 'Stock and notifications', href: '/settings', icon: FiSettings, screenId: 'settings' },
+      { label: 'Approvals', hint: 'Discount and rate approvals', href: '/approvals', icon: FiShield, screenId: 'approvals' },
       { label: 'Audit Log', hint: 'Who changed what, when', href: '/audit', icon: FiActivity, screenId: 'audit' },
       { label: 'Backup', hint: 'Download all shop data', href: '/backup', icon: FiDatabase, screenId: 'backup' },
       { label: 'My Profile', hint: 'Your details', href: '/profile', icon: FiUser, screenId: null },

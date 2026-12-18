@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { FiDownload, FiPrinter, FiRefreshCw } from 'react-icons/fi';
+import { FiDownload, FiPrinter, FiRefreshCw, FiShare } from 'react-icons/fi';
+import toast from 'react-hot-toast';
 import { useGetReportQuery } from '../../store/api/opsApi';
 import { useGetStoresQuery } from '../../store/api/salesApi';
 import { inr, num, fmtDate, toList, isoDay, downloadCsv } from '../../utils/format';
@@ -8,6 +9,7 @@ const TABS = [
   { key: 'daybook', label: 'Day Book', dated: true },
   { key: 'sales-register', label: 'Sales Register', dated: true },
   { key: 'gst', label: 'GST Summary', dated: true },
+  { key: 'profit', label: 'Profit', dated: true },
   { key: 'stock', label: 'Stock & Ageing', dated: false },
   { key: 'weight', label: 'Gold Movement', dated: true },
   { key: 'outstanding', label: 'Outstanding', dated: false },
@@ -304,7 +306,64 @@ const Occasions = ({ data }) => {
   return <Section title="Birthdays & anniversaries (next 15 days)"><Table columns={cols} rows={data} empty="No occasions coming up" /></Section>;
 };
 
-const BODIES = { daybook: DayBook, 'sales-register': SalesRegister, gst: GstSummary, stock: StockReport, weight: WeightMovement, outstanding: Outstanding, staff: Staff, occasions: Occasions };
+const Profit = ({ data }) => {
+  const [view, setView] = useState('bills');
+  const t = data.totals;
+  const tone = (v) => (v < 0 ? 'text-rose-600' : 'text-emerald-700');
+  const billCols = [
+    { key: 'invoice_id', header: 'Invoice' },
+    { key: 'sale_date', header: 'Date', value: (r) => fmtDate(r.sale_date) },
+    { key: 'customer_name', header: 'Customer' },
+    { key: 'employee_name', header: 'Sold by', value: (r) => r.employee_name || '' },
+    { key: 'pieces', header: 'Pcs', num: true },
+    { key: 'revenue', header: 'Sale value', num: true, value: (r) => num(r.revenue) },
+    { key: 'cost', header: 'Cost', num: true, value: (r) => `${num(r.cost)}${r.estimated ? ' *' : ''}` },
+    { key: 'profit', header: 'Profit', num: true, value: (r) => num(r.profit), render: (r) => <span className={tone(r.profit)}>{num(r.profit)}</span> },
+    { key: 'margin', header: 'Margin %', num: true, value: (r) => num(r.margin) },
+  ];
+  const itemCols = [
+    { key: 'invoice_id', header: 'Invoice' },
+    { key: 'sale_date', header: 'Date', value: (r) => fmtDate(r.sale_date) },
+    { key: 'product_name', header: 'Item', value: (r) => `${r.product_name || ''}${r.product_code ? ` (${r.product_code})` : ''}` },
+    { key: 'category_name', header: 'Metal', value: (r) => r.category_name || '' },
+    { key: 'quantity', header: 'Qty', num: true },
+    { key: 'revenue', header: 'Sale value', num: true, value: (r) => num(r.revenue) },
+    { key: 'cost', header: 'Cost', num: true, value: (r) => num(r.cost) },
+    { key: 'cost_basis', header: 'Cost from' },
+    { key: 'profit', header: 'Profit', num: true, value: (r) => num(r.profit), render: (r) => <span className={tone(r.profit)}>{num(r.profit)}</span> },
+    { key: 'margin', header: 'Margin %', num: true, value: (r) => num(r.margin) },
+  ];
+  const cols = view === 'bills' ? billCols : itemCols;
+  const rows = view === 'bills' ? data.bills : data.items;
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat dark label="Profit" value={inr(t.profit)} hint={`${t.bills} bills`} />
+        <Stat label="Sale value (before GST)" value={inr(t.revenue)} />
+        <Stat label="Cost" value={inr(t.cost)} />
+        <Stat label="Margin" value={`${num(t.margin)}%`} hint={t.estimated_items ? `${t.estimated_items} item(s) costed at metal value` : 'All costs from purchases'} />
+      </div>
+      <Section
+        title={view === 'bills' ? 'Profit per bill' : 'Profit per item'}
+        action={(
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1 rounded-lg border border-zinc-200 bg-white p-0.5 text-xs">
+              {['bills', 'items'].map((v) => (
+                <button key={v} onClick={() => setView(v)} className={`rounded-md px-2.5 py-1 font-medium ${view === v ? 'bg-zinc-900 text-white' : 'text-zinc-600'}`}>{v === 'bills' ? 'Bills' : 'Items'}</button>
+              ))}
+            </div>
+            {csvButton(`profit-${view}-${data.range.from}-${data.range.to}.csv`, cols, rows)}
+          </div>
+        )}
+      >
+        <Table columns={cols} rows={rows} totals={{ revenue: num(t.revenue), cost: num(t.cost), profit: num(t.profit), margin: num(t.margin) }} />
+        <p className="text-xs text-zinc-500">Cost is the average purchase price of the product before GST. * Items never bought through Purchases are costed at their fine metal × the pure rate on the sale day, without making or stones.</p>
+      </Section>
+    </div>
+  );
+};
+
+const BODIES = { profit: Profit, daybook: DayBook, 'sales-register': SalesRegister, gst: GstSummary, stock: StockReport, weight: WeightMovement, outstanding: Outstanding, staff: Staff, occasions: Occasions };
 
 const Reports = () => {
   const [tab, setTab] = useState('daybook');
@@ -325,6 +384,32 @@ const Reports = () => {
   const { data, isFetching, isError, refetch } = useGetReportQuery(params);
   const Body = BODIES[tab];
 
+  // Sales, purchases and credit notes for the period as a Tally import file
+  const [tallyBusy, setTallyBusy] = useState(false);
+  const exportTally = async () => {
+    setTallyBusy(true);
+    try {
+      const qs = new URLSearchParams({ from, to, ...(storeId ? { store_id: storeId } : {}) });
+      const res = await fetch(`http://localhost:8000/api/tally/export?${qs}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Export failed (${res.status})`);
+      const text = await res.text();
+      const count = (text.match(/<VOUCHER /g) || []).length;
+      if (!count) return toast.error('No sales, purchases or returns in this period');
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/xml' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tally-${from}-to-${to}.xml`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(`${count} voucher(s) exported. In Tally: Import → Vouchers`, { duration: 6000 });
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setTallyBusy(false);
+    }
+    return undefined;
+  };
+
   return (
     <div className="w-full space-y-5">
       <div className="page-head print:hidden">
@@ -340,6 +425,9 @@ const Reports = () => {
             </select>
           )}
           <button className="btn btn-secondary" onClick={refetch} title="Refresh"><FiRefreshCw className={isFetching ? 'animate-spin' : ''} /></button>
+          <button className="btn btn-secondary" onClick={exportTally} disabled={tallyBusy} title={`Sales, purchases and credit notes from ${fmtDate(from)} to ${fmtDate(to)} as a Tally XML file`}>
+            <FiShare /> {tallyBusy ? 'Exporting…' : 'Tally export'}
+          </button>
           <button className="btn btn-secondary" onClick={() => window.print()}><FiPrinter /> Print</button>
         </div>
       </div>

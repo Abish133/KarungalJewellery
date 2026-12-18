@@ -1950,6 +1950,7 @@ const { Customer, Store, RateMaster, Category, ExchangeProduct, EmployeeMaster, 
 const { v4: uuidv4 } = require('uuid');
 const { sequelize } = require('../models');
 const { claimPieces, releasePieces } = require('../utils/pieces');
+const { gate: approvalGate } = require('../utils/approvals');
 
 
 // Get model references, with fallbacks for each model
@@ -2063,6 +2064,14 @@ const getStoreNameById = async (req, res) => {
 
 const createSaleWithItemsAndLedger = async (req, res) => {
   try {
+    // Big discounts and prices below today's rate need a manager's approval (when the store turns it on)
+    const approval = await approvalGate(req, 'Sale');
+    if (approval) {
+      return responseHandler(res, {
+        data: approval, status: 'error', statusCode: 409, error: 'APPROVAL_REQUIRED',
+        message: `Needs a manager's approval: ${approval.reasons.join('; ')}`,
+      });
+    }
     // Check if models are defined
     if (!Sale || !SaleItems || !CreditLedger || !ExchangeProduct || !InventorySettings || !Inventory || !Product) {
       return responseHandler(res, {
@@ -2637,6 +2646,14 @@ const getAllRateMasters = async (req, res) => {
 
 const updateSaleWithItemsAndLedger = async (req, res) => {
   try {
+    // Big discounts and prices below today's rate need a manager's approval (when the store turns it on)
+    const approval = await approvalGate(req, 'Sale');
+    if (approval) {
+      return responseHandler(res, {
+        data: approval, status: 'error', statusCode: 409, error: 'APPROVAL_REQUIRED',
+        message: `Needs a manager's approval: ${approval.reasons.join('; ')}`,
+      });
+    }
     // Check if models are defined
     if (!Sale || !SaleItems || !CreditLedger || !ExchangeProduct || !InventorySettings || !Inventory) {
       return responseHandler(res, {
