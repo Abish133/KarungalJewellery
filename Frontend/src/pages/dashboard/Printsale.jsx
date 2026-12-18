@@ -93,18 +93,18 @@ const PrintSale = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6">
+    <div className="w-full">
       <div className="flex justify-between items-center mb-6">
         <button
           onClick={handleBack}
-          className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded"
+          className="btn btn-secondary"
         >
           Back
         </button>
         
         <button 
           onClick={handleToggleDocument}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded"
+          className="btn btn-primary"
         >
           Switch to {documentType === 'invoice' ? 'Estimate' : 'Invoice'}
         </button>

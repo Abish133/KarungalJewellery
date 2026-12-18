@@ -122,7 +122,7 @@
 // //       </div>
      
 // //       <div className="col-span-1 md:col-span-4">
-// //         <div className="bg-white rounded-lg shadow p-6">
+// //         <div className="card">
 // //           {errorMessage && (
 // //             <div className="mb-4 p-4 bg-red-50 border border-red-300 rounded-md">
 // //               <p className="text-red-700 font-medium">{errorMessage}</p>
@@ -376,7 +376,7 @@
 //       </div>
      
 //       <div className="col-span-1 md:col-span-4">
-//         <div className="bg-white rounded-lg shadow p-6">
+//         <div className="card">
 //           {errorMessage && (
 //             <div className="mb-4 p-4 bg-red-50 border border-red-300 rounded-md">
 //               <p className="text-red-700 font-medium">{errorMessage}</p>
@@ -678,12 +678,12 @@ console.log('Is Admin:', isAdmin);
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">General Settings</h1>
+      <div className="page-head">
+        <h1 className="page-title">General Settings</h1>
       </div>
      
       <div className="col-span-1 md:col-span-4">
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="card">
           {errorMessage && (
             <div className="mb-4 p-4 bg-red-50 border border-red-300 rounded-md">
               <p className="text-red-700 font-medium">{errorMessage}</p>
@@ -702,8 +702,8 @@ console.log('Is Admin:', isAdmin);
             </div>
           ) : (
             <>
-              <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-semibold text-gray-800">Inventory Settings</h1>
+              <div className="mb-3 flex items-center gap-3">
+                <h2 className="section-title !mb-0">Inventory Settings</h2>
               </div>
               <div className="mb-4">
                 <h3 className="text-lg font-medium mb-2">Reduce Inventory Stock Based On:</h3>
@@ -741,8 +741,8 @@ console.log('Is Admin:', isAdmin);
               </div>
               
               <div className="mb-6 mt-8 border-t pt-6">
-                <div className="flex justify-between items-center mb-6">
-                  <h1 className="text-2xl font-semibold text-gray-800">Notification Settings</h1>
+                <div className="mb-3 flex items-center gap-3">
+                  <h2 className="section-title !mb-0">Notification Settings</h2>
                 </div>
                 <p className="text-gray-600 mb-4">
                   Enable notifications to notify when the available quantity is less than or equal to three
@@ -778,8 +778,8 @@ console.log('Is Admin:', isAdmin);
               {/* Admin Only Settings */}
               {/* {isAdmin && (
                 <div className="mb-6 mt-8 border-t pt-6">
-                  <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-2xl font-semibold text-gray-800">Admin Settings</h1>
+                  <div className="mb-3 flex items-center gap-3">
+                    <h2 className="section-title !mb-0">Admin Settings</h2>
                     <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full">
                       Admin Only
                     </span>
@@ -819,8 +819,8 @@ console.log('Is Admin:', isAdmin);
 
                {isAdmin && (
   <div className="mb-6 mt-8 border-t pt-6">
-    <div className="flex justify-between items-center mb-6">
-      <h1 className="text-2xl font-semibold text-gray-800">Admin Settings</h1>
+    <div className="mb-3 flex items-center gap-3">
+      <h2 className="section-title !mb-0">Admin Settings</h2>
       <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full">
         Admin Only
       </span>

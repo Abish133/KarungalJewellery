@@ -509,7 +509,7 @@ const Employees = () => {
       </button>
       <button
         type="button"
-        className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+        className="btn btn-danger"
         onClick={handleDelete}
         disabled={isDeleting}
       >
@@ -725,7 +725,7 @@ const Employees = () => {
 
   if (isError || isStoresError || isRolesError) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">Error loading data. Please try again later.</p>
         <button onClick={refetch} className="btn btn-primary mt-2">
           Retry
@@ -736,15 +736,15 @@ const Employees = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Employee Management</h1>
+      <div className="page-head">
+        <h1 className="page-title">Employee Management</h1>
         <div className="flex items-center gap-4">
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1">
+          <div className="flex h-10 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <FiFilter className="text-gray-500 ml-2" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-sm border-0 focus:ring-0 py-1 pl-2 pr-8"
+              className="h-8 border-0 bg-transparent py-0 pl-1 pr-8 text-sm font-medium text-zinc-700 focus:ring-0"
             >
               <option value="all">All Employees</option>
               <option value="active">Active Only</option>
@@ -817,7 +817,7 @@ const Employees = () => {
           Are you sure you want to delete the employee <span className="font-semibold">{selectedEmployee?.full_name}</span>? This will deactivate their
           account and revoke all access.
         </p>
-        <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
           <p className="text-sm">
             <strong>Note:</strong> This is a soft delete. The employee record will be marked as deleted but remains in the database.
           </p>

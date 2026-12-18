@@ -1,3 +1,4 @@
+import { toast } from 'react-hot-toast';
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -331,7 +332,7 @@ const PurchasePage = () => {
   // Remove item
   const removeItem = (id) => {
     if (purchaseItems.length <= 1) {
-      alert('You must have at least one item');
+      toast.error('You must have at least one item');
       return;
     }
     setPurchaseItems(purchaseItems.filter((item) => item.id !== id));
@@ -356,7 +357,7 @@ const PurchasePage = () => {
     );
     setPurchaseItems(updatedItems);
     if (!latestRate) {
-      alert('No latest rate available for this category. Please set the rate manually.');
+      toast('No latest rate available for this category. Please set the rate manually.', { icon: '⚠️' });
     }
   };
 
@@ -475,15 +476,15 @@ const PurchasePage = () => {
 
       if (isEdit) {
         await updatePurchase({ id: purchaseId, ...purchasePayload }).unwrap();
-        alert('Purchase updated successfully!');
+        toast.success('Purchase updated successfully!');
       } else {
         await addPurchase(purchasePayload).unwrap();
-        alert('Purchase completed successfully!');
+        toast.success('Purchase completed successfully!');
       }
       navigate('/purchases');
     } catch (error) {
       console.error('Error saving purchase:', error);
-      alert(`Error ${isEdit ? 'updating' : 'saving'} purchase. Please try again.`);
+      toast.error(`Error ${isEdit ? 'updating' : 'saving'} purchase. Please try again.`);
     }
   };
 
@@ -562,20 +563,20 @@ const PurchasePage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6">
-      <h1 className="text-2xl font-semibold text-gray-800 mb-6">{isEdit ? 'Edit Purchase' : 'New Purchase'}</h1>
+    <div className="w-full">
+      <h1 className="page-title-bar">{isEdit ? 'Edit Purchase' : 'New Purchase'}</h1>
 
       <form onSubmit={handleSubmit}>
         {/* Purchase Information */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-md shadow-sm p-6 mb-6"
+          className="card mb-6"
         >
-          <h2 className="text-lg font-medium text-gray-700 mb-4">Purchase Information</h2>
+          <h2 className="section-title">Purchase Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Purchase Date</label>
+              <label className="label">Purchase Date</label>
               <input
                 type="datetime-local"
                 name="purchase_date"
@@ -587,7 +588,7 @@ const PurchasePage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Store Location</label>
+              <label className="label">Store Location</label>
               <input
                 type="text"
                 value={selectedStore.store_name}
@@ -597,7 +598,7 @@ const PurchasePage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Payment Mode</label>
+              <label className="label">Payment Mode</label>
               <select
                 name="payment_mode"
                 value={purchaseData.payment_mode}
@@ -617,7 +618,7 @@ const PurchasePage = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Vendor Mobile</label>
+              <label className="label">Vendor Mobile</label>
               <input
                 type="text"
                 value={mobileSearch}
@@ -628,14 +629,14 @@ const PurchasePage = () => {
                 placeholder="Enter mobile number"
               />
               {showSuggestions && (
-                <ul className="absolute z-10 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-60 overflow-y-auto">
+                <ul className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
                   {filteredVendors.length > 0 ? (
                     filteredVendors.map((vendor) => (
                       <li
                         key={vendor.vendor_id}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleVendorSelect(vendor)}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                        className="mx-1 cursor-pointer rounded-lg px-3 py-2 text-sm hover:bg-zinc-50"
                       >
                         {vendor.name} ({vendor.phone})
                       </li>
@@ -644,7 +645,7 @@ const PurchasePage = () => {
                     <li
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleAddVendorClick}
-                      className="px-4 py-2 text-purple-600 hover:bg-gray-100 cursor-pointer flex items-center"
+                      className="mx-1 flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
                     >
                       <Plus size={16} className="mr-2" /> Add Vendor
                     </li>
@@ -654,7 +655,7 @@ const PurchasePage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Vendor Name</label>
+              <label className="label">Vendor Name</label>
               <input
                 type="text"
                 value={selectedVendor ? selectedVendor.name : ''}
@@ -683,15 +684,15 @@ const PurchasePage = () => {
               <h3 className="text-md font-medium text-gray-700 mb-2">Vendor Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs text-gray-500">Phone</label>
+                  <label className="block text-[11px] font-medium text-zinc-500">Phone</label>
                   <p className="text-sm">{selectedVendor.phone || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500">Email</label>
+                  <label className="block text-[11px] font-medium text-zinc-500">Email</label>
                   <p className="text-sm">{selectedVendor.email || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500">Address</label>
+                  <label className="block text-[11px] font-medium text-zinc-500">Address</label>
                   <p className="text-sm">{selectedVendor.address || 'N/A'}</p>
                 </div>
               </div>
@@ -704,12 +705,12 @@ const PurchasePage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Payment Details</h2>
+            <h2 className="section-title">Credit Payment Details</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Initial Payment</label>
+                <label className="label">Initial Payment</label>
                 <input
                   type="text"
                   name="initial_payment"
@@ -720,7 +721,7 @@ const PurchasePage = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Payment Schedule</label>
+                <label className="label">Payment Schedule</label>
                 <input
                   type="date"
                   name="payment_schedule"
@@ -738,9 +739,9 @@ const PurchasePage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white rounded-md shadow-sm p-6 mb-6"
+          className="card mb-6"
         >
-          <h2 className="text-lg font-medium text-gray-700 mb-4">Purchase Items</h2>
+          <h2 className="section-title">Purchase Items</h2>
 
           {Array.isArray(purchaseItems) && purchaseItems.length > 0 ? (
             purchaseItems.map((item, index) => (
@@ -760,7 +761,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <label className="label">Category</label>
                     <select
                       name="category_id"
                       value={item.category_id}
@@ -784,7 +785,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Subcategory</label>
+                    <label className="label">Subcategory</label>
                     <select
                       name="subcategory_id"
                       value={item.subcategory_id}
@@ -809,7 +810,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                    <label className="label">Quantity</label>
                     <input
                       type="number"
                       name="quantity"
@@ -822,7 +823,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Weight (grams)</label>
+                    <label className="label">Weight (grams)</label>
                     <input
                       type="text"
                       name="weight"
@@ -835,7 +836,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Purity (%)</label>
+                    <label className="label">Purity (%)</label>
                     <input
                       type="text"
                       name="purity_percentage"
@@ -850,7 +851,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Fine Weight</label>
+                    <label className="label">Fine Weight</label>
                     <input
                       type="text"
                       value={item.fine_weight}
@@ -860,7 +861,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Rate (₹/gram)</label>
+                    <label className="label">Rate (₹/gram)</label>
                     <input
                       type="text"
                       name="rate_per_gram"
@@ -873,7 +874,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">HSN Code</label>
+                    <label className="label">HSN Code</label>
                     <input
                       type="text"
                       name="hsn_code"
@@ -887,7 +888,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Making Charges</label>
+                    <label className="label">Making Charges</label>
                     <input
                       type="text"
                       name="making_charges"
@@ -899,7 +900,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Stone Charges</label>
+                    <label className="label">Stone Charges</label>
                     <input
                       type="text"
                       name="stone_charges"
@@ -911,7 +912,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Wastage (%)</label>
+                    <label className="label">Wastage (%)</label>
                     <input
                       type="text"
                       name="wastage_percentage"
@@ -925,7 +926,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Wastage Amount</label>
+                    <label className="label">Wastage Amount</label>
                     <input
                       type="text"
                       value={item.wastage_amount}
@@ -935,7 +936,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">GST (%)</label>
+                    <label className="label">GST (%)</label>
                     <input
                       type="text"
                       name="gst_percentage"
@@ -947,7 +948,7 @@ const PurchasePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">GST Amount</label>
+                    <label className="label">GST Amount</label>
                     <input
                       type="text"
                       value={item.gst_amount}
@@ -959,7 +960,7 @@ const PurchasePage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Item Price (₹)</label>
+                    <label className="label">Item Price (₹)</label>
                     <input
                       type="text"
                       value={item.item_price}
@@ -988,21 +989,21 @@ const PurchasePage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-md shadow-sm p-6 mb-6"
+          className="card mb-6"
         >
           <div className="flex justify-between">
             <div className={purchaseData.is_credit ? 'w-1/2' : 'w-full'}>
-              <h2 className="text-lg font-medium text-gray-700 mb-4">Purchase Summary</h2>
+              <h2 className="section-title">Purchase Summary</h2>
 
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Total Amount</label>
-                <div className="input-field bg-gray-100 p-2 text-right">
+                <label className="label">Total Amount</label>
+                <div className="input-field num bg-zinc-50 text-right">
                   ₹{parseFloat(purchaseData.total_amount).toFixed(2)}
                 </div>
               </div>
 
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Discount Amount</label>
+                <label className="label">Discount Amount</label>
                 <input
                   type="text"
                   name="discount_amount"
@@ -1014,8 +1015,8 @@ const PurchasePage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Final Amount</label>
-                <div className="input-field bg-gray-100 p-2 text-right font-bold">
+                <label className="label">Final Amount</label>
+                <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
                   ₹{parseFloat(purchaseData.final_amount).toFixed(2)}
                 </div>
               </div>
@@ -1023,25 +1024,25 @@ const PurchasePage = () => {
 
             {purchaseData.is_credit && (
               <div className="w-1/2 ml-8">
-                <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Summary</h2>
+                <h2 className="section-title">Credit Summary</h2>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Total Due</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">
+                  <label className="label">Total Due</label>
+                  <div className="input-field num bg-zinc-50 text-right">
                     ₹{parseFloat(purchaseData.final_amount).toFixed(2)}
                   </div>
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Initial Payment</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">
+                  <label className="label">Initial Payment</label>
+                  <div className="input-field num bg-zinc-50 text-right">
                     ₹{parseFloat(purchaseData.initial_payment || 0).toFixed(2)}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Remaining Due</label>
-                  <div className="input-field bg-gray-100 p-2 text-right font-bold">
+                  <label className="label">Remaining Due</label>
+                  <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
                     ₹{(parseFloat(purchaseData.final_amount) - parseFloat(purchaseData.initial_payment || 0)).toFixed(2)}
                   </div>
                 </div>

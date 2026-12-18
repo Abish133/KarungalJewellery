@@ -259,13 +259,13 @@
 //     return (
 //       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
 //         <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full">
-//           <h2 className="text-xl font-semibold mb-4">Delete Estimate</h2>
+//           <h2 className="section-title">Delete Estimate</h2>
 //           <p className="text-gray-600">
 //             Are you sure you want to delete estimate <span className="font-semibold">#{selectedEstimate.estimate_id}</span> for
 //             customer <span className="font-semibold">{selectedEstimate.Customer?.name || 'Unknown'}</span>?
 //             This action cannot be undone.
 //           </p>
-//           <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
+//           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
 //             <p className="text-sm">
 //               <strong>Warning:</strong> Deleting this estimate may affect reports and financial records.
 //             </p>
@@ -278,7 +278,7 @@
 //               Cancel
 //             </button>
 //             <button
-//               className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+//               className="btn btn-danger"
 //               onClick={() => handleDelete(selectedEstimate.estimate_id)}
 //             >
 //               Delete Estimate
@@ -291,7 +291,7 @@
 
 //   if (isError) {
 //     return (
-//       <div className="card p-6">
+//       <div className="card">
 //         <p className="text-red-500">Error loading estimates. Please try again later.</p>
 //         <button onClick={refetchEstimates} className="btn btn-primary mt-2">
 //           Retry
@@ -328,7 +328,7 @@
 //       </div>
 
 //       {/* Filters Section */}
-//       <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+//       <div className="card mb-6 !p-4">
 //         <div className="flex flex-wrap items-center gap-4">
 //           {/* Credit Status Filter */}
 //           <div className="flex items-center">
@@ -336,7 +336,7 @@
 //             <select
 //               value={statusFilter}
 //               onChange={(e) => setStatusFilter(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             >
 //               <option value="all">All Credit Status</option>
 //               <option value="credit">Credit Only</option>
@@ -350,7 +350,7 @@
 //             <select
 //               value={paymentFilter}
 //               onChange={(e) => setPaymentFilter(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             >
 //               <option value="all">All Payment Methods</option>
 //               {paymentModes.map((mode) => (
@@ -367,7 +367,7 @@
 //               placeholder="Search by phone number"
 //               value={phoneSearch}
 //               onChange={(e) => setPhoneSearch(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             />
 //           </div>
 
@@ -425,6 +425,7 @@
 // export default EstimatesListPage; 
 
 
+import { ConfirmDrawer } from '../../components/ui/ConfirmDrawer';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -681,44 +682,32 @@ const EstimatesListPage = () => {
 
   // Delete modal content
   const DeleteConfirmationModal = () => {
-    if (!selectedEstimate) return null;
-
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full">
-          <h2 className="text-xl font-semibold mb-4">Delete Estimate</h2>
-          <p className="text-gray-600">
-            Are you sure you want to delete estimate <span className="font-semibold">#{selectedEstimate.estimate_id}</span> for
-            customer <span className="font-semibold">{selectedEstimate.Customer?.name || 'Unknown'}</span>?
+      <ConfirmDrawer
+        open={isDeleteModalOpen && !!selectedEstimate}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={() => handleDelete(selectedEstimate?.estimate_id)}
+        title="Delete Estimate"
+        confirmText="Delete Estimate"
+        tone="danger"
+        message={
+          <>
+            Are you sure you want to delete estimate <span className="font-semibold text-zinc-900">#{selectedEstimate?.estimate_id}</span> for
+            customer <span className="font-semibold text-zinc-900">{selectedEstimate?.Customer?.name || 'Unknown'}</span>?
             This action cannot be undone.
-          </p>
-          <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
-            <p className="text-sm">
-              <strong>Warning:</strong> Deleting this estimate may affect reports and financial records.
-            </p>
-          </div>
-          <div className="mt-6 flex justify-end space-x-3">
-            <button
-              className="btn btn-secondary"
-              onClick={() => setIsDeleteModalOpen(false)}
-            >
-              Cancel
-            </button>
-            <button
-              className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-              onClick={() => handleDelete(selectedEstimate.estimate_id)}
-            >
-              Delete Estimate
-            </button>
-          </div>
+          </>
+        }
+      >
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <strong>Warning:</strong> Deleting this estimate may affect reports and financial records.
         </div>
-      </div>
+      </ConfirmDrawer>
     );
   };
 
   if (isError) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">Error loading estimates. Please try again later.</p>
         <button onClick={refetchEstimates} className="btn btn-primary mt-2">
           Retry
@@ -733,8 +722,8 @@ const EstimatesListPage = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Estimates Management</h1>
+      <div className="page-head">
+        <h1 className="page-title">Estimates Management</h1>
         <div className="flex items-center gap-4">
           <button
             className="btn btn-secondary flex items-center"
@@ -755,7 +744,7 @@ const EstimatesListPage = () => {
       </div>
 
       {/* Filters Section */}
-      <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+      <div className="card mb-6 !p-4">
         <div className="flex flex-wrap items-center gap-4">
           {/* Credit Status Filter */}
           <div className="flex items-center">
@@ -763,7 +752,7 @@ const EstimatesListPage = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             >
               <option value="all">All Credit Status</option>
               <option value="credit">Credit Only</option>
@@ -777,7 +766,7 @@ const EstimatesListPage = () => {
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             >
               <option value="all">All Payment Methods</option>
               {paymentModes.map((mode) => (
@@ -794,7 +783,7 @@ const EstimatesListPage = () => {
               placeholder="Search by phone number"
               value={phoneSearch}
               onChange={(e) => setPhoneSearch(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             />
           </div>
 
@@ -844,7 +833,7 @@ const EstimatesListPage = () => {
         pagination
       />
 
-      {isDeleteModalOpen && <DeleteConfirmationModal />}
+      {DeleteConfirmationModal()}
     </motion.div>
   );
 };

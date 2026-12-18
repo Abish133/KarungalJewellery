@@ -230,13 +230,13 @@
 //     return (
 //       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
 //         <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full">
-//           <h2 className="text-xl font-semibold mb-4">Delete Sale</h2>
+//           <h2 className="section-title">Delete Sale</h2>
 //           <p className="text-gray-600">
 //             Are you sure you want to delete sale <span className="font-semibold">#{selectedSale.sale_id}</span> for
 //             customer <span className="font-semibold">{selectedSale.Customer?.name || 'Unknown'}</span>?
 //             This action cannot be undone.
 //           </p>
-//           <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
+//           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
 //             <p className="text-sm">
 //               <strong>Warning:</strong> Deleting this sale may affect reports and financial records.
 //             </p>
@@ -249,7 +249,7 @@
 //               Cancel
 //             </button>
 //             <button
-//               className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+//               className="btn btn-danger"
 //               onClick={() => handleDelete(selectedSale.sale_id)}
 //             >
 //               Delete Sale
@@ -262,7 +262,7 @@
 
 //   if (isError) {
 //     return (
-//       <div className="card p-6">
+//       <div className="card">
 //         <p className="text-red-500">Error loading sales. Please try again later.</p>
 //         <button onClick={refetchSales} className="btn btn-primary mt-2">
 //           Retry
@@ -299,7 +299,7 @@
 //       </div>
 
 //       {/* Filters Section */}
-//       <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+//       <div className="card mb-6 !p-4">
 //         <div className="flex flex-wrap items-center gap-4">
 //           {/* Credit Status Filter */}
 //           <div className="flex items-center">
@@ -307,7 +307,7 @@
 //             <select
 //               value={statusFilter}
 //               onChange={(e) => setStatusFilter(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             >
 //               <option value="all">All Credit Status</option>
 //               <option value="credit">Credit Only</option>
@@ -321,7 +321,7 @@
 //             <select
 //               value={paymentFilter}
 //               onChange={(e) => setPaymentFilter(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             >
 //               <option value="all">All Payment Methods</option>
 //               {paymentModes.map((mode) => (
@@ -338,7 +338,7 @@
 //               placeholder="Search by phone number"
 //               value={phoneSearch}
 //               onChange={(e) => setPhoneSearch(e.target.value)}
-//               className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+//               className="h-10 rounded-xl border-zinc-300 text-sm"
 //             />
 //           </div>
 
@@ -399,6 +399,7 @@
 
 
 
+import { ConfirmDrawer } from '../../components/ui/ConfirmDrawer';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -624,44 +625,32 @@ const SalesListPage = () => {
 
   // Delete modal content
   const DeleteConfirmationModal = () => {
-    if (!selectedSale) return null;
-
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full">
-          <h2 className="text-xl font-semibold mb-4">Delete Sale</h2>
-          <p className="text-gray-600">
-            Are you sure you want to delete sale <span className="font-semibold">#{selectedSale.sale_id}</span> for
-            customer <span className="font-semibold">{selectedSale.Customer?.name || 'Unknown'}</span>?
+      <ConfirmDrawer
+        open={isDeleteModalOpen && !!selectedSale}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={() => handleDelete(selectedSale?.sale_id)}
+        title="Delete Sale"
+        confirmText="Delete Sale"
+        tone="danger"
+        message={
+          <>
+            Are you sure you want to delete sale <span className="font-semibold text-zinc-900">#{selectedSale?.sale_id}</span> for
+            customer <span className="font-semibold text-zinc-900">{selectedSale?.Customer?.name || 'Unknown'}</span>?
             This action cannot be undone.
-          </p>
-          <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
-            <p className="text-sm">
-              <strong>Warning:</strong> Deleting this sale may affect reports and financial records.
-            </p>
-          </div>
-          <div className="mt-6 flex justify-end space-x-3">
-            <button
-              className="btn btn-secondary"
-              onClick={() => setIsDeleteModalOpen(false)}
-            >
-              Cancel
-            </button>
-            <button
-              className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-              onClick={() => handleDelete(selectedSale.sale_id)}
-            >
-              Delete Sale
-            </button>
-          </div>
+          </>
+        }
+      >
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <strong>Warning:</strong> Deleting this sale may affect reports and financial records.
         </div>
-      </div>
+      </ConfirmDrawer>
     );
   };
 
   if (isError) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">Error loading sales. Please try again later.</p>
         <button onClick={refetchSales} className="btn btn-primary mt-2">
           Retry
@@ -676,8 +665,8 @@ const SalesListPage = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Sales Management</h1>
+      <div className="page-head">
+        <h1 className="page-title">Sales Management</h1>
         <div className="flex items-center gap-4">
           <button
             className="btn btn-secondary flex items-center"
@@ -698,7 +687,7 @@ const SalesListPage = () => {
       </div>
 
       {/* Filters Section */}
-      <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+      <div className="card mb-6 !p-4">
         <div className="flex flex-wrap items-center gap-4">
           {/* Credit Status Filter */}
           <div className="flex items-center">
@@ -706,7 +695,7 @@ const SalesListPage = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             >
               <option value="all">All Credit Status</option>
               <option value="credit">Credit Only</option>
@@ -720,7 +709,7 @@ const SalesListPage = () => {
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             >
               <option value="all">All Payment Methods</option>
               {paymentModes.map((mode) => (
@@ -737,7 +726,7 @@ const SalesListPage = () => {
               placeholder="Search by phone number"
               value={phoneSearch}
               onChange={(e) => setPhoneSearch(e.target.value)}
-              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-primary-500"
+              className="h-10 rounded-xl border-zinc-300 text-sm"
             />
           </div>
 
@@ -787,7 +776,7 @@ const SalesListPage = () => {
         pagination
       />
 
-      {isDeleteModalOpen && <DeleteConfirmationModal />}
+      {DeleteConfirmationModal()}
     </motion.div>
   );
 };

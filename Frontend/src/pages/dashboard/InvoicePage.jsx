@@ -203,7 +203,7 @@ const InvoicePage = () => {
 
   if (!saleData) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">Sale not found.</p>
         <button onClick={() => navigate('/sales')} className="btn btn-primary mt-2">
           Back to Sales
@@ -219,11 +219,11 @@ const InvoicePage = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="container mx-auto px-4 py-6 print:p-0"
+      className="w-full print:p-0"
     >
       {/* Header (Hidden in Print) */}
-      <div className="print:hidden flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">
+      <div className="page-head print:hidden">
+        <h1 className="page-title">
           {type === 'estimate' ? `Estimate #${saleData.estimateNumber}` : `Invoice #${saleData.invoiceNumber}`}
         </h1>
         <div className="flex items-center gap-4">

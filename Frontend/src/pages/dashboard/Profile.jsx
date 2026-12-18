@@ -1,3 +1,4 @@
+import Drawer from '../../components/ui/Drawer';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useSelector } from 'react-redux';
@@ -182,9 +183,9 @@ const Profile = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Active': return 'bg-amber-100 text-amber-800';
+      case 'Active': return 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200';
       case 'Inactive': return 'bg-gray-100 text-gray-800';
-      case 'Suspended': return 'bg-amber-200 text-amber-800';
+      case 'Suspended': return 'bg-amber-50 text-amber-700 ring-1 ring-amber-200';
       default: return 'bg-red-100 text-red-800';
     }
   };
@@ -221,7 +222,7 @@ const Profile = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-2 border-zinc-200 border-t-zinc-900"></div>
       </div>
     );
   }
@@ -239,10 +240,10 @@ const Profile = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="container mx-auto px-4 py-8 bg-amber-50"
+      className="w-full"
     >
-      <div className="relative bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
-        <div className="h-32 bg-gradient-to-r from-amber-400 to-amber-600"></div>
+      <div className="relative mb-6 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
+        <div className="relative h-32 overflow-hidden bg-zinc-950"><div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/[0.08] blur-3xl" /><div className="absolute -bottom-20 left-1/4 h-48 w-48 rounded-full bg-white/[0.04] blur-3xl" /></div>
         <div className="px-6 pb-6">
           <div className="flex flex-col md:flex-row">
             <div className="flex justify-center md:justify-start -mt-16">
@@ -250,14 +251,14 @@ const Profile = () => {
                 <img
                   src={profileData.profile_image}
                   alt={profileData?.full_name || 'Profile Image'}
-                  className="h-32 w-32 rounded-full border-4 border-white shadow-md object-cover"
+                  className="h-32 w-32 rounded-2xl object-cover shadow-md ring-4 ring-white"
                   onError={(e) => {
                     e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24"%3E%3Cpath fill="%23ccc" d="M12 12c2.21 0 4-1.79 4-4s-1 Historic-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
                     console.error('Failed to load profile image');
                   }}
                 />
               ) : (
-                <div className="h-32 w-32 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white text-4xl font-bold border-4 border-white shadow-md">
+                <div className="grid h-32 w-32 place-items-center rounded-2xl bg-gradient-luxury text-4xl font-bold text-white shadow-md ring-4 ring-white">
                   {profileData?.full_name ? profileData.full_name.charAt(0).toUpperCase() : 'U'}
                 </div>
               )}
@@ -276,7 +277,7 @@ const Profile = () => {
                 <div className="flex mt-4 md:mt-0 space-x-3">
                   <button
                     onClick={() => setShowEditModal(true)}
-                    className="flex items-center bg-amber-100 text-amber-700 px-4 py-2 rounded-lg font-medium hover:bg-amber-200 transition duration-150"
+                    className="btn btn-secondary"
                   >
                     <FiEdit3 className="mr-2" /> Edit Profile
                   </button>
@@ -289,16 +290,16 @@ const Profile = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-8">
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
             <div className="border-b border-gray-200 px-6 py-4">
               <h2 className="text-lg font-semibold text-gray-800 flex items-center">
-                <FiUser className="mr-2 text-amber-600" /> Personal Information
+                <FiUser className="mr-2 text-gold" /> Personal Information
               </h2>
             </div>
             <div className="p-6 space-y-6">
               <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <FiUser className="text-amber-600" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                  <FiUser className="text-zinc-600" />
                 </div>
                 <div className="ml-4">
                   <p className="text-sm text-gray-500">Username</p>
@@ -306,8 +307,8 @@ const Profile = () => {
                 </div>
               </div>
               <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <FiMail className="text-amber-600" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                  <FiMail className="text-zinc-600" />
                 </div>
                 <div className="ml-4">
                   <p className="text-sm text-gray-500">Email Address</p>
@@ -315,8 +316,8 @@ const Profile = () => {
                 </div>
               </div>
               <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <FiPhone className="text-amber-600" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                  <FiPhone className="text-zinc-600" />
                 </div>
                 <div className="ml-4">
                   <p className="text-sm text-gray-500">Phone Number</p>
@@ -324,8 +325,8 @@ const Profile = () => {
                 </div>
               </div>
               <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <FiCalendar className="text-amber-600" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                  <FiCalendar className="text-zinc-600" />
                 </div>
                 <div className="ml-4">
                   <p className="text-sm text-gray-500">Date of Birth</p>
@@ -334,16 +335,16 @@ const Profile = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
             <div className="border-b border-gray-200 px-6 py-4">
               <h2 className="text-lg font-semibold text-gray-800 flex items-center">
-                <FiMapPin className="mr-2 text-amber-600" /> Address Information
+                <FiMapPin className="mr-2 text-gold" /> Address Information
               </h2>
             </div>
             <div className="p-6">
               <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                  <FiMapPin className="text-amber-600" />
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                  <FiMapPin className="text-zinc-600" />
                 </div>
                 <div className="ml-4">
                   <p className="text-sm text-gray-500">Current Address</p>
@@ -358,17 +359,17 @@ const Profile = () => {
           </div>
         </div>
         <div className="lg:col-span-8 space-y-8">
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
             <div className="border-b border-gray-200 px-6 py-4">
               <h2 className="text-lg font-semibold text-gray-800 flex items-center">
-                <FiBriefcase className="mr-2 text-amber-600" /> Work Information
+                <FiBriefcase className="mr-2 text-gold" /> Work Information
               </h2>
             </div>
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <FiHome className="text-amber-600" />
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                    <FiHome className="text-zinc-600" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm text-gray-500">Store</p>
@@ -376,8 +377,8 @@ const Profile = () => {
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <FiActivity className="text-amber-600" />
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                    <FiActivity className="text-zinc-600" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm text-gray-500">Employee ID</p>
@@ -385,8 +386,8 @@ const Profile = () => {
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <FiBriefcase className="text-amber-600" />
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                    <FiBriefcase className="text-zinc-600" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm text-gray-500">Role</p>
@@ -394,8 +395,8 @@ const Profile = () => {
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <FiCalendar className="text-amber-600" />
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                    <FiCalendar className="text-zinc-600" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm text-gray-500">Joining Date</p>
@@ -405,17 +406,17 @@ const Profile = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
             <div className="border-b border-gray-200 px-6 py-4">
               <h2 className="text-lg font-semibold text-gray-800 flex items-center">
-                <FiClock className="mr-2 text-amber-600" /> Activity Information
+                <FiClock className="mr-2 text-gold" /> Activity Information
               </h2>
             </div>
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <FiClock className="text-amber-600" />
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zinc-100">
+                    <FiClock className="text-zinc-600" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm text-gray-500">Last Login</p>
@@ -430,18 +431,27 @@ const Profile = () => {
         </div>
       </div>
 
-      {showEditModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-gray-800">Edit Profile</h3>
-              <button onClick={() => setShowEditModal(false)} className="text-gray-500 hover:text-gray-700">
-                <FiX size={24} />
-              </button>
-            </div>
-            <form onSubmit={handleEditSubmit}>
+      <Drawer
+        open={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        title="Edit Profile"
+        subtitle="Update your personal details"
+        icon={FiUser}
+        size="md"
+        footer={(
+          <>
+            <button type="button" onClick={() => setShowEditModal(false)} className="btn btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" form="profileEditForm" className="btn btn-primary">
+              Save Changes
+            </button>
+          </>
+        )}
+      >
+            <form id="profileEditForm" onSubmit={handleEditSubmit}>
               <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="full_name">
+                <label className="label" htmlFor="full_name">
                   Full Name
                 </label>
                 <input
@@ -450,12 +460,12 @@ const Profile = () => {
                   type="text"
                   value={formData.full_name}
                   onChange={handleEditChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring focus:ring-amber-200"
+                  className="input-field"
                   required
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="phone">
+                <label className="label" htmlFor="phone">
                   Phone Number
                 </label>
                 <input
@@ -464,11 +474,11 @@ const Profile = () => {
                   type="text"
                   value={formData.phone}
                   onChange={handleEditChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring focus:ring-amber-200"
+                  className="input-field"
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="date_of_birth">
+                <label className="label" htmlFor="date_of_birth">
                   Date of Birth
                 </label>
                 <input
@@ -477,11 +487,11 @@ const Profile = () => {
                   type="date"
                   value={formData.date_of_birth}
                   onChange={handleEditChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring focus:ring-amber-200"
+                  className="input-field"
                 />
               </div>
               <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="address">
+                <label className="label" htmlFor="address">
                   Address
                 </label>
                 <textarea
@@ -489,12 +499,12 @@ const Profile = () => {
                   name="address"
                   value={formData.address}
                   onChange={handleEditChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring focus:ring-amber-200"
+                  className="input-field"
                   rows="4"
                 />
               </div>
               <div className="mb-6">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="profile_image">
+                <label className="label" htmlFor="profile_image">
                   Profile Photo
                 </label>
                 <input
@@ -503,14 +513,14 @@ const Profile = () => {
                   type="file"
                   accept="image/*"
                   onChange={handleEditChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring focus:ring-amber-200"
+                  className="input-field"
                 />
                 {formData.profile_image_preview && (
                   <div className="mt-3 flex justify-center">
                     <img 
                       src={formData.profile_image_preview} 
                       alt="Profile Preview" 
-                      className="h-32 w-32 rounded-full object-cover border-2 border-amber-400" 
+                      className="h-32 w-32 rounded-xl object-cover ring-1 ring-zinc-200" 
                       onError={(e) => {
                         e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24"%3E%3Cpath fill="%23ccc" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
                         console.error('Failed to load profile preview image');
@@ -519,25 +529,8 @@ const Profile = () => {
                   </div>
                 )}
               </div>
-              <div className="flex justify-end space-x-3">
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition duration-150"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="bg-amber-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600 transition duration-150"
-                >
-                  Save Changes
-                </button>
-              </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Drawer>
     </motion.div>
   );
 };

@@ -250,7 +250,7 @@ const handleEdit = (purchase) => {
       </button>
       <button
         type="button"
-        className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+        className="btn btn-danger"
         onClick={handleDelete}
       >
         Delete Purchase
@@ -261,7 +261,7 @@ const handleEdit = (purchase) => {
   // Combine loading and error states
   if (isPurchaseError || isVendorError) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">
           Error loading {isPurchaseError ? 'purchases' : 'vendors'}. Please try again later.
         </p>
@@ -271,7 +271,7 @@ const handleEdit = (purchase) => {
 
   if (isPurchaseLoading || isVendorLoading) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p>Loading purchases and vendors...</p>
       </div>
     );
@@ -283,27 +283,27 @@ const handleEdit = (purchase) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Purchase Management</h1>
+      <div className="page-head">
+        <h1 className="page-title">Purchase Management</h1>
         <div className="flex items-center gap-4">
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1">
+          <div className="flex h-10 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <FiFilter className="text-gray-500 ml-2" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-sm border-0 focus:ring-0 py-1 pl-2 pr-8"
+              className="h-8 border-0 bg-transparent py-0 pl-1 pr-8 text-sm font-medium text-zinc-700 focus:ring-0"
             >
               <option value="all">All Credit Status</option>
               <option value="credit">Credit Only</option>
               <option value="non-credit">Non-Credit Only</option>
             </select>
           </div>
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1">
+          <div className="flex h-10 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <FiCreditCard className="text-gray-500 ml-2" />
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="text-sm border-0 focus:ring-0 py-1 pl-2 pr-8"
+              className="h-8 border-0 bg-transparent py-0 pl-1 pr-8 text-sm font-medium text-zinc-700 focus:ring-0"
             >
               <option value="all">All Payment Methods</option>
               {paymentModes.map((mode) => (
@@ -313,14 +313,14 @@ const handleEdit = (purchase) => {
               ))}
             </select>
           </div>
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1">
+          <div className="flex h-10 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <FiPhone className="text-gray-500 ml-2" />
             <input
               type="text"
               placeholder="Search by phone number"
               value={phoneSearch}
               onChange={(e) => setPhoneSearch(e.target.value)}
-              className="text-sm border-0 focus:ring-0 py-1 pl-2 pr-8"
+              className="h-8 border-0 bg-transparent py-0 pl-1 pr-8 text-sm font-medium text-zinc-700 focus:ring-0"
             />
           </div>
           {hasPermission('write') && (
@@ -356,7 +356,7 @@ const handleEdit = (purchase) => {
           <span className="font-semibold">{selectedPurchase?.vendor?.name || 'Unknown'}</span>?
           This action cannot be undone.
         </p>
-        <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
           <p className="text-sm">
             <strong>Warning:</strong> Deleting this purchase may affect reports and financial records.
           </p>

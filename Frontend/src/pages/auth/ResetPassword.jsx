@@ -111,7 +111,7 @@ const ResetPassword = () => {
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                   New Password
                 </label>
-                <div className="mt-1 relative rounded-md shadow-sm">
+                <div className="relative mt-1">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <BsLockFill className="h-5 w-5 text-gray-400" />
                   </div>
@@ -123,7 +123,7 @@ const ResetPassword = () => {
                     required
                     value={formData.password}
                     onChange={handleChange}
-                    className="pl-10 block w-full py-2 border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                    className="input-field pl-10"
                     placeholder="Enter new password"
                   />
                 </div>
@@ -136,7 +136,7 @@ const ResetPassword = () => {
                 <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
                   Confirm Password
                 </label>
-                <div className="mt-1 relative rounded-md shadow-sm">
+                <div className="relative mt-1">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <BsShieldLockFill className="h-5 w-5 text-gray-400" />
                   </div>
@@ -148,7 +148,7 @@ const ResetPassword = () => {
                     required
                     value={formData.confirmPassword}
                     onChange={handleChange}
-                    className="pl-10 block w-full py-2 border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                    className="input-field pl-10"
                     placeholder="Confirm new password"
                   />
                 </div>

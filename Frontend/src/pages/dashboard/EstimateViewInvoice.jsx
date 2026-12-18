@@ -272,7 +272,7 @@
 //   };
  
 //   if (isLoadingEstimate || !invoiceData) {
-//     return <div className="container mx-auto px-4 py-6">Loading estimate data...</div>;
+//     return <div className="w-full">Loading estimate data...</div>;
 //   }
  
 //   const totalCGST = invoiceData.items.reduce((sum, item) => {
@@ -283,7 +283,7 @@
 //   const totalSGST = totalCGST;
  
 //   return (
-//     <div className="container mx-auto px-4 py-6">
+//     <div className="w-full">
 //       {isDownloading && (
 //         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
 //           <div className="bg-white p-6 rounded-lg shadow-lg text-center">
@@ -336,21 +336,21 @@
  
 //           {/* Estimate Items Table */}
 //           <div className="mb-8">
-//             <h3 className="text-lg font-medium text-gray-700 mb-4">Estimate Items</h3>
+//             <h3 className="section-title">Estimate Items</h3>
 //             <div className="overflow-x-auto">
 //               <table className="min-w-full border-collapse table-fixed">
 //                 <thead>
 //                   <tr className="bg-gray-50">
 //                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/6">Item</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">Product Code</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Quantity</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Weight (g)</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Purity</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Fine Weight</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Rate/Gram</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/12">Making Charges</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">GST</th>
-//                     <th className="border px-2 py-2 text-left text-sm font-medium text-gray-700 w-1/8">Total</th>
+//                     <th className="w-1/8 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Product Code</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Quantity</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Weight (g)</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Purity</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Fine Weight</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Rate/Gram</th>
+//                     <th className="w-1/12 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Making Charges</th>
+//                     <th className="w-1/8 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">GST</th>
+//                     <th className="w-1/8 border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Total</th>
 //                   </tr>
 //                 </thead>
 //                 <tbody>
@@ -364,32 +364,32 @@
 //                           <td className="border px-2 py-2 text-sm text-gray-600 truncate">
 //                             {item.name || 'Unknown Product'}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {item.product_code || 'N/A'}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {item.quantity || 1}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {Number(item.weight || 0).toFixed(2)}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {item.purity || 'N/A'}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {Number(item.fine_weight || 0).toFixed(2)}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             ₹{Number(item.rate_per_gram || 0).toFixed(2)}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             ₹{Number(item.making_charges || 0).toFixed(2)}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             CGST: {cgstPercentage.toFixed(2)}%<br />
 //                             SGST: {cgstPercentage.toFixed(2)}%
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             ₹{Number(item.total_price || 0).toFixed(2)}
 //                           </td>
 //                         </tr>
@@ -410,7 +410,7 @@
 //           {/* Exchange Products Section */}
 //           {invoiceData.exchange_products && invoiceData.exchange_products.length > 0 && (
 //             <div className="mb-8">
-//               <h3 className="text-lg font-medium text-gray-700 mb-4">Exchange Products</h3>
+//               <h3 className="section-title">Exchange Products</h3>
 //               <div className="overflow-x-auto">
 //                 <table className="min-w-full border-collapse table-fixed">
 //                   <thead>
@@ -444,15 +444,15 @@
 
 //                       return (
 //                         <tr key={index}>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">{item.name}</td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">{item.name}</td>
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {matchingCategory?.category_name || 'N/A'}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">
 //                             {matchingSubcategory?.subcategory_name || 'N/A'}
 //                           </td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">{Number(item.weight).toFixed(2)}</td>
-//                           <td className="border px-2 py-2 text-sm text-gray-600">₹{Number(item.value).toFixed(2)}</td>
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">{Number(item.weight).toFixed(2)}</td>
+//                           <td className="border-b border-zinc-100 px-3 py-2 text-sm text-zinc-700">₹{Number(item.value).toFixed(2)}</td>
 //                         </tr>
 //                       );
 //                     })}
@@ -464,7 +464,7 @@
  
 //           {/* Payment Summary */}
 //           <div className="mb-8">
-//             <h3 className="text-lg font-medium text-gray-700 mb-4">Payment Summary</h3>
+//             <h3 className="section-title">Payment Summary</h3>
 //             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //               <div>
 //                 <div className="flex justify-between py-2 border-b">
@@ -517,19 +517,19 @@
 //           <div className="flex justify-end mt-6 print:hidden">
 //             <button
 //               onClick={handleBack}
-//               className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+//               className="btn btn-secondary"
 //             >
 //               <FiArrowLeft className="mr-2" /> Back to List
 //             </button>
 //             <button
 //               onClick={handlePrint}
-//               className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+//               className="btn btn-secondary"
 //             >
 //               <FiPrinter className="mr-2" /> Print Estimate
 //             </button>
 //             <button
 //               onClick={handleDownloadPDF}
-//               className="download-button flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+//               className="download-button btn btn-primary"
 //               disabled={isDownloading}
 //             >
 //               <FiDownload className="mr-2" /> {isDownloading ? 'Processing...' : 'Download PDF'}
@@ -809,7 +809,7 @@ const EstimateViewInvoice = () => {
         }
       `}</style>
 
-      <div className="bg-[#fffbe6] min-h-screen py-8 print:bg-white print:py-0">
+      <div className="bg-[#f6f6f7] min-h-screen py-8 print:bg-white print:py-0">
         {/* Header (Hidden in Print) */}
         <div className="print:hidden flex justify-between items-center max-w-4xl mx-auto mb-6 px-4">
           <button
@@ -820,13 +820,13 @@ const EstimateViewInvoice = () => {
           </button>
           <div className="flex gap-4">
             <button
-              className="flex items-center bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded shadow"
+              className="btn btn-gold"
               onClick={handlePrint}
             >
               <FiPrinter className="mr-2" /> Print
             </button>
             <button
-              className="flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow"
+              className="btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-500"
               onClick={handleDownloadPDF}
             >
               <FiDownload className="mr-2" /> Download PDF
@@ -837,17 +837,17 @@ const EstimateViewInvoice = () => {
         {/* Invoice Content */}
         <div
           ref={invoiceRef}
-          className="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 print:shadow-none print:p-0 border border-yellow-300 print:border-none print-container"
+          className="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 print:shadow-none print:p-0 border border-zinc-300 print:border-none print-container"
           style={{ fontFamily: 'Arial, sans-serif' }}
         >
           {/* Branding */}
-          <div className="flex justify-between items-start border-b-2 border-yellow-400 pb-4 mb-4 print-header no-break">
+          <div className="flex justify-between items-start border-b-2 border-zinc-900 pb-4 mb-4 print-header no-break">
             <div className="flex-1">
               {isStoreLoading ? (
                 <div className="text-gray-500">Loading store info...</div>
               ) : (
                 <>
-                  <h1 className="text-2xl font-bold text-yellow-700 mb-2 print:text-xl">
+                  <h1 className="text-2xl font-bold text-zinc-900 mb-2 print:text-xl">
                     {storeData?.store_name || 'Store Name'}
                   </h1>
                   <div className="text-sm text-gray-700 space-y-1">
@@ -901,7 +901,7 @@ const EstimateViewInvoice = () => {
           <div className="mb-6 no-break">
             <div className="overflow-x-auto">
               <table className="w-full border border-gray-300 text-xs print-table">
-                <thead className="bg-yellow-100">
+                <thead className="bg-zinc-100">
                   <tr>
                     <th className="p-2 border border-gray-300 text-center">#</th>
                     <th className="p-2 border border-gray-300">Item</th>
@@ -951,7 +951,7 @@ const EstimateViewInvoice = () => {
               <div className="font-semibold text-gray-700 mb-2 text-sm">Exchange Products:</div>
               <div className="overflow-x-auto">
                 <table className="w-full border border-gray-300 text-xs print-table">
-                  <thead className="bg-yellow-50">
+                  <thead className="bg-zinc-50">
                     <tr>
                       <th className="p-2 border border-gray-300">Item</th>
                       <th className="p-2 border border-gray-300">Weight (g)</th>
@@ -974,7 +974,7 @@ const EstimateViewInvoice = () => {
  
           {/* Summary */}
           <div className="flex justify-end mb-6 no-break">
-            <div className="w-full md:w-1/2 bg-yellow-50 rounded p-4 border border-yellow-200 print-summary">
+            <div className="w-full md:w-1/2 bg-zinc-50 rounded p-4 border border-zinc-200 print-summary">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="font-medium">Subtotal:</span>
@@ -996,7 +996,7 @@ const EstimateViewInvoice = () => {
                   <span className="font-medium">SGST:</span>
                   <span>{formatCurrency(sgst)}</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-yellow-300 font-bold text-base">
+                <div className="flex justify-between pt-2 border-t border-zinc-300 font-bold text-base">
                   <span>Total:</span>
                   <span>{formatCurrency(invoice.payment?.total)}</span>
                 </div>
@@ -1006,7 +1006,7 @@ const EstimateViewInvoice = () => {
 
           {/* Terms & Footer */}
           <div className="mt-8 pt-4 border-t border-gray-200 no-break">
-            <div className="text-yellow-700 font-semibold text-sm text-center mb-6">Thank you for your interest!</div>
+            <div className="text-zinc-900 font-semibold text-sm text-center mb-6">Thank you for your interest!</div>
             
             {/* Signature Area */}
             <div className="flex justify-between mt-8">

@@ -152,7 +152,7 @@
 
 //   if (error) {
 //     return (
-//       <div className="card p-6">
+//       <div className="card">
 //         <p className="text-red-500">Error loading login status. Please try again later.</p>
 //         <button onClick={refetch} className="btn btn-primary mt-2">
 //           Retry
@@ -182,7 +182,7 @@
 //         </div>
 
 //         <div className="flex flex-wrap gap-4 items-center">
-//           <div className="flex items-center bg-white rounded-md shadow-sm p-1 min-w-[300px]">
+//           <div className="flex h-10 min-w-[300px] items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
 //             <FiCalendar className="text-gray-500 ml-2" />
 //             <div className="flex items-center flex-1">
 //               <input
@@ -218,7 +218,7 @@
 //         </div>
 //       </div>
 
-//       <div className="bg-white rounded-lg shadow-luxury border border-gold-lightest/50 overflow-hidden">
+//       <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
 //         <DataTable
 //           data={filteredLoginStatuses}
 //           columns={columns}
@@ -407,7 +407,7 @@
 
 //   if (error) {
 //     return (
-//       <div className="card p-6">
+//       <div className="card">
 //         <p className="text-red-500">Error loading login status. Please try again later.</p>
 //         <button onClick={refetch} className="btn btn-primary mt-2">
 //           Retry
@@ -437,7 +437,7 @@
 //         </div>
 
 //         <div className="flex flex-wrap gap-4 items-center">
-//           <div className="flex items-center bg-white rounded-md shadow-sm p-1 min-w-[300px]">
+//           <div className="flex h-10 min-w-[300px] items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
 //             <FiCalendar className="text-gray-500 ml-2" />
 //             <div className="flex items-center flex-1">
 //               <input
@@ -473,7 +473,7 @@
 //         </div>
 //       </div>
 
-//       <div className="bg-white rounded-lg shadow-luxury border border-gold-lightest/50 overflow-hidden">
+//       <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
 //         <DataTable
 //           data={processedData}
 //           columns={columns}
@@ -672,7 +672,7 @@ const LoginStatus = () => {
 
   if (error) {
     return (
-      <div className="card p-6">
+      <div className="card">
         <p className="text-red-500">Error loading login status. Please try again later.</p>
         <button onClick={refetch} className="btn btn-primary mt-2">
           Retry
@@ -689,8 +689,8 @@ const LoginStatus = () => {
       className="space-y-6"
     >
       <div className="flex flex-col space-y-4">
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-semibold text-gray-800">Login Status</h1>
+        <div className="page-head">
+          <h1 className="page-title">Login Status</h1>
           <button
             className="btn btn-secondary flex items-center"
             onClick={handleRefresh}
@@ -702,7 +702,7 @@ const LoginStatus = () => {
         </div>
 
         <div className="flex flex-wrap gap-4 items-center">
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1 min-w-[300px]">
+          <div className="flex h-10 min-w-[300px] items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <FiCalendar className="text-gray-500 ml-2" />
             <div className="flex items-center flex-1">
               <input
@@ -738,7 +738,7 @@ const LoginStatus = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-luxury border border-gold-lightest/50 overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-soft">
         <DataTable
           data={processedData}
           columns={columns}

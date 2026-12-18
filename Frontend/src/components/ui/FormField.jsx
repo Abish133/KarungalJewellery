@@ -25,14 +25,14 @@ const FormField = forwardRef(({
     if (!icon) return null;
     
     return (
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400">
         {icon}
       </div>
     );
   };
 
   const renderField = () => {
-    const baseClasses = `input-field ${icon ? 'pl-10' : ''} ${error ? 'border-red-300 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500' : ''}`;
+    const baseClasses = `input-field ${icon ? 'pl-10' : ''} ${error ? 'border-red-400 bg-red-50/40 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500' : ''}`;
     
     switch (type) {
       case 'textarea':
@@ -146,19 +146,23 @@ const FormField = forwardRef(({
   return (
     <div className={`${type === 'checkbox' || type === 'radio' ? '' : 'mb-4'}`}>
       {label && type !== 'checkbox' && (
-        <label htmlFor={fieldId} className="block text-sm font-medium text-gray-700 mb-1">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label htmlFor={fieldId} className="label">
+          {label}
+          {required && <span aria-hidden className="ml-1 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-rose-500 align-middle" title="Required" />}
         </label>
       )}
       
       {renderField()}
       
       {helpText && !error && (
-        <p className="mt-1 text-sm text-gray-500">{helpText}</p>
+        <p className="mt-1 text-xs text-zinc-400">{helpText}</p>
       )}
       
       {error && (
-        <p className="mt-1 text-sm text-red-600">{error}</p>
+        <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-semibold text-rose-600">
+          <span aria-hidden className="grid h-3 w-3 shrink-0 place-items-center rounded-full bg-rose-600 text-[8px] font-bold text-white">!</span>
+          {error}
+        </p>
       )}
     </div>
   );

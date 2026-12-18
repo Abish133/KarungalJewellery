@@ -62,7 +62,7 @@ const Register = () => {
           <label htmlFor="full_name" className="block text-sm font-medium text-gray-700">
             Full Name
           </label>
-          <div className="mt-1 relative rounded-md shadow-sm">
+          <div className="relative mt-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiUser className="h-5 w-5 text-gray-400" />
             </div>
@@ -84,7 +84,7 @@ const Register = () => {
           <label htmlFor="email" className="block text-sm font-medium text-gray-700">
             Email address
           </label>
-          <div className="mt-1 relative rounded-md shadow-sm">
+          <div className="relative mt-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiMail className="h-5 w-5 text-gray-400" />
             </div>
@@ -106,7 +106,7 @@ const Register = () => {
           <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
             Phone Number
           </label>
-          <div className="mt-1 relative rounded-md shadow-sm">
+          <div className="relative mt-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiPhone className="h-5 w-5 text-gray-400" />
             </div>
@@ -128,7 +128,7 @@ const Register = () => {
           <label htmlFor="password" className="block text-sm font-medium text-gray-700">
             Password
           </label>
-          <div className="mt-1 relative rounded-md shadow-sm">
+          <div className="relative mt-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiLock className="h-5 w-5 text-gray-400" />
             </div>
@@ -153,7 +153,7 @@ const Register = () => {
           <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
             Confirm Password
           </label>
-          <div className="mt-1 relative rounded-md shadow-sm">
+          <div className="relative mt-1">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <FiLock className="h-5 w-5 text-gray-400" />
             </div>

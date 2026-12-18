@@ -575,14 +575,14 @@ const Roles = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold text-gray-800">User Roles</h1>
+      <div className="page-head">
+        <h1 className="page-title">User Roles</h1>
         <div className="flex items-center gap-4">
-          <div className="flex items-center bg-white rounded-md shadow-sm p-1">
+          <div className="flex h-10 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2 shadow-soft">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-sm border-0 focus:ring-0 py-1 pl-2 pr-8"
+              className="h-8 border-0 bg-transparent py-0 pl-1 pr-8 text-sm font-medium text-zinc-700 focus:ring-0"
             >
               <option value="all">All Roles</option>
               <option value="active">Active Only</option>
@@ -667,7 +667,7 @@ const Roles = () => {
             </button>
             <button
               type="button"
-              className="btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+              className="btn btn-danger"
               onClick={handleDelete}
               disabled={isDeleting}
             >
@@ -681,7 +681,7 @@ const Roles = () => {
           Are you sure you want to delete the role <span className="font-semibold">{selectedRole?.role_name}</span>?
           This action cannot be undone.
         </p>
-        <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700">
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800">
           <p className="text-sm">
             <strong>Warning:</strong> Any users assigned to this role will lose their permissions.
           </p>

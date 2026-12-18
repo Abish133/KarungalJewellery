@@ -1,982 +1,25 @@
-// // import { useState, useEffect } from 'react';
-// // import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
-// // import { useDispatch, useSelector } from 'react-redux';
-// // import { AnimatePresence, motion as _motion } from 'framer-motion';
-// // import { FiMenu, FiX, FiHome, FiShoppingBag, FiUsers, FiSettings, FiShoppingCart, FiUser, FiLogOut, FiChevronLeft, FiChevronRight, FiBell, FiSearch, FiTag } from 'react-icons/fi';
-// // import { GiGoldBar, GiGoldNuggets, GiJewelCrown } from 'react-icons/gi';
-// // import { selectCurrentUser, logOut, selectIsAdmin, selectUserScreenAccess } from '../../store/slices/authSlice';
-// // import { toggleSidebar } from '../../store/slices/themeSlice';
-// // import { useGetLatestRatesQuery } from '../../store/api/mockApi';
-// // import { useGetStoresQuery } from '../../store/api/storeApi';
-// // import { useGetEmployeeQuery } from '../../store/api/employeeApi';
-// // import LogoSVG from '../../assets/images/logo.svg';
-// // import { FaIndianRupeeSign } from 'react-icons/fa6';
-// // import { FaStore, FaCashRegister } from "react-icons/fa";
-// // import { useNotifications } from '../../pages/dashboard/NotificationContext.jsx';
-// // // import { FaStore, FaCashRegister } from 'react-icons/fa6';
-// // import { RiMoneyDollarCircleLine } from 'react-icons/ri';
-// // import { MdOutlineRequestQuote } from 'react-icons/md';
-
-// // // Navigation array defined at the top level
-// // export const navigation = [
-// //   { name: 'Dashboard', href: '/dashboard', icon: FiHome, screenId: 'dashboard' },
-// //   { name: 'Categories', href: '/categories', icon: FiTag, screenId: 'categories' },
-// //   { name: 'Subcategories', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },
-// //   { name: 'Metal Rates', href: '/rates', icon: GiGoldBar, screenId: 'rates' },
-// //   { name: 'Employees', href: '/employees', icon: FiUsers, screenId: 'employees' },
-// //   { name: 'Profile', href: '/profile', icon: FiUser, screenId: null },
-// //   // { name: 'Invoice', href: '/invoice', icon: FiUser, screenId: null },
-// //   { name: 'Store', href: '/store', icon: FaStore, screenId: 'store' },
-// //   { name: 'Roles', href: '/roles', icon: FiShoppingBag, screenId: 'roles' },
-// //   { name: 'Vendor', href: '/vendor', icon: FiUser, screenId: 'null' },
-// //   { name: 'Customer', href: '/customer', icon: FiUser, screenId: 'null' },
-// //   { name: 'Products', href: '/products', icon: FiShoppingBag, screenId: 'products' },
-// //   { name: 'PurchaseList', href: '/purchaselist', icon: FiShoppingBag, screenId: 'purchaselist' },
-// //   { name: 'Sales', href: '/saleslist', icon: FiTag, screenId: 'sales' },
-// //   { name: 'Finance Transaction', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
-// //   { name: 'VendorCreditSettlement', href: '/vendorcreditsettlement', icon: RiMoneyDollarCircleLine, screenId: 'creditsettlement' },
-// //   { name: 'CustomerSalesSettlement', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
-// //   { name: 'CustomerEstimateSettlement', href: '/customerestimatesettlement', icon: MdOutlineRequestQuote, screenId: 'customerestimatesettlement' },
-// //   { name: 'Estimate Sales', href: '/estimate', icon: FiTag, screenId: 'estimate' },
-// //   { name: 'Settings', href: '/settings', icon: FiSettings, screenId: 'settings' },
-// // ];
-
-// // const DashboardLayout = () => {
-// //   const [sidebarOpen, setSidebarOpen] = useState(false);
-// //   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
-// //   const [selectedStore, setSelectedStore] = useState(null);
-// //   const [storeId, setStoreId] = useState(localStorage.getItem('storeId') || null);
-// //   const dispatch = useDispatch();
-// //   const navigate = useNavigate();
-// //   const location = useLocation();
-// //   const user = useSelector(selectCurrentUser);
-// //   const isAdmin = useSelector(selectIsAdmin);
-// //   const screenAccess = useSelector(selectUserScreenAccess);
-// //   const { sidebarCollapsed } = useSelector(state => state.theme);
-// //   const { data: latestRates } = useGetLatestRatesQuery();
-// //   const { data: storesData, isLoading: isStoresLoading, error: storesError } = useGetStoresQuery();
-
-// //   const { lowStockProducts } = useNotifications();
-// //   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-
-// //   const toggleNotifications = () => {
-// //     setIsNotificationOpen(!isNotificationOpen);
-// //   };
-
-// //   // Close notification dropdown when clicking outside
-// //   useEffect(() => {
-// //     const handleClickOutside = (event) => {
-// //       if (isNotificationOpen && !event.target.closest('.notification-area')) {
-// //         setIsNotificationOpen(false);
-// //       }
-// //     };
-
-// //     document.addEventListener('mousedown', handleClickOutside);
-// //     return () => {
-// //       document.removeEventListener('mousedown', handleClickOutside);
-// //     };
-// //   }, [isNotificationOpen]);
-
-// //   // Fetch employee data for the current user
-// //   const userId = user?.employee_id || user?.id || localStorage.getItem('userId');
-// //   const { data: employeeData, isLoading: isEmployeeLoading, isError: isEmployeeError } = useGetEmployeeQuery(
-// //     userId,
-// //     { skip: !userId }
-// //   );
-
-// //   // Handle window resize
-// //   useEffect(() => {
-// //     const handleResize = () => {
-// //       setIsMobile(window.innerWidth < 1024);
-// //     };
-
-// //     window.addEventListener('resize', handleResize);
-// //     return () => window.removeEventListener('resize', handleResize);
-// //   }, []);
-
-// //   // Set selected store when storesData is loaded
-// //   useEffect(() => {
-// //     if (storesData && storesData.length > 0) {
-// //       // If storeId exists in localStorage, find that store
-// //       if (storeId) {
-// //         const foundStore = storesData.find(store => store.store_id.toString() === storeId);
-// //         if (foundStore) {
-// //           setSelectedStore(foundStore);
-// //         } else {
-// //           // If store not found, use the first one
-// //           setSelectedStore(storesData[0]);
-// //           setStoreId(storesData[0].store_id.toString());
-// //           localStorage.setItem('storeId', storesData[0].store_id.toString());
-// //         }
-// //       } else {
-// //         // If no storeId in localStorage, use the first one
-// //         setSelectedStore(storesData[0]);
-// //         setStoreId(storesData[0].store_id.toString());
-// //         localStorage.setItem('storeId', storesData[0].store_id.toString());
-// //       }
-// //     }
-// //   }, [storesData, storeId]);
-
-// //   // Close sidebar on mobile when route changes
-// //   useEffect(() => {
-// //     setSidebarOpen(false);
-// //   }, [location.pathname]);
-
-// //   // Debug store data
-// //   useEffect(() => {
-// //     console.log('Stores data:', storesData);
-// //     console.log('Selected store:', selectedStore);
-// //     console.log('Store ID from localStorage:', storeId);
-// //     if (storesError) {
-// //       console.error('Stores fetch error:', storesError);
-// //     }
-// //   }, [storesData, selectedStore, storeId, storesError]);
-
-// //   const handleLogout = () => {
-// //     dispatch(logOut());
-// //     navigate('/login');
-// //   };
-
-// //   // Handle desktop sidebar toggle
-// //   const handleDesktopSidebarToggle = () => {
-// //     dispatch(toggleSidebar());
-// //   };
-
-// //   // Should show nav item text?
-// //   const shouldShowText = isMobile ? sidebarOpen : !sidebarCollapsed;
-
-// //   // Fallback SVG logo (diamond shape)
-// //   const FallbackLogo = () => (
-// //     <svg viewBox="0 0 300 200" className="h-10 w-10" xmlns="http://www.w3.org/2000/svg">
-// //       <path d="M150 40 L190 100 L150 160 L110 100 Z" fill="#D4AF37" stroke="#FFF" strokeWidth="1" />
-// //       <path d="M150 40 L190 100 L150 100 Z" fill="#F1E5AC" stroke="#FFF" strokeWidth="0.5" />
-// //       <path d="M150 40 L110 100 L150 100 Z" fill="#E5D292" stroke="#FFF" strokeWidth="0.5" />
-// //       <path d="M110 100 L150 160 L150 100 Z" fill="#BF9B30" stroke="#FFF" strokeWidth="0.5" />
-// //       <path d="M190 100 L150 160 L150 100 Z" fill="#A88A29" stroke="#FFF" strokeWidth="0.5" />
-// //       <circle cx="130" cy="60" r="2" fill="white" />
-// //       <circle cx="170" cy="70" r="3" fill="white" />
-// //       <circle cx="145" cy="130" r="2.5" fill="white" />
-// //     </svg>
-// //   );
-
-// //   return (
-// //     <div className="h-screen flex overflow-hidden bg-luxury-cream">
-// //       {/* Mobile sidebar overlay */}
-// //       <AnimatePresence>
-// //         {sidebarOpen && (
-// //           <_motion.div
-// //             initial={{ opacity: 0 }}
-// //             animate={{ opacity: 0.5 }}
-// //             exit={{ opacity: 0 }}
-// //             className="fixed inset-0 bg-gray-900 opacity-50 z-20 lg:hidden"
-// //             onClick={() => setSidebarOpen(false)}
-// //           />
-// //         )}
-// //       </AnimatePresence>
-
-// //       {/* Sidebar */}
-// //       <AnimatePresence>
-// //         <_motion.aside
-// //           initial={{ x: !isMobile ? 0 : -280 }}
-// //           animate={{
-// //             x: !isMobile ? 0 : (sidebarOpen ? 0 : -280),
-// //             width: sidebarCollapsed && !isMobile ? '6rem' : '16rem'
-// //           }}
-// //           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-// //           className={`fixed inset-y-0 left-0 z-30 flex-shrink-0 bg-gradient-dark overflow-y-auto lg:static shadow-luxury border-r border-gold/10 rounded-r-lg`}
-// //         >
-// //           <div className="flex items-center justify-between h-20 px-6 bg-luxury-midnight/90 lg:justify-center border-b border-gold/20">
-// //             <div className="flex items-center">
-// //               {shouldShowText ? (
-// //                 <div className="flex items-center">
-// //                   {isStoresLoading ? (
-// //                     <div className="h-12 w-12 bg-gold-lightest/20 rounded animate-pulse" />
-// //                   ) : selectedStore?.image ? (
-// //                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-12 w-auto max-w-[120px] object-contain" />
-// //                   ) : (
-// //                     <FallbackLogo />
-// //                   )}
-// //                   <span className="ml-3 text-gold-light font-heading text-lg tracking-wide">
-// //                     {isStoresLoading ? 'Loading...' : selectedStore?.store_name}
-// //                   </span>
-// //                 </div>
-// //               ) : (
-// //                 <div className="flex items-center justify-center">
-// //                   {isStoresLoading ? (
-// //                     <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-// //                   ) : selectedStore?.image ? (
-// //                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-// //                   ) : (
-// //                     <FallbackLogo />
-// //                   )}
-// //                   {/* {isStoresLoading ? (
-// //                     <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-// //                   ) : selectedStore?.image ? (
-// //                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-// //                   ) : (
-// //                     <FallbackLogo />
-// //                   )} */}
-// //                 </div>
-// //               )}
-// //             </div>
-// //             <button
-// //               className="lg:hidden text-gold-lighter hover:text-white"
-// //               onClick={() => setSidebarOpen(false)}
-// //             >
-// //               <FiX size={24} />
-// //             </button>
-// //           </div>
-
-// //           {/* Gold rates display */}
-// //           {latestRates && shouldShowText && (
-// //             <div className="px-6 py-4 border-b border-gold/20 bg-gray-900/50">
-// //               <h3 className="text-sm font-medium text-gold-lighter font-display">Today's Gold Rates</h3>
-// //               <div className="mt-3 space-y-2">
-// //                 {latestRates.data && latestRates.data.map((rate) => (
-// //                   <div key={rate.rate_id} className="flex justify-between items-center p-2 rounded bg-black/20 border border-gold/10">
-// //                     <span className="text-sm text-gold-lightest flex items-center">
-// //                       <GiGoldNuggets className="mr-2 text-gold" />
-// //                       {rate.Category?.category_name || 'Gold'}
-// //                     </span>
-// //                     <span className="text-sm font-semibold text-white bg-gold-dark/40 px-2 py-1 rounded">
-// //                       ₹{rate.rate_per_gram}
-// //                     </span>
-// //                   </div>
-// //                 ))}
-// //               </div>
-// //             </div>
-// //           )}
-
-// //           {/* Navigation */}
-// //           <nav className="mt-6 px-3 space-y-1.5">
-// //             {navigation
-// //               .filter(item => {
-// //                 if (!item.screenId) return true;
-// //                 if (isAdmin) return true;
-// //                 return screenAccess && screenAccess.includes(item.screenId);
-// //               })
-// //               .map((item) => (
-// //                 <NavLink
-// //                   key={item.name}
-// //                   to={item.href}
-// //                   className={({ isActive }) =>
-// //                     `group flex items-center px-3 py-3 text-sm font-medium rounded-md ${isActive
-// //                       ? 'bg-gold/20 text-gold-light'
-// //                       : 'text-gray-300 hover:bg-gray-800/50 hover:text-gold-lighter'
-// //                     } transition-all duration-200`
-// //                   }
-// //                   title={!shouldShowText ? item.name : ''}
-// //                 >
-// //                   <item.icon
-// //                     className={`flex-shrink-0 h-5 w-5 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-// //                       } ${location.pathname === item.href ? 'text-gold' : 'text-gray-400 group-hover:text-gold-light'
-// //                       }`}
-// //                     aria-hidden="true"
-// //                   />
-// //                   {shouldShowText && (
-// //                     <span className={location.pathname === item.href ? 'gold-highlight' : ''}>
-// //                       {item.name}
-// //                     </span>
-// //                   )}
-// //                 </NavLink>
-// //               ))}
-// //             <div className="pt-2 border-t border-gray-700/30 mt-4"></div>
-// //             <button
-// //               onClick={handleLogout}
-// //               className="w-full group flex items-center px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-800/50 hover:text-white transition-all duration-200"
-// //               title={!shouldShowText ? "Logout" : ""}
-// //             >
-// //               <FiLogOut
-// //                 className={`flex-shrink-0 h-5 w-5 text-gray-400 group-hover:text-red-400 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-// //                   }`}
-// //                 aria-hidden="true"
-// //               />
-// //               {shouldShowText && "Logout"}
-// //             </button>
-// //           </nav>
-// //         </_motion.aside>
-// //       </AnimatePresence>
-
-// //       {/* Main content */}
-// //       <div className="flex flex-col flex-1 overflow-hidden">
-// //         {/* Top navbar */}
-// //         <header className="bg-white shadow-luxury border-b border-gold-lightest/50 z-10">
-// //           <div className="px-4 sm:px-6 lg:px-8">
-// //             <div className="flex items-center justify-between h-20">
-// //               <div className="flex items-center space-x-4">
-// //                 {/* Mobile sidebar toggle */}
-// //                 <button
-// //                   className="lg:hidden text-luxury-charcoal hover:text-gold focus:outline-none"
-// //                   onClick={() => setSidebarOpen(true)}
-// //                 >
-// //                   <FiMenu size={24} />
-// //                 </button>
-
-// //                 {/* Desktop sidebar toggle */}
-// //                 <button
-// //                   className="hidden lg:block text-luxury-charcoal focus:outline-none p-2 rounded-md hover:bg-gold-lightest transition-colors"
-// //                   onClick={handleDesktopSidebarToggle}
-// //                   title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-// //                 >
-// //                   {sidebarCollapsed ? <FiChevronRight size={20} /> : <FiChevronLeft size={20} />}
-// //                 </button>
-
-// //                 {/* Page title */}
-// //                 <h1 className="text-xl font-heading font-medium text-luxury-charcoal hidden sm:block">
-// //                   {navigation.find(nav => nav.href === location.pathname)?.name || 'Dashboard'}
-// //                 </h1>
-// //               </div>
-
-// //               <div className="flex items-center space-x-4">
-// //                 {/* Search */}
-// //                 <div className="relative hidden md:block">
-// //                   <input
-// //                     type="text"
-// //                     placeholder="Search..."
-// //                     className="bg-gold-lightest/50 border-0 rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-gold-light/30 focus:bg-white transition-all"
-// //                   />
-// //                   <FiSearch className="absolute left-3 top-2.5 text-gray-500" size={16} />
-// //                 </div>
-
-// //                 {/* Notifications */}
-// //                 <div className="relative notification-area">
-// //                   <button
-// //                     className="p-2 rounded-full text-gray-600 hover:bg-gold-lightest transition-colors relative"
-// //                     onClick={toggleNotifications}
-// //                   >
-// //                     <FiBell size={20} />
-// //                     {lowStockProducts && lowStockProducts.length > 0 && (
-// //                       <span className="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
-// //                     )}
-// //                   </button>
-
-// //                   {/* Notification Dropdown */}
-// //                   {isNotificationOpen && (
-// //                     <div className="absolute right-0 mt-2 w-80 bg-white border border-gold-lightest/50 rounded-lg shadow-lg z-50 notification-area">
-// //                       <div className="p-4">
-// //                         <h3 className="text-lg font-semibold mb-2 text-luxury-charcoal border-b pb-2">Notifications</h3>
-// //                         {lowStockProducts && lowStockProducts.length > 0 ? (
-// //                           <div>
-// //                             <p className="text-sm text-gray-600 mb-2">Products with stock ≤ 3 units</p>
-// //                             <ul className="max-h-80 overflow-y-auto space-y-2">
-// //                               {lowStockProducts.map((product) => (
-// //                                 <li
-// //                                   key={product.product_id}
-// //                                   className={`text-sm p-3 rounded border cursor-pointer hover:bg-red-100 transition-colors ${product.available_quantity === 0
-// //                                       ? 'bg-red-100 border-red-200'
-// //                                       : 'bg-red-50 border-red-100'
-// //                                     }`}
-// //                                   onClick={() => {
-// //                                     navigate('/products');
-// //                                     setIsNotificationOpen(false);
-// //                                   }}
-// //                                 >
-// //                                   <div className="font-medium text-red-700 mb-1 flex items-start justify-between">
-// //                                     <span>{product.name || 'Product'}</span>
-// //                                     {product.code && (
-// //                                       <span className="text-xs font-normal ml-1 text-red-500 bg-red-100 px-1.5 py-0.5 rounded">
-// //                                         {product.code}
-// //                                       </span>
-// //                                     )}
-// //                                   </div>
-// //                                   <div className="text-red-600 flex items-center">
-// //                                     <span className={`w-2 h-2 rounded-full mr-1.5 ${product.available_quantity === 0 ? 'bg-red-600' : 'bg-red-500'
-// //                                       }`}></span>
-// //                                     {product.available_quantity === 0 ? (
-// //                                       <span className="font-bold">Out of stock!</span>
-// //                                     ) : (
-// //                                       <>
-// //                                         Only <span className="font-bold mx-1">{product.available_quantity}</span>
-// //                                         {parseInt(product.available_quantity) === 1 ? 'unit' : 'units'} left
-// //                                       </>
-// //                                     )}
-// //                                   </div>
-// //                                 </li>
-// //                               ))}
-// //                             </ul>
-// //                             <div className="mt-3 pt-2 border-t border-gold-lightest">
-// //                               <button
-// //                                 className="w-full text-sm text-blue-600 hover:text-blue-800 font-medium"
-// //                                 onClick={() => {
-// //                                   navigate('/products');
-// //                                   setIsNotificationOpen(false);
-// //                                 }}
-// //                               >
-// //                                 View all products
-// //                               </button>
-// //                             </div>
-// //                           </div>
-// //                         ) : (
-// //                           <p className="text-sm text-gray-500 py-2">No new notifications</p>
-// //                         )}
-// //                       </div>
-// //                     </div>
-// //                   )}
-// //                 </div>
-
-// //                 {/* User profile */}
-// //                 <div className="relative">
-// //                   <div className="flex items-center space-x-3">
-// //                     <div className="hidden md:block">
-// //                       <p className="text-sm font-medium text-luxury-charcoal">{user?.full_name || user?.username || 'Admin User'}</p>
-// //                       <p className="text-xs text-gray-500">{isAdmin ? 'Administrator' : user?.role?.role_name || ''}</p>
-// //                     </div>
-// //                     {isEmployeeLoading ? (
-// //                       <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20 animate-pulse">
-// //                         <FiUser size={20} />
-// //                       </div>
-// //                     ) : employeeData?.profile_image ? (
-// //                       <img
-// //                         src={employeeData.profile_image}
-// //                         alt={user?.full_name || user?.username || 'User'}
-// //                         className="h-9 w-9 rounded-full border-2 border-gold/20 object-cover"
-// //                         onError={(e) => {
-// //                           e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"%3E%3Cpath fill="%23ccc" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
-// //                           console.error('Failed to load profile image');
-// //                         }}
-// //                       />
-// //                     ) : (
-// //                       <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20">
-// //                         {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.username?.charAt(0).toUpperCase() || 'A'}
-// //                       </div>
-// //                     )}
-// //                   </div>
-// //                 </div>
-// //               </div>
-// //             </div>
-// //           </div>
-// //         </header>
-
-// //         {/* Main content area */}
-// //         <main className="flex-1 overflow-auto bg-luxury-cream relative">
-// //           <div className="py-8">
-// //             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-// //               <Outlet />
-// //             </div>
-// //           </div>
-// //         </main>
-// //       </div>
-// //     </div>
-// //   );
-// // };
-
-// // export default DashboardLayout;
-
-
-// import { useState, useEffect } from 'react';
-// import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
-// import { useDispatch, useSelector } from 'react-redux';
-// import { AnimatePresence, motion as _motion } from 'framer-motion';
-// import { FiMenu, FiX, FiHome, FiShoppingBag, FiUsers, FiSettings,FiShoppingCart, FiUser, FiLogOut, FiChevronLeft, FiChevronRight, FiBell, FiSearch, FiTag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
-// import { GiGoldBar, GiGoldNuggets, GiJewelCrown } from 'react-icons/gi';
-// import { selectCurrentUser, logOut, selectIsAdmin, selectUserScreenAccess } from '../../store/slices/authSlice';
-// import { toggleSidebar } from '../../store/slices/themeSlice';
-// import { useGetLatestRatesQuery } from '../../store/api/mockApi';
-// import { useGetStoresQuery } from '../../store/api/storeApi';
-// import { useGetEmployeeQuery } from '../../store/api/employeeApi';
-// import LogoSVG from '../../assets/images/logo.svg';
-// import { FaIndianRupeeSign } from 'react-icons/fa6';
-// import { FaStore, FaCashRegister } from "react-icons/fa";
-// import { useNotifications } from '../../pages/dashboard/NotificationContext.jsx';
-// // import { FaStore, FaCashRegister } from 'react-icons/fa6';
-// import { RiMoneyDollarCircleLine } from 'react-icons/ri';
-// import { MdOutlineRequestQuote } from 'react-icons/md';
-
-// // Navigation array defined at the top level
-// export const navigation = [
-//   { name: 'Dashboard', href: '/dashboard', icon: FiHome, screenId: 'dashboard' },
-//   { name: 'Categories', href: '/categories', icon: FiTag, screenId: 'categories' },
-//   { name: 'Subcategories', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },
-//   { name: 'Metal Rates', href: '/rates', icon: GiGoldBar, screenId: 'rates' },
-//   { name: 'Employees', href: '/employees', icon: FiUsers, screenId: 'employees' },
-//   { name: 'Profile', href: '/profile', icon: FiUser, screenId: null },
-//   // { name: 'Invoice', href: '/invoice', icon: FiUser, screenId: null },
-//   { name: 'Store', href: '/store', icon: FaStore, screenId: 'store' },
-//   { name: 'Roles', href: '/roles', icon: FiShoppingBag, screenId: 'roles' },
-//   { name: 'Vendor', href: '/vendor', icon: FiUser, screenId: 'vendor' },
-//   { name: 'Customer', href: '/customer', icon: FiUser, screenId: 'customer' },
-//   { name: 'Products', href: '/products', icon: FiShoppingBag, screenId: 'products' },
-//   { name: 'PurchaseList', href: '/purchaselist', icon: FiShoppingBag, screenId: 'purchaselist' },
-//   { name: 'Sales', href: '/saleslist', icon: FiTag, screenId: 'sales' },
-//   { name: 'Finance Transaction', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
-//   { name: 'VendorCreditSettlement', href: '/vendorcreditsettlement', icon: RiMoneyDollarCircleLine, screenId: 'vendorcreditsettlement' },
-//   { name: 'CustomerSalesSettlement', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
-//   { name: 'CustomerEstimateSettlement', href: '/customerestimatesettlement', icon: MdOutlineRequestQuote, screenId: 'customerestimatesettlement' },
-//   { name: 'EstimatesList', href: '/estimateslist', icon: FiTag, screenId: 'estimate' },
-//   { name: 'Settings', href: '/settings', icon: FiSettings, screenId: 'settings' },
-// ];
-
-// const DashboardLayout = () => {
-//   const [sidebarOpen, setSidebarOpen] = useState(false);
-//   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
-//   const [selectedStore, setSelectedStore] = useState(null);
-//   const [storeId, setStoreId] = useState(localStorage.getItem('storeId') || null);
-//   const [goldRatesOpen, setGoldRatesOpen] = useState(true);
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const location = useLocation();
-//   const user = useSelector(selectCurrentUser);
-//   const isAdmin = useSelector(selectIsAdmin);
-//   const screenAccess = useSelector(selectUserScreenAccess);
-//   const { sidebarCollapsed } = useSelector(state => state.theme);
-//   const { data: latestRates } = useGetLatestRatesQuery();
-//   const { data: storesData, isLoading: isStoresLoading, error: storesError } = useGetStoresQuery();
-
-//   const { lowStockProducts } = useNotifications();
-//   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-
-//   const toggleNotifications = () => {
-//     setIsNotificationOpen(!isNotificationOpen);
-//   };
-
-//   // Close notification dropdown when clicking outside
-//   useEffect(() => {
-//     const handleClickOutside = (event) => {
-//       if (isNotificationOpen && !event.target.closest('.notification-area')) {
-//         setIsNotificationOpen(false);
-//       }
-//     };
-
-//     document.addEventListener('mousedown', handleClickOutside);
-//     return () => {
-//       document.removeEventListener('mousedown', handleClickOutside);
-//     };
-//   }, [isNotificationOpen]);
-
-//   // Fetch employee data for the current user
-//   const userId = user?.employee_id || user?.id || localStorage.getItem('userId');
-//   const { data: employeeData, isLoading: isEmployeeLoading, isError: isEmployeeError } = useGetEmployeeQuery(
-//     userId,
-//     { skip: !userId }
-//   );
-
-//   // Handle window resize
-//   useEffect(() => {
-//     const handleResize = () => {
-//       setIsMobile(window.innerWidth < 1024);
-//     };
-
-//     window.addEventListener('resize', handleResize);
-//     return () => window.removeEventListener('resize', handleResize);
-//   }, []);
-
-//   // Set selected store when storesData is loaded
-//   useEffect(() => {
-//     if (storesData && storesData.length > 0) {
-//       // If storeId exists in localStorage, find that store
-//       if (storeId) {
-//         const foundStore = storesData.find(store => store.store_id.toString() === storeId);
-//         if (foundStore) {
-//           setSelectedStore(foundStore);
-//         } else {
-//           // If store not found, use the first one
-//           setSelectedStore(storesData[0]);
-//           setStoreId(storesData[0].store_id.toString());
-//           localStorage.setItem('storeId', storesData[0].store_id.toString());
-//         }
-//       } else {
-//         // If no storeId in localStorage, use the first one
-//         setSelectedStore(storesData[0]);
-//         setStoreId(storesData[0].store_id.toString());
-//         localStorage.setItem('storeId', storesData[0].store_id.toString());
-//       }
-//     }
-//   }, [storesData, storeId]);
-
-//   // Close sidebar on mobile when route changes
-//   useEffect(() => {
-//     setSidebarOpen(false);
-//   }, [location.pathname]);
-
-//   // Debug store data
-//   useEffect(() => {
-//     console.log('Stores data:', storesData);
-//     console.log('Selected store:', selectedStore);
-//     console.log('Store ID from localStorage:', storeId);
-//     if (storesError) {
-//       console.error('Stores fetch error:', storesError);
-//     }
-//   }, [storesData, selectedStore, storeId, storesError]);
-
-//   const handleLogout = () => {
-//     dispatch(logOut());
-//     navigate('/login');
-//   };
-
-//   // Handle desktop sidebar toggle
-//   const handleDesktopSidebarToggle = () => {
-//     dispatch(toggleSidebar());
-//   };
-
-//   // Should show nav item text?
-//   const shouldShowText = isMobile ? sidebarOpen : !sidebarCollapsed;
-
-//   // Fallback SVG logo (diamond shape)
-//   const FallbackLogo = () => (
-//     <svg viewBox="0 0 300 200" className="h-10 w-10" xmlns="http://www.w3.org/2000/svg">
-//       <path d="M150 40 L190 100 L150 160 L110 100 Z" fill="#D4AF37" stroke="#FFF" strokeWidth="1" />
-//       <path d="M150 40 L190 100 L150 100 Z" fill="#F1E5AC" stroke="#FFF" strokeWidth="0.5" />
-//       <path d="M150 40 L110 100 L150 100 Z" fill="#E5D292" stroke="#FFF" strokeWidth="0.5" />
-//       <path d="M110 100 L150 160 L150 100 Z" fill="#BF9B30" stroke="#FFF" strokeWidth="0.5" />
-//       <path d="M190 100 L150 160 L150 100 Z" fill="#A88A29" stroke="#FFF" strokeWidth="0.5" />
-//       <circle cx="130" cy="60" r="2" fill="white" />
-//       <circle cx="170" cy="70" r="3" fill="white" />
-//       <circle cx="145" cy="130" r="2.5" fill="white" />
-//     </svg>
-//   );
-
-//   return (
-//     <div className="h-screen flex overflow-hidden bg-luxury-cream">
-//       {/* Mobile sidebar overlay */}
-//       <AnimatePresence>
-//         {sidebarOpen && (
-//           <_motion.div
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 0.5 }}
-//             exit={{ opacity: 0 }}
-//             className="fixed inset-0 bg-gray-900 opacity-50 z-20 lg:hidden"
-//             onClick={() => setSidebarOpen(false)}
-//           />
-//         )}
-//       </AnimatePresence>
-
-//       {/* Sidebar */}
-//       <AnimatePresence>
-//         <_motion.aside
-//           initial={{ x: !isMobile ? 0 : -280 }}
-//           animate={{
-//             x: !isMobile ? 0 : (sidebarOpen ? 0 : -280),
-//             width: sidebarCollapsed && !isMobile ? '6rem' : '16rem'
-//           }}
-//           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-//           className={`fixed inset-y-0 left-0 z-30 flex-shrink-0 bg-gradient-dark overflow-y-auto lg:static shadow-luxury border-r border-gold/10 rounded-r-lg`}
-//         >
-//           <div className="flex items-center justify-between h-20 px-6 bg-luxury-midnight/90 lg:justify-center border-b border-gold/20">
-//             <div className="flex items-center">
-//               {shouldShowText ? (
-//                 <div className="flex items-center">
-//                   {isStoresLoading ? (
-//                     <div className="h-12 w-12 bg-gold-lightest/20 rounded animate-pulse" />
-//                   ) : selectedStore?.image ? (
-//                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-12 w-auto max-w-[120px] object-contain" />
-//                   ) : (
-//                     <FallbackLogo />
-//                   )}
-//                   <span className="ml-3 text-gold-light font-heading text-lg tracking-wide">
-//                     {isStoresLoading ? 'Loading...' : selectedStore?.store_name}
-//                   </span>
-//                 </div>
-//               ) : (
-//                 <div className="flex items-center justify-center">
-//                   {isStoresLoading ? (
-//                     <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-//                   ) : selectedStore?.image ? (
-//                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-//                   ) : (
-//                     <FallbackLogo />
-//                   )}
-//                   {/* {isStoresLoading ? (
-//                     <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-//                   ) : selectedStore?.image ? (
-//                     <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-//                   ) : (
-//                     <FallbackLogo />
-//                   )} */}
-//                 </div>
-//               )}
-//             </div>
-//             <button
-//               className="lg:hidden text-gold-lighter hover:text-white"
-//               onClick={() => setSidebarOpen(false)}
-//             >
-//               <FiX size={24} />
-//             </button>
-//           </div>
- 
-//           {/* Gold rates display - Modified for collapsible functionality */}
-//           {shouldShowText && (
-//             <div className="border-b border-gold/20 bg-gray-900/50">
-//               <button
-//                 onClick={() => setGoldRatesOpen(!goldRatesOpen)}
-//                 className="w-full px-6 py-4 flex justify-between items-center hover:bg-black/10 transition-colors"
-//               >
-//                 <h3 className="text-sm font-medium text-gold-lighter font-display flex items-center">
-//                   <GiGoldBar className="mr-2 text-gold" />
-//                   Today's Gold Rates
-//                 </h3>
-//                 {goldRatesOpen ?
-//                   <FiChevronUp className="text-gold-lighter" /> :
-//                   <FiChevronDown className="text-gold-lighter" />
-//                 }
-//               </button>
-             
-//               <AnimatePresence>
-//                 {goldRatesOpen && latestRates && (
-//                   <_motion.div
-//                     initial={{ height: 0, opacity: 0 }}
-//                     animate={{ height: 'auto', opacity: 1 }}
-//                     exit={{ height: 0, opacity: 0 }}
-//                     transition={{ duration: 0.3 }}
-//                     className="overflow-hidden"
-//                   >
-//                     <div className="px-6 pb-4 space-y-2">
-//                       {latestRates.data && latestRates.data.map((rate) => (
-//                         <div key={rate.rate_id} className="flex justify-between items-center p-2 rounded bg-black/20 border border-gold/10">
-//                           <span className="text-sm text-gold-lightest flex items-center">
-//                             <GiGoldNuggets className="mr-2 text-gold" />
-//                             {rate.Category?.category_name || 'Gold'}
-//                           </span>
-//                           <span className="text-sm font-semibold text-white bg-gold-dark/40 px-2 py-1 rounded">
-//                             ₹{rate.rate_per_gram}
-//                           </span>
-//                         </div>
-//                       ))}
-//                     </div>
-//                   </_motion.div>
-//                 )}
-//               </AnimatePresence>
-//            </div>
-//           )}
-
-//           {/* Navigation */}
-//           <nav className="mt-6 px-3 space-y-1.5">
-//             {navigation
-//               .filter(item => {
-//                 if (!item.screenId) return true;
-//                 if (isAdmin) return true;
-//                 return screenAccess && screenAccess.includes(item.screenId);
-//               })
-//               .map((item) => (
-//                 <NavLink
-//                   key={item.name}
-//                   to={item.href}
-//                   className={({ isActive }) =>
-//                     `group flex items-center px-3 py-3 text-sm font-medium rounded-md ${isActive
-//                       ? 'bg-gold/20 text-gold-light'
-//                       : 'text-gray-300 hover:bg-gray-800/50 hover:text-gold-lighter'
-//                     } transition-all duration-200`
-//                   }
-//                   title={!shouldShowText ? item.name : ''}
-//                 >
-//                   <item.icon
-//                     className={`flex-shrink-0 h-5 w-5 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-//                       } ${location.pathname === item.href ? 'text-gold' : 'text-gray-400 group-hover:text-gold-light'
-//                       }`}
-//                     aria-hidden="true"
-//                   />
-//                   {shouldShowText && (
-//                     <span className={location.pathname === item.href ? 'gold-highlight' : ''}>
-//                       {item.name}
-//                     </span>
-//                   )}
-//                 </NavLink>
-//               ))}
-//             <div className="pt-2 border-t border-gray-700/30 mt-4"></div>
-//             <button
-//               onClick={handleLogout}
-//               className="w-full group flex items-center px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-800/50 hover:text-white transition-all duration-200"
-//               title={!shouldShowText ? "Logout" : ""}
-//             >
-//               <FiLogOut
-//                 className={`flex-shrink-0 h-5 w-5 text-gray-400 group-hover:text-red-400 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-//                   }`}
-//                 aria-hidden="true"
-//               />
-//               {shouldShowText && "Logout"}
-//             </button>
-//           </nav>
-//         </_motion.aside>
-//       </AnimatePresence>
-
-//       {/* Main content */}
-//       <div className="flex flex-col flex-1 overflow-hidden">
-//         {/* Top navbar */}
-//         <header className="bg-white shadow-luxury border-b border-gold-lightest/50 z-10">
-//           <div className="px-4 sm:px-6 lg:px-8">
-//             <div className="flex items-center justify-between h-20">
-//               <div className="flex items-center space-x-4">
-//                 {/* Mobile sidebar toggle */}
-//                 <button
-//                   className="lg:hidden text-luxury-charcoal hover:text-gold focus:outline-none"
-//                   onClick={() => setSidebarOpen(true)}
-//                 >
-//                   <FiMenu size={24} />
-//                 </button>
-
-//                 {/* Desktop sidebar toggle */}
-//                 <button
-//                   className="hidden lg:block text-luxury-charcoal focus:outline-none p-2 rounded-md hover:bg-gold-lightest transition-colors"
-//                   onClick={handleDesktopSidebarToggle}
-//                   title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-//                 >
-//                   {sidebarCollapsed ? <FiChevronRight size={20} /> : <FiChevronLeft size={20} />}
-//                 </button>
-
-//                 {/* Page title */}
-//                 <h1 className="text-xl font-heading font-medium text-luxury-charcoal hidden sm:block">
-//                   {navigation.find(nav => nav.href === location.pathname)?.name || 'Dashboard'}
-//                 </h1>
-//               </div>
-
-//               <div className="flex items-center space-x-4">
-//                 {/* Search */}
-//                 <div className="relative hidden md:block">
-//                   <input
-//                     type="text"
-//                     placeholder="Search..."
-//                     className="bg-gold-lightest/50 border-0 rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-gold-light/30 focus:bg-white transition-all"
-//                   />
-//                   <FiSearch className="absolute left-3 top-2.5 text-gray-500" size={16} />
-//                 </div>
-
-//                 {/* Notifications */}
-//                 <div className="relative notification-area">
-//                   <button
-//                     className="p-2 rounded-full text-gray-600 hover:bg-gold-lightest transition-colors relative"
-//                     onClick={toggleNotifications}
-//                   >
-//                     <FiBell size={20} />
-//                     {lowStockProducts && lowStockProducts.length > 0 && (
-//                       <span className="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
-//                     )}
-//                   </button>
-
-//                   {/* Notification Dropdown */}
-//                   {isNotificationOpen && (
-//                     <div className="absolute right-0 mt-2 w-80 bg-white border border-gold-lightest/50 rounded-lg shadow-lg z-50 notification-area">
-//                       <div className="p-4">
-//                         <h3 className="text-lg font-semibold mb-2 text-luxury-charcoal border-b pb-2">Notifications</h3>
-//                         {lowStockProducts && lowStockProducts.length > 0 ? (
-//                           <div>
-//                             <p className="text-sm text-gray-600 mb-2">Products with stock ≤ 3 units</p>
-//                             <ul className="max-h-80 overflow-y-auto space-y-2">
-//                               {lowStockProducts.map((product) => (
-//                                 <li
-//                                   key={product.product_id}
-//                                   className={`text-sm p-3 rounded border cursor-pointer hover:bg-red-100 transition-colors ${product.available_quantity === 0
-//                                       ? 'bg-red-100 border-red-200'
-//                                       : 'bg-red-50 border-red-100'
-//                                     }`}
-//                                   onClick={() => {
-//                                     navigate('/products');
-//                                     setIsNotificationOpen(false);
-//                                   }}
-//                                 >
-//                                   <div className="font-medium text-red-700 mb-1 flex items-start justify-between">
-//                                     <span>{product.name || 'Product'}</span>
-//                                     {product.code && (
-//                                       <span className="text-xs font-normal ml-1 text-red-500 bg-red-100 px-1.5 py-0.5 rounded">
-//                                         {product.code}
-//                                       </span>
-//                                     )}
-//                                   </div>
-//                                   <div className="text-red-600 flex items-center">
-//                                     <span className={`w-2 h-2 rounded-full mr-1.5 ${product.available_quantity === 0 ? 'bg-red-600' : 'bg-red-500'
-//                                       }`}></span>
-//                                     {product.available_quantity === 0 ? (
-//                                       <span className="font-bold">Out of stock!</span>
-//                                     ) : (
-//                                       <>
-//                                         Only <span className="font-bold mx-1">{product.available_quantity}</span>
-//                                         {parseInt(product.available_quantity) === 1 ? 'unit' : 'units'} left
-//                                       </>
-//                                     )}
-//                                   </div>
-//                                 </li>
-//                               ))}
-//                             </ul>
-//                             <div className="mt-3 pt-2 border-t border-gold-lightest">
-//                               <button
-//                                 className="w-full text-sm text-blue-600 hover:text-blue-800 font-medium"
-//                                 onClick={() => {
-//                                   navigate('/products');
-//                                   setIsNotificationOpen(false);
-//                                 }}
-//                               >
-//                                 View all products
-//                               </button>
-//                             </div>
-//                           </div>
-//                         ) : (
-//                           <p className="text-sm text-gray-500 py-2">No new notifications</p>
-//                         )}
-//                       </div>
-//                     </div>
-//                   )}
-//                 </div>
-
-//                 {/* User profile */}
-//                 <div className="relative">
-//                   <div className="flex items-center space-x-3">
-//                     <div className="hidden md:block">
-//                       <p className="text-sm font-medium text-luxury-charcoal">{user?.full_name || user?.username || 'Admin User'}</p>
-//                       <p className="text-xs text-gray-500">{isAdmin ? 'Administrator' : user?.role?.role_name || ''}</p>
-//                     </div>
-//                     {isEmployeeLoading ? (
-//                       <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20 animate-pulse">
-//                         <FiUser size={20} />
-//                       </div>
-//                     ) : employeeData?.profile_image ? (
-//                       <img
-//                         src={employeeData.profile_image}
-//                         alt={user?.full_name || user?.username || 'User'}
-//                         className="h-9 w-9 rounded-full border-2 border-gold/20 object-cover"
-//                         onError={(e) => {
-//                           e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"%3E%3Cpath fill="%23ccc" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
-//                           console.error('Failed to load profile image');
-//                         }}
-//                       />
-//                     ) : (
-//                       <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20">
-//                         {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.username?.charAt(0).toUpperCase() || 'A'}
-//                       </div>
-//                     )}
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </header>
-
-//         {/* Main content area */}
-//         <main className="flex-1 overflow-auto bg-luxury-cream relative">
-//           <div className="py-8">
-//             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//               <Outlet />
-//             </div>
-//           </div>
-//         </main>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default DashboardLayout;
-
-
-
-
-
-import { useState, useEffect } from 'react';
-import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { AnimatePresence, motion as _motion } from 'framer-motion';
-import { FiMenu, FiX, FiHome, FiShoppingBag, FiUsers,FiClock, FiSettings,FiShoppingCart, FiUser, FiLogOut, FiChevronLeft, FiChevronRight, FiBell, FiSearch, FiTag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
-import { GiGoldBar, GiGoldNuggets, GiJewelCrown } from 'react-icons/gi';
+import {
+  FiHome, FiShoppingBag, FiUsers, FiClock, FiSettings, FiUser, FiLogOut, FiBell, FiSearch, FiTag,
+  FiChevronDown, FiChevronRight, FiMenu, FiMaximize, FiMinimize, FiPlus, FiFileText, FiTruck,
+  FiBox, FiLayers, FiShield, FiWifi, FiWifiOff, FiAlertCircle, FiCornerDownLeft,
+} from 'react-icons/fi';
+import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
+import { FaStore, FaCashRegister } from 'react-icons/fa';
+import { RiMoneyDollarCircleLine } from 'react-icons/ri';
+import { MdOutlineRequestQuote } from 'react-icons/md';
 import { selectCurrentUser, logOut, selectIsAdmin, selectUserScreenAccess } from '../../store/slices/authSlice';
-import { toggleSidebar } from '../../store/slices/themeSlice';
 import { useGetLatestRatesQuery } from '../../store/api/mockApi';
 import { useGetStoresQuery } from '../../store/api/storeApi';
 import { useGetEmployeeQuery } from '../../store/api/employeeApi';
-import LogoSVG from '../../assets/images/logo.svg';
-import { FaIndianRupeeSign } from 'react-icons/fa6';
-import { FaStore, FaCashRegister } from "react-icons/fa";
 import { useNotifications } from '../../pages/dashboard/NotificationContext.jsx';
-// import { FaStore, FaCashRegister } from 'react-icons/fa6';
-import { RiMoneyDollarCircleLine } from 'react-icons/ri';
-import { MdOutlineRequestQuote } from 'react-icons/md';
+import Drawer from '../ui/Drawer';
+import { confirmDrawer } from '../ui/ConfirmDrawer';
 
-// Navigation array defined at the top level
+/* Every screen with its access id (also used by the Roles screen). */
 export const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: FiHome, screenId: 'dashboard' },
   { name: 'Categories', href: '/categories', icon: FiTag, screenId: 'categories' },
@@ -984,7 +27,6 @@ export const navigation = [
   { name: 'Metal Rates', href: '/rates', icon: GiGoldBar, screenId: 'rates' },
   { name: 'Employees', href: '/employees', icon: FiUsers, screenId: 'employees' },
   { name: 'Profile', href: '/profile', icon: FiUser, screenId: null },
-  // { name: 'Invoice', href: '/invoice', icon: FiUser, screenId: null },
   { name: 'Store', href: '/store', icon: FaStore, screenId: 'store' },
   { name: 'Roles', href: '/roles', icon: FiShoppingBag, screenId: 'roles' },
   { name: 'Vendor', href: '/vendor', icon: FiUser, screenId: 'null' },
@@ -1001,447 +43,522 @@ export const navigation = [
   { name: 'Login Status', href: '/login-status', icon: FiClock, screenId: 'loginstatus' },
 ];
 
+/* The top menu bar: screens grouped like a desktop application. */
+const MENUS = [
+  { key: 'home', label: 'Dashboard', icon: FiHome, href: '/dashboard', screenId: 'dashboard' },
+  {
+    key: 'sales', label: 'Sales', icon: GiDiamondRing, items: [
+      { label: 'New Sale', hint: 'Bill a customer', href: '/salescreate', icon: FiPlus, screenId: 'sales' },
+      { label: 'Sales', hint: 'All bills, print and edit', href: '/saleslist', icon: FiFileText, screenId: 'sales' },
+      { section: 'Estimates' },
+      { label: 'New Estimate', hint: 'Quote before billing', href: '/estimatecreate', icon: FiPlus, screenId: 'estimate' },
+      { label: 'Estimates', hint: 'All estimates', href: '/estimateslist', icon: MdOutlineRequestQuote, screenId: 'estimate' },
+    ],
+  },
+  {
+    key: 'purchase', label: 'Purchase', icon: FiTruck, items: [
+      { label: 'New Purchase', hint: 'Record stock bought', href: '/purchasemaster', icon: FiPlus, screenId: 'purchaselist' },
+      { label: 'Purchases', hint: 'All purchase bills', href: '/purchaselist', icon: FiFileText, screenId: 'purchaselist' },
+      { label: 'Vendors', hint: 'Suppliers', href: '/vendor', icon: FiTruck, screenId: 'null' },
+    ],
+  },
+  {
+    key: 'stock', label: 'Inventory', icon: FiBox, items: [
+      { label: 'Products', hint: 'Items and stock levels', href: '/products', icon: FiBox, screenId: 'products' },
+      { label: 'Metal Rates', hint: "Today's gold & silver rates", href: '/rates', icon: GiGoldBar, screenId: 'rates' },
+      { section: 'Masters' },
+      { label: 'Categories', hint: 'Metals', href: '/categories', icon: FiTag, screenId: 'categories' },
+      { label: 'Subcategories', hint: 'Ornament types', href: '/subcategories', icon: GiJewelCrown, screenId: 'subcategories' },
+    ],
+  },
+  {
+    key: 'accounts', label: 'Accounts', icon: FaCashRegister, items: [
+      { label: 'Finance Transactions', hint: 'Money in and out', href: '/financeTransaction', icon: FaCashRegister, screenId: 'financeTransaction' },
+      { section: 'Settlements' },
+      { label: 'Customer Sales Credit', hint: 'Collect sale balances', href: '/customerSalesSettlement', icon: MdOutlineRequestQuote, screenId: 'customerSalesSettlement' },
+      { label: 'Customer Estimate Credit', hint: 'Collect estimate balances', href: '/customerestimatesettlement', icon: MdOutlineRequestQuote, screenId: 'customerestimatesettlement' },
+      { label: 'Vendor Credit', hint: 'Pay supplier balances', href: '/vendorcreditsettlement', icon: RiMoneyDollarCircleLine, screenId: 'creditsettlement' },
+    ],
+  },
+  {
+    key: 'people', label: 'People', icon: FiUsers, items: [
+      { label: 'Customers', hint: 'Customer master', href: '/customer', icon: FiUser, screenId: 'null' },
+      { label: 'Employees', hint: 'Staff and logins', href: '/employees', icon: FiUsers, screenId: 'employees' },
+      { label: 'Roles', hint: 'Who can open what', href: '/roles', icon: FiShield, screenId: 'roles' },
+      { label: 'Login Status', hint: 'Sign-in history', href: '/login-status', icon: FiClock, screenId: 'loginstatus' },
+    ],
+  },
+  {
+    key: 'setup', label: 'Setup', icon: FiSettings, items: [
+      { label: 'Store', hint: 'Shop details and logo', href: '/store', icon: FaStore, screenId: 'store' },
+      { label: 'Settings', hint: 'Stock and notifications', href: '/settings', icon: FiSettings, screenId: 'settings' },
+      { label: 'My Profile', hint: 'Your details', href: '/profile', icon: FiUser, screenId: null },
+    ],
+  },
+];
+
+const samePath = (a, b) => (a || '').toLowerCase() === (b || '').toLowerCase();
+const initials = (n) => (n || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+/* ---------- the dark menu bar with dropdown panels ---------- */
+function MenuBar({ menus, current, onOpenMobile, crumbs }) {
+  const [open, setOpen] = useState(null);
+  const bar = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => setOpen(null), [location.pathname]);
+  useEffect(() => {
+    const close = (e) => { if (bar.current && !bar.current.contains(e.target)) setOpen(null); };
+    const esc = (e) => e.key === 'Escape' && setOpen(null);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, []);
+
+  return (
+    <nav ref={bar} className="relative z-30 bg-zinc-950 text-[13px] text-white/70 print:hidden">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+      <div className="flex h-11 w-full items-stretch gap-1 px-3 sm:px-6">
+        <div className="flex items-center lg:hidden">
+          <button type="button" onClick={onOpenMobile} className="flex h-8 items-center gap-2 rounded-lg px-3 font-semibold text-white hover:bg-white/10">
+            <FiMenu className="h-4 w-4" />Menu
+          </button>
+        </div>
+
+        {menus.map((m) => {
+          const isCurrent = current === m.key;
+          const isOpen = open === m.key;
+          const base = `relative flex h-8 items-center gap-2 rounded-lg px-3 font-medium transition ${
+            isOpen ? 'bg-white text-zinc-900' : isCurrent ? 'bg-white/10 text-white' : 'hover:bg-white/10 hover:text-white'}`;
+          return (
+            <div key={m.key} className="relative hidden items-center lg:flex" onMouseEnter={() => open && m.items && setOpen(m.key)}>
+              {m.items ? (
+                <button type="button" className={base} onClick={() => setOpen(isOpen ? null : m.key)} aria-expanded={isOpen}>
+                  <m.icon className="h-4 w-4" />{m.label}
+                  <FiChevronDown className={`h-3.5 w-3.5 opacity-60 transition ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+              ) : (
+                <Link to={m.href} className={base}><m.icon className="h-4 w-4" />{m.label}</Link>
+              )}
+              {isCurrent && !isOpen && <span aria-hidden className="absolute inset-x-3 -bottom-[7px] h-0.5 rounded-full bg-white" />}
+
+              <AnimatePresence>
+                {isOpen && (
+                  <_motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="absolute left-0 top-full z-40 mt-2 w-80 origin-top-left overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-800 shadow-2xl shadow-black/20"
+                  >
+                    {m.items.map((i, k) => (i.section ? (
+                      <p key={`s${k}`} className="mt-1 border-t border-zinc-100 px-3 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-widest text-zinc-400">{i.section}</p>
+                    ) : (
+                      <button
+                        key={i.href}
+                        type="button"
+                        onClick={() => { setOpen(null); navigate(i.href); }}
+                        className={`group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-zinc-50 ${samePath(location.pathname, i.href) ? 'bg-gold-lightest' : ''}`}
+                      >
+                        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition ${
+                          samePath(location.pathname, i.href) ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-600 group-hover:border-zinc-300 group-hover:text-zinc-900'}`}>
+                          <i.icon className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-semibold text-zinc-900">{i.label}</span>
+                          {i.hint && <span className="block truncate text-xs text-zinc-500">{i.hint}</span>}
+                        </span>
+                        <FiChevronRight className="h-4 w-4 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-500" />
+                      </button>
+                    )))}
+                  </_motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+
+        <span className="flex-1" />
+        {crumbs && (
+          <span className="hidden min-w-0 items-center gap-1.5 truncate text-xs text-white/45 md:flex" title="You are here">
+            {crumbs[0]}{crumbs[1] && <><FiChevronRight className="h-3 w-3 shrink-0" /><b className="truncate font-semibold text-white/85">{crumbs[1]}</b></>}
+          </span>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+/* ---------- full screen toggle ---------- */
+function FullscreenButton() {
+  const [full, setFull] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const toggle = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+  return (
+    <button type="button" onClick={toggle} title={full ? 'Exit full screen' : 'Full screen'} className="icon-btn">
+      {full ? <FiMinimize className="h-4 w-4" /> : <FiMaximize className="h-4 w-4" />}
+    </button>
+  );
+}
+
+/* ---------- bottom status bar ---------- */
+function StatusBar({ storeName, userName, roleName }) {
+  const [now, setNow] = useState(new Date());
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30000);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { clearInterval(t); window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  return (
+    <footer className="hidden h-8 items-center gap-3 border-t border-zinc-200 bg-white/80 px-6 text-[11px] text-zinc-500 backdrop-blur-md md:flex print:hidden">
+      <span className={`flex items-center gap-1.5 font-semibold ${online ? 'text-emerald-600' : 'text-rose-600'}`}>
+        <span className="relative flex h-1.5 w-1.5">
+          {online && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />}
+          <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+        </span>
+        {online ? <><FiWifi className="h-3 w-3" />Online</> : <><FiWifiOff className="h-3 w-3" />Offline</>}
+      </span>
+      <span className="h-3 w-px bg-zinc-200" />
+      <span className="truncate">Signed in as <b className="font-semibold text-zinc-700">{userName}</b>{roleName ? ` · ${roleName}` : ''}</span>
+      <span className="flex-1" />
+      <span className="num font-semibold text-zinc-700">
+        {now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} · {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+      </span>
+      <span className="h-3 w-px bg-zinc-200" />
+      <span className="max-w-56 truncate font-semibold text-zinc-900">{storeName || 'Jewellery'}</span>
+    </footer>
+  );
+}
+
 const DashboardLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
-  const [selectedStore, setSelectedStore] = useState(null);
-  const [storeId, setStoreId] = useState(localStorage.getItem('storeId') || null);
-  const [goldRatesOpen, setGoldRatesOpen] = useState(true);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector(selectCurrentUser);
   const isAdmin = useSelector(selectIsAdmin);
   const screenAccess = useSelector(selectUserScreenAccess);
-  const { sidebarCollapsed } = useSelector(state => state.theme);
   const { data: latestRates } = useGetLatestRatesQuery();
-  const { data: storesData, isLoading: isStoresLoading, error: storesError } = useGetStoresQuery();
-
+  const { data: storesData, isLoading: isStoresLoading } = useGetStoresQuery();
   const { lowStockProducts } = useNotifications();
-  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
-  const toggleNotifications = () => {
-    setIsNotificationOpen(!isNotificationOpen);
-  };
+  const [selectedStore, setSelectedStore] = useState(null);
+  const [storeId, setStoreId] = useState(localStorage.getItem('storeId') || null);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [finder, setFinder] = useState(false);
+  const [finderQ, setFinderQ] = useState('');
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [userMenu, setUserMenu] = useState(false);
+  const userBox = useRef(null);
 
-  // Close notification dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (isNotificationOpen && !event.target.closest('.notification-area')) {
-        setIsNotificationOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isNotificationOpen]);
-
-  // Fetch employee data for the current user
   const userId = user?.employee_id || user?.id || localStorage.getItem('userId');
-  const { data: employeeData, isLoading: isEmployeeLoading, isError: isEmployeeError } = useGetEmployeeQuery(
-    userId,
-    { skip: !userId }
-  );
+  const { data: employeeData } = useGetEmployeeQuery(userId, { skip: !userId });
 
-  // Handle window resize
+  /* pick the shop: the one remembered, else the first */
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Set selected store when storesData is loaded
-  useEffect(() => {
-    if (storesData && storesData.length > 0) {
-      // If storeId exists in localStorage, find that store
-      if (storeId) {
-        const foundStore = storesData.find(store => store.store_id.toString() === storeId);
-        if (foundStore) {
-          setSelectedStore(foundStore);
-        } else {
-          // If store not found, use the first one
-          setSelectedStore(storesData[0]);
-          setStoreId(storesData[0].store_id.toString());
-          localStorage.setItem('storeId', storesData[0].store_id.toString());
-        }
-      } else {
-        // If no storeId in localStorage, use the first one
-        setSelectedStore(storesData[0]);
-        setStoreId(storesData[0].store_id.toString());
-        localStorage.setItem('storeId', storesData[0].store_id.toString());
-      }
+    // the API gives either a plain list or { results: [...] }
+    const stores = Array.isArray(storesData) ? storesData : storesData?.results || storesData?.data || [];
+    if (!Array.isArray(stores) || stores.length === 0) return;
+    const found = storeId && stores.find((s) => String(s.store_id) === storeId);
+    if (found) {
+      setSelectedStore(found);
+    } else {
+      setSelectedStore(stores[0]);
+      setStoreId(String(stores[0].store_id));
+      localStorage.setItem('storeId', String(stores[0].store_id));
     }
   }, [storesData, storeId]);
 
-  // Close sidebar on mobile when route changes
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setMobileMenu(false); setFinder(false); setUserMenu(false); }, [location.pathname]);
 
-  // Debug store data
+  /* Ctrl + K: jump to any screen */
   useEffect(() => {
-    console.log('Stores data:', storesData);
-    console.log('Selected store:', selectedStore);
-    console.log('Store ID from localStorage:', storeId);
-    if (storesError) {
-      console.error('Stores fetch error:', storesError);
-    }
-  }, [storesData, selectedStore, storeId, storesError]);
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setFinderQ(''); setFinder(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-  const handleLogout = () => {
+  useEffect(() => {
+    const close = (e) => { if (userBox.current && !userBox.current.contains(e.target)) setUserMenu(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+
+  /* only the screens this user may open */
+  const canSee = (screenId) => !screenId || isAdmin || (screenAccess && screenAccess.includes(screenId));
+  const menus = useMemo(() => MENUS
+    .filter((m) => (m.items ? true : canSee(m.screenId)))
+    .map((m) => (m.items ? { ...m, items: m.items.filter((i) => i.section || canSee(i.screenId)) } : m))
+    .map((m) => (m.items ? { ...m, items: m.items.filter((i, k, arr) => !i.section || (arr[k + 1] && !arr[k + 1].section)) } : m))
+    .filter((m) => !m.items || m.items.some((i) => !i.section)),
+  [isAdmin, screenAccess]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const allScreens = useMemo(() => menus.flatMap((m) => (m.items
+    ? m.items.filter((i) => !i.section).map((i) => ({ ...i, menu: m.label }))
+    : [{ label: m.label, href: m.href, icon: m.icon, hint: 'Overview', menu: 'Home' }])), [menus]);
+
+  const here = allScreens.find((s) => samePath(s.href, location.pathname));
+  const currentMenu = menus.find((m) => (m.items ? m.items.some((i) => samePath(i.href, location.pathname)) : samePath(m.href, location.pathname)))?.key;
+  const crumbs = here ? (here.menu === 'Home' ? ['Home', 'Dashboard'] : [here.menu, here.label]) : null;
+
+  const finderHits = finderQ.trim()
+    ? allScreens.filter((s) => `${s.label} ${s.hint || ''} ${s.menu}`.toLowerCase().includes(finderQ.trim().toLowerCase()))
+    : allScreens;
+
+  const handleLogout = async () => {
+    setUserMenu(false);
+    const ok = await confirmDrawer({
+      title: 'Sign out?',
+      message: 'You will be signed out of this computer. Unsaved entries on the open screen will be lost.',
+      confirmText: 'Sign out',
+      tone: 'danger',
+    });
+    if (!ok) return;
     dispatch(logOut());
     navigate('/login');
   };
 
-  // Handle desktop sidebar toggle
-  const handleDesktopSidebarToggle = () => {
-    dispatch(toggleSidebar());
-  };
-
-  // Should show nav item text?
-  const shouldShowText = isMobile ? sidebarOpen : !sidebarCollapsed;
-
-  // Fallback SVG logo (diamond shape)
-  const FallbackLogo = () => (
-    <svg viewBox="0 0 300 200" className="h-10 w-10" xmlns="http://www.w3.org/2000/svg">
-      <path d="M150 40 L190 100 L150 160 L110 100 Z" fill="#D4AF37" stroke="#FFF" strokeWidth="1" />
-      <path d="M150 40 L190 100 L150 100 Z" fill="#F1E5AC" stroke="#FFF" strokeWidth="0.5" />
-      <path d="M150 40 L110 100 L150 100 Z" fill="#E5D292" stroke="#FFF" strokeWidth="0.5" />
-      <path d="M110 100 L150 160 L150 100 Z" fill="#BF9B30" stroke="#FFF" strokeWidth="0.5" />
-      <path d="M190 100 L150 160 L150 100 Z" fill="#A88A29" stroke="#FFF" strokeWidth="0.5" />
-      <circle cx="130" cy="60" r="2" fill="white" />
-      <circle cx="170" cy="70" r="3" fill="white" />
-      <circle cx="145" cy="130" r="2.5" fill="white" />
-    </svg>
-  );
+  const displayName = user?.full_name || user?.username || 'Admin User';
+  const roleName = isAdmin ? 'Administrator' : user?.role?.role_name || '';
+  const storeName = selectedStore?.store_name;
+  const rawRates = Array.isArray(latestRates) ? latestRates : latestRates?.data;
+  const rates = Array.isArray(rawRates) ? rawRates : [];
+  const alerts = Array.isArray(lowStockProducts) ? lowStockProducts : [];
+  const alertCount = alerts.length;
 
   return (
-    <div className="h-screen flex overflow-hidden bg-luxury-cream">
-      {/* Mobile sidebar overlay */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <_motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.5 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-gray-900 opacity-50 z-20 lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Sidebar */}
-      <AnimatePresence>
-        <_motion.aside
-          initial={{ x: !isMobile ? 0 : -280 }}
-          animate={{
-            x: !isMobile ? 0 : (sidebarOpen ? 0 : -280),
-            width: sidebarCollapsed && !isMobile ? '6rem' : '16rem'
-          }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`fixed inset-y-0 left-0 z-30 flex-shrink-0 bg-gradient-dark overflow-y-auto lg:static shadow-luxury border-r border-gold/10 rounded-r-lg print:hidden`}
-        >
-          <div className="flex items-center justify-between h-20 px-6 bg-luxury-midnight/90 lg:justify-center border-b border-gold/20">
-            <div className="flex items-center">
-              {shouldShowText ? (
-                <div className="flex items-center">
-                  {isStoresLoading ? (
-                    <div className="h-12 w-12 bg-gold-lightest/20 rounded animate-pulse" />
-                  ) : selectedStore?.image ? (
-                    <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-12 w-auto max-w-[120px] object-contain" />
-                  ) : (
-                    <FallbackLogo />
-                  )}
-                  <span className="ml-3 text-gold-light font-heading text-lg tracking-wide">
-                    {isStoresLoading ? 'Loading...' : selectedStore?.store_name}
-                  </span>
-                </div>
+    <div className="flex min-h-screen flex-col bg-[#f6f6f7]">
+      {/* ---------- header ---------- */}
+      <div className="sticky top-0 z-30 print:hidden">
+        <header className="border-b border-zinc-200/80 bg-white/85 backdrop-blur-xl">
+          <div className="flex h-16 w-full items-center gap-3 px-3 sm:px-6">
+            <Link to="/dashboard" className="flex min-w-0 shrink-0 items-center gap-3">
+              {isStoresLoading ? (
+                <span className="h-10 w-10 animate-pulse rounded-xl bg-zinc-100" />
+              ) : selectedStore?.image ? (
+                <img src={selectedStore.image} alt="" className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 ring-1 ring-zinc-200" />
               ) : (
-                <div className="flex items-center justify-center">
-                  {isStoresLoading ? (
-                    <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-                  ) : selectedStore?.image ? (
-                    <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-                  ) : (
-                    <FallbackLogo />
-                  )}
-                  {/* {isStoresLoading ? (
-                    <div className="h-10 w-10 bg-gold-lightest/20 rounded animate-pulse" />
-                  ) : selectedStore?.image ? (
-                    <img src={selectedStore.image} alt={selectedStore.store_name || 'Store Logo'} className="h-10 w-10 object-contain" />
-                  ) : (
-                    <FallbackLogo />
-                  )} */}
-                </div>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-zinc-900 text-white shadow-sm">
+                  <GiDiamondRing className="h-5 w-5" />
+                </span>
               )}
-            </div>
+              <span className="hidden min-w-0 flex-col leading-none sm:flex">
+                <span className="max-w-56 truncate text-[15px] font-bold tracking-tight text-zinc-900">{isStoresLoading ? 'Loading…' : storeName || 'Jewellery'}</span>
+                <span className="mt-1 text-[11px] font-medium text-zinc-500">Jewellery Management</span>
+              </span>
+            </Link>
+
+            {/* today's rates */}
+            {rates.length > 0 && (
+              <div className="ml-3 hidden items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50/80 p-1 xl:flex">
+                {rates.slice(0, 3).map((r) => (
+                  <Link key={r.rate_id} to="/rates" title="Open Metal Rates" className="flex items-center gap-2 rounded-lg px-2.5 py-1 transition hover:bg-white hover:shadow-sm">
+                    <GiGoldBar className={`h-4 w-4 ${/silver/i.test(r.Category?.category_name || '') ? 'text-zinc-400' : 'text-gold'}`} />
+                    <span className="flex flex-col leading-none">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">{r.Category?.category_name || 'Gold'} / g</span>
+                      <span className="num mt-0.5 text-[13px] font-bold text-zinc-900">₹{Number(r.rate_per_gram).toLocaleString('en-IN')}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <span className="flex-1" />
+
+            {/* jump to a screen */}
             <button
-              className="lg:hidden text-gold-lighter hover:text-white"
-              onClick={() => setSidebarOpen(false)}
+              type="button"
+              onClick={() => { setFinderQ(''); setFinder(true); }}
+              className="flex h-10 shrink-0 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50/80 px-3 text-[13px] text-zinc-500 transition hover:border-zinc-300 hover:bg-white lg:w-72"
             >
-              <FiX size={24} />
+              <FiSearch className="h-4 w-4 shrink-0" />
+              <span className="hidden flex-1 text-left lg:inline">Go to a screen…</span>
+              <kbd className="hidden rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-500 sm:block">Ctrl K</kbd>
             </button>
-          </div>
- 
-          {/* Gold rates display - Modified for collapsible functionality */}
-          {shouldShowText && (
-            <div className="border-b border-gold/20 bg-gray-900/50">
-              <button
-                onClick={() => setGoldRatesOpen(!goldRatesOpen)}
-                className="w-full px-6 py-4 flex justify-between items-center hover:bg-black/10 transition-colors"
-              >
-                <h3 className="text-sm font-medium text-gold-lighter font-display flex items-center">
-                  <GiGoldBar className="mr-2 text-gold" />
-                  Today's Gold Rates
-                </h3>
-                {goldRatesOpen ?
-                  <FiChevronUp className="text-gold-lighter" /> :
-                  <FiChevronDown className="text-gold-lighter" />
-                }
+
+            <div className="flex shrink-0 items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50/80 p-1">
+              <span className="hidden sm:block"><FullscreenButton /></span>
+              <button type="button" onClick={() => setAlertsOpen(true)} title="Notifications" className="icon-btn relative">
+                <FiBell className="h-4 w-4" />
+                {alertCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">{alertCount}</span>
+                )}
               </button>
-             
+            </div>
+
+            {/* signed-in user */}
+            <div ref={userBox} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setUserMenu((v) => !v)}
+                className="flex h-10 items-center gap-2.5 rounded-xl py-1 pl-1 pr-2 transition hover:bg-zinc-100"
+              >
+                {employeeData?.profile_image ? (
+                  <img src={employeeData.profile_image} alt="" className="h-8 w-8 rounded-lg object-cover ring-1 ring-zinc-200" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                ) : (
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-900 text-[11px] font-bold text-white">{initials(displayName)}</span>
+                )}
+                <span className="hidden flex-col text-left leading-none md:flex">
+                  <span className="max-w-32 truncate text-[13px] font-semibold text-zinc-900">{displayName}</span>
+                  <span className="mt-1 max-w-32 truncate text-[11px] text-zinc-500">{roleName}</span>
+                </span>
+                <FiChevronDown className={`hidden h-3.5 w-3.5 text-zinc-400 transition sm:block ${userMenu ? 'rotate-180' : ''}`} />
+              </button>
               <AnimatePresence>
-                {goldRatesOpen && latestRates && (
+                {userMenu && (
                   <_motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="overflow-hidden"
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full z-40 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-2xl shadow-black/15"
                   >
-                    <div className="px-6 pb-4 space-y-2">
-                      {latestRates.data && latestRates.data.map((rate) => (
-                        <div key={rate.rate_id} className="flex justify-between items-center p-2 rounded bg-black/20 border border-gold/10">
-                          <span className="text-sm text-gold-lightest flex items-center">
-                            <GiGoldNuggets className="mr-2 text-gold" />
-                            {rate.Category?.category_name || 'Gold'}
-                          </span>
-                          <span className="text-sm font-semibold text-white bg-gold-dark/40 px-2 py-1 rounded">
-                            ₹{rate.rate_per_gram}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="mb-1 flex items-center gap-3 rounded-lg bg-zinc-50 p-2.5">
+                      <span className="grid h-9 w-9 place-items-center rounded-lg bg-zinc-900 text-xs font-bold text-white">{initials(displayName)}</span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="block truncate text-sm font-semibold text-zinc-900">{displayName}</span>
+                        <span className="block truncate text-xs text-zinc-500">{roleName}</span>
+                      </span>
                     </div>
+                    <Link to="/profile" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50"><FiUser className="h-4 w-4" />My Profile</Link>
+                    {canSee('settings') && (
+                      <Link to="/settings" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50"><FiSettings className="h-4 w-4" />Settings</Link>
+                    )}
+                    <div className="my-1 border-t border-zinc-100" />
+                    <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-rose-600 hover:bg-rose-50">
+                      <FiLogOut className="h-4 w-4" />Sign out
+                    </button>
                   </_motion.div>
                 )}
               </AnimatePresence>
-           </div>
-          )}
-
-          {/* Navigation */}
-          <nav className="mt-6 px-3 space-y-1.5">
-            {navigation
-              .filter(item => {
-                if (!item.screenId) return true;
-                if (isAdmin) return true;
-                return screenAccess && screenAccess.includes(item.screenId);
-              })
-              .map((item) => (
-                <NavLink
-                  key={item.name}
-                  to={item.href}
-                  className={({ isActive }) =>
-                    `group flex items-center px-3 py-3 text-sm font-medium rounded-md ${isActive
-                      ? 'bg-gold/20 text-gold-light'
-                      : 'text-gray-300 hover:bg-gray-800/50 hover:text-gold-lighter'
-                    } transition-all duration-200`
-                  }
-                  title={!shouldShowText ? item.name : ''}
-                >
-                  <item.icon
-                    className={`flex-shrink-0 h-5 w-5 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-                      } ${location.pathname === item.href ? 'text-gold' : 'text-gray-400 group-hover:text-gold-light'
-                      }`}
-                    aria-hidden="true"
-                  />
-                  {shouldShowText && (
-                    <span className={location.pathname === item.href ? 'gold-highlight' : ''}>
-                      {item.name}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
-            <div className="pt-2 border-t border-gray-700/30 mt-4"></div>
-            <button
-              onClick={handleLogout}
-              className="w-full group flex items-center px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-800/50 hover:text-white transition-all duration-200"
-              title={!shouldShowText ? "Logout" : ""}
-            >
-              <FiLogOut
-                className={`flex-shrink-0 h-5 w-5 text-gray-400 group-hover:text-red-400 ${!shouldShowText ? 'mx-auto' : 'mr-3'
-                  }`}
-                aria-hidden="true"
-              />
-              {shouldShowText && "Logout"}
-            </button>
-          </nav>
-        </_motion.aside>
-      </AnimatePresence>
-
-      {/* Main content */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        {/* Top navbar */}
-        <header className="bg-white shadow-luxury border-b border-gold-lightest/50 z-10 print:hidden">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-20">
-              <div className="flex items-center space-x-4">
-                {/* Mobile sidebar toggle */}
-                <button
-                  className="lg:hidden text-luxury-charcoal hover:text-gold focus:outline-none"
-                  onClick={() => setSidebarOpen(true)}
-                >
-                  <FiMenu size={24} />
-                </button>
-
-                {/* Desktop sidebar toggle */}
-                <button
-                  className="hidden lg:block text-luxury-charcoal focus:outline-none p-2 rounded-md hover:bg-gold-lightest transition-colors"
-                  onClick={handleDesktopSidebarToggle}
-                  title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-                >
-                  {sidebarCollapsed ? <FiChevronRight size={20} /> : <FiChevronLeft size={20} />}
-                </button>
-
-                {/* Page title */}
-                <h1 className="text-xl font-heading font-medium text-luxury-charcoal hidden sm:block">
-                  {navigation.find(nav => nav.href === location.pathname)?.name || 'Dashboard'}
-                </h1>
-              </div>
-
-              <div className="flex items-center space-x-4">
-                {/* Search */}
-                <div className="relative hidden md:block">
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    className="bg-gold-lightest/50 border-0 rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-gold-light/30 focus:bg-white transition-all"
-                  />
-                  <FiSearch className="absolute left-3 top-2.5 text-gray-500" size={16} />
-                </div>
-
-                {/* Notifications */}
-                <div className="relative notification-area">
-                  <button
-                    className="p-2 rounded-full text-gray-600 hover:bg-gold-lightest transition-colors relative"
-                    onClick={toggleNotifications}
-                  >
-                    <FiBell size={20} />
-                    {lowStockProducts && lowStockProducts.length > 0 && (
-                      <span className="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
-                    )}
-                  </button>
-
-                  {/* Notification Dropdown */}
-                  {isNotificationOpen && (
-                    <div className="absolute right-0 mt-2 w-80 bg-white border border-gold-lightest/50 rounded-lg shadow-lg z-50 notification-area">
-                      <div className="p-4">
-                        <h3 className="text-lg font-semibold mb-2 text-luxury-charcoal border-b pb-2">Notifications</h3>
-                        {lowStockProducts && lowStockProducts.length > 0 ? (
-                          <div>
-                            <p className="text-sm text-gray-600 mb-2">Products with stock ≤ 3 units</p>
-                            <ul className="max-h-80 overflow-y-auto space-y-2">
-                              {lowStockProducts.map((product) => (
-                                <li
-                                  key={product.product_id}
-                                  className={`text-sm p-3 rounded border cursor-pointer hover:bg-red-100 transition-colors ${product.available_quantity === 0
-                                      ? 'bg-red-100 border-red-200'
-                                      : 'bg-red-50 border-red-100'
-                                    }`}
-                                  onClick={() => {
-                                    navigate('/products');
-                                    setIsNotificationOpen(false);
-                                  }}
-                                >
-                                  <div className="font-medium text-red-700 mb-1 flex items-start justify-between">
-                                    <span>{product.name || 'Product'}</span>
-                                    {product.code && (
-                                      <span className="text-xs font-normal ml-1 text-red-500 bg-red-100 px-1.5 py-0.5 rounded">
-                                        {product.code}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="text-red-600 flex items-center">
-                                    <span className={`w-2 h-2 rounded-full mr-1.5 ${product.available_quantity === 0 ? 'bg-red-600' : 'bg-red-500'
-                                      }`}></span>
-                                    {product.available_quantity === 0 ? (
-                                      <span className="font-bold">Out of stock!</span>
-                                    ) : (
-                                      <>
-                                        Only <span className="font-bold mx-1">{product.available_quantity}</span>
-                                        {parseInt(product.available_quantity) === 1 ? 'unit' : 'units'} left
-                                      </>
-                                    )}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                            <div className="mt-3 pt-2 border-t border-gold-lightest">
-                              <button
-                                className="w-full text-sm text-blue-600 hover:text-blue-800 font-medium"
-                                onClick={() => {
-                                  navigate('/products');
-                                  setIsNotificationOpen(false);
-                                }}
-                              >
-                                View all products
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-sm text-gray-500 py-2">No new notifications</p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* User profile */}
-                <div className="relative">
-                  <div className="flex items-center space-x-3">
-                    <div className="hidden md:block">
-                      <p className="text-sm font-medium text-luxury-charcoal">{user?.full_name || user?.username || 'Admin User'}</p>
-                      <p className="text-xs text-gray-500">{isAdmin ? 'Administrator' : user?.role?.role_name || ''}</p>
-                    </div>
-                    {isEmployeeLoading ? (
-                      <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20 animate-pulse">
-                        <FiUser size={20} />
-                      </div>
-                    ) : employeeData?.profile_image ? (
-                      <img
-                        src={employeeData.profile_image}
-                        alt={user?.full_name || user?.username || 'User'}
-                        className="h-9 w-9 rounded-full border-2 border-gold/20 object-cover"
-                        onError={(e) => {
-                          e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"%3E%3Cpath fill="%23ccc" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/%3E%3C/svg%3E';
-                          console.error('Failed to load profile image');
-                        }}
-                      />
-                    ) : (
-                      <div className="h-9 w-9 bg-gold-dark/20 rounded-full flex items-center justify-center text-gold border-2 border-gold/20">
-                        {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.username?.charAt(0).toUpperCase() || 'A'}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </header>
-
-        {/* Main content area */}
-        <main className="flex-1 overflow-auto bg-luxury-cream relative">
-          <div className="py-8">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <Outlet />
-            </div>
-          </div>
-        </main>
+        <MenuBar menus={menus} current={currentMenu} crumbs={crumbs} onOpenMobile={() => setMobileMenu(true)} />
       </div>
+
+      {/* ---------- the page ---------- */}
+      <main className="w-full flex-1">
+        <div className="w-full px-3 py-5 sm:px-6 sm:py-6">
+          <Outlet />
+        </div>
+      </main>
+
+      <div className="sticky bottom-0 z-20">
+        <StatusBar storeName={storeName} userName={displayName} roleName={roleName} />
+      </div>
+
+      {/* ---------- drawers ---------- */}
+      <Drawer open={mobileMenu} onClose={() => setMobileMenu(false)} title="Menu" subtitle={storeName} icon={FiMenu} size="sm" bodyClassName="!p-2">
+        {menus.map((m) => (
+          <div key={m.key} className="border-b border-zinc-100 py-1.5 last:border-0">
+            {m.items ? (
+              <>
+                <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400"><m.icon className="h-3.5 w-3.5" />{m.label}</p>
+                {m.items.filter((i) => !i.section).map((i) => (
+                  <Link key={i.href} to={i.href} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${samePath(location.pathname, i.href) ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:bg-zinc-50'}`}>
+                    <i.icon className="h-4 w-4 shrink-0" />{i.label}
+                  </Link>
+                ))}
+              </>
+            ) : (
+              <Link to={m.href} className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold ${samePath(location.pathname, m.href) ? 'bg-zinc-900 text-white' : 'text-zinc-800 hover:bg-zinc-50'}`}>
+                <m.icon className="h-4 w-4" />{m.label}
+              </Link>
+            )}
+          </div>
+        ))}
+        <button type="button" onClick={handleLogout} className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+          <FiLogOut className="h-4 w-4" />Sign out
+        </button>
+      </Drawer>
+
+      <Drawer open={finder} onClose={() => setFinder(false)} title="Go to a screen" subtitle="Type a name, press Enter to open" icon={FiSearch} size="sm" bodyClassName="!p-0">
+        <div className="sticky top-0 z-10 border-b border-zinc-100 bg-white p-3">
+          <div className="relative">
+            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              value={finderQ}
+              onChange={(e) => setFinderQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && finderHits[0]) navigate(finderHits[0].href); }}
+              placeholder="Sales, products, rates…"
+              className="h-10 w-full rounded-lg border-zinc-300 pl-9 pr-3"
+            />
+          </div>
+        </div>
+        <div className="p-2">
+          {finderHits.length === 0 && <p className="p-6 text-center text-sm text-zinc-400">No screen named “{finderQ}”</p>}
+          {finderHits.map((s, k) => (
+            <Link key={s.href} to={s.href} className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-zinc-50 ${k === 0 && finderQ ? 'bg-zinc-50' : ''}`}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-zinc-200 text-zinc-600"><s.icon className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-zinc-900">{s.label}</span>
+                <span className="block truncate text-xs text-zinc-500">{s.menu} · {s.hint}</span>
+              </span>
+              {k === 0 && finderQ && <FiCornerDownLeft className="h-4 w-4 text-zinc-400" />}
+            </Link>
+          ))}
+        </div>
+      </Drawer>
+
+      <Drawer
+        open={alertsOpen}
+        onClose={() => setAlertsOpen(false)}
+        title="Notifications"
+        subtitle={alertCount ? `${alertCount} product${alertCount === 1 ? '' : 's'} running low` : 'You are all caught up'}
+        icon={FiBell}
+        size="sm"
+        footer={alertCount > 0 && (
+          <button type="button" className="btn btn-primary w-full" onClick={() => { setAlertsOpen(false); navigate('/products'); }}>
+            <FiLayers className="h-4 w-4" />View all products
+          </button>
+        )}
+      >
+        {alertCount === 0 ? (
+          <div className="py-12 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><FiBell className="h-5 w-5" /></span>
+            <p className="mt-3 text-sm font-semibold text-zinc-800">No new notifications</p>
+            <p className="mt-1 text-xs text-zinc-500">Low-stock alerts (3 units or less) show up here.</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {alerts.map((p) => {
+              const out = Number(p.available_quantity) === 0;
+              return (
+                <button
+                  key={p.product_id}
+                  type="button"
+                  onClick={() => { setAlertsOpen(false); navigate('/products'); }}
+                  className="flex w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white p-3 text-left transition hover:border-zinc-300 hover:shadow-sm"
+                >
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${out ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'}`}>
+                    <FiAlertCircle className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-zinc-900">{p.name || 'Product'}</span>
+                      {p.code && <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-500">{p.code}</span>}
+                    </span>
+                    <span className={`mt-0.5 block text-xs font-medium ${out ? 'text-rose-600' : 'text-amber-700'}`}>
+                      {out ? 'Out of stock' : `Only ${p.available_quantity} ${Number(p.available_quantity) === 1 ? 'unit' : 'units'} left`}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 };

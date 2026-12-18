@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FiEdit2, FiTrash2, FiSearch, FiChevronDown, FiChevronUp, FiChevronRight, FiChevronLeft } from 'react-icons/fi';
-import { motion } from 'framer-motion';
+import { FiEdit2, FiTrash2, FiSearch, FiChevronDown, FiChevronUp, FiChevronRight, FiChevronLeft, FiInbox } from 'react-icons/fi';
+import { motion as _motion } from 'framer-motion';
 import usePermission from '../../hooks/usePermission';
  
 const DataTable = ({
@@ -109,18 +109,20 @@ const DataTable = ({
   // Determine if we should show the actions column
   const showActions = (renderActionButtons || (onEdit && canEdit) || (onDelete && canDelete));
  
+  const colSpan = columns.length + (showActions ? 1 : 0);
+  const from = totalResults === 0 ? 0 : ((page - 1) * perPage) + 1;
+  const to = Math.min(page * perPage, totalResults);
+
   return (
-    <div className="card">
+    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-soft">
       {searchable && (
-        <div className="mb-4 flex items-center">
-          <div className="relative flex-grow max-w-sm">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <FiSearch className="h-5 w-5 text-gray-400" />
-            </div>
+        <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 px-4 py-3">
+          <div className="relative w-full max-w-sm">
+            <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
-              className="input-field pl-10"
-              placeholder="Search..."
+              className="h-9 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm"
+              placeholder="Search…"
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -128,168 +130,174 @@ const DataTable = ({
               }}
             />
           </div>
+          {!isLoading && (
+            <span className="ml-auto text-xs font-medium text-zinc-500">
+              {totalResults} {totalResults === 1 ? 'record' : 'records'}
+            </span>
+          )}
         </div>
       )}
- 
-      <div className="table-container">
-        <table className="data-table">
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-zinc-200 bg-zinc-50/80">
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`${column.sortable !== false ? 'cursor-pointer' : ''}`}
+                  className={`whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 ${column.sortable !== false ? 'cursor-pointer select-none hover:text-zinc-900' : ''}`}
                   onClick={() => column.sortable !== false && handleSort(column.key)}
                 >
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-1">
                     <span>{column.header}</span>
                     {column.sortable !== false && sortColumn === column.key && (
-                      <span className="ml-1">
-                        {sortDirection === 'asc' ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                      <span className="text-zinc-900">
+                        {sortDirection === 'asc' ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
                       </span>
                     )}
                   </div>
                 </th>
               ))}
               {showActions && (
-                <th className="text-right">Actions</th>
+                <th className="whitespace-nowrap px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Actions</th>
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-zinc-100">
             {isLoading ? (
-              <tr>
-                <td colSpan={columns.length + (showActions ? 1 : 0)} className="text-center py-8">
-                  <div className="flex justify-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-                  </div>
-                  <p className="mt-2 text-gray-500">Loading data...</p>
-                </td>
-              </tr>
+              Array.from({ length: 5 }).map((_, r) => (
+                <tr key={`sk-${r}`}>
+                  {Array.from({ length: colSpan }).map((__, c) => (
+                    <td key={c} className="px-4 py-3.5">
+                      <span className="block h-2.5 animate-pulse rounded bg-zinc-100" style={{ width: `${55 + ((r * 7 + c * 13) % 40)}%` }} />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : paginatedData.length > 0 ? (
               paginatedData.map((row, index) => (
-                <motion.tr
+                <_motion.tr
                   key={row.id || index}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15, delay: Math.min(index, 10) * 0.02 }}
+                  className="bg-white transition-colors hover:bg-zinc-50"
                 >
                   {columns.map((column) => (
-                    <td key={`${row.id || index}-${column.key}`}>
+                    <td key={`${row.id || index}-${column.key}`} className="whitespace-nowrap px-4 py-3 text-zinc-700">
                       {column.render ? column.render(row) : row[column.key]}
                     </td>
                   ))}
                   {showActions && (
-                    <td className="flex items-center space-x-2">
-                      {/* Use custom render function if provided */}
-                      {renderActionButtons ? (
-                        renderActionButtons(row)
-                      ) : (
-                        <>
-                          {onEdit && canEdit && (
-                            <button
-                              onClick={() => onEdit(row)}
-                              className="text-primary-600 hover:text-primary-800 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                              <FiEdit2 size={16} />
-                            </button>
-                          )}
-                          {onDelete && canDelete && (
-                            <button
-                              onClick={() => onDelete(row)}
-                              className="text-red-600 hover:text-red-800 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                              <FiTrash2 size={16} />
-                            </button>
-                          )}
-                        </>
-                      )}
+                    <td className="whitespace-nowrap px-4 py-2">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {/* Use custom render function if provided */}
+                        {renderActionButtons ? (
+                          renderActionButtons(row)
+                        ) : (
+                          <>
+                            {onEdit && canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => onEdit(row)}
+                                title="Edit"
+                                className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
+                              >
+                                <FiEdit2 size={14} />
+                              </button>
+                            )}
+                            {onDelete && canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => onDelete(row)}
+                                title="Delete"
+                                className="grid h-8 w-8 place-items-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:border-rose-300 hover:bg-rose-100"
+                              >
+                                <FiTrash2 size={14} />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </td>
                   )}
-                </motion.tr>
+                </_motion.tr>
               ))
             ) : (
               <tr>
-                <td colSpan={columns.length + (showActions ? 1 : 0)} className="text-center py-8">
-                  <p className="text-gray-500">No data found</p>
+                <td colSpan={colSpan} className="px-6 py-14 text-center">
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-zinc-100 text-zinc-400">
+                    <FiInbox size={22} />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-zinc-800">No data found</p>
+                  <p className="mt-0.5 text-xs text-zinc-500">{searchTerm ? 'Try a different search.' : 'Records will show up here.'}</p>
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
- 
+
       {pagination && totalPages > 0 && (
-        <div className="flex flex-col sm:flex-row justify-between items-center mt-4 space-y-2 sm:space-y-0">
-          <div className="flex items-center text-sm text-gray-500">
-            <span>
-              Showing {((page - 1) * perPage) + 1} to{' '}
-              {Math.min(page * perPage, totalResults)} of{' '}
-              {totalResults} results
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 sm:flex-row">
+          <div className="flex items-center gap-3 text-xs text-zinc-500">
+            <span className="num">
+              Showing <b className="font-semibold text-zinc-800">{from}–{to}</b> of <b className="font-semibold text-zinc-800">{totalResults}</b>
             </span>
-            <div className="ml-4">
-              <select
-                value={perPage}
-                onChange={handleItemsPerPageChange}
-                className="input-field text-sm py-1 pl-2 pr-8"
-              >
-                {itemsPerPageOptions.map(option => (
-                  <option key={option} value={option}>
-                    {option} per page
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={perPage}
+              onChange={handleItemsPerPageChange}
+              className="h-8 rounded-lg border-zinc-300 py-0 pl-2 pr-8 text-xs"
+            >
+              {itemsPerPageOptions.map(option => (
+                <option key={option} value={option}>
+                  {option} / page
+                </option>
+              ))}
+            </select>
           </div>
-         
-          <div className="flex items-center space-x-1">
+
+          <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => handlePageChange(page - 1)}
               disabled={page === 1}
-              className={`p-1.5 rounded-md ${
-                page === 1
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+              className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <FiChevronLeft size={16} />
+              <FiChevronLeft size={15} />
               <span className="sr-only">Previous Page</span>
             </button>
-            <div className="flex items-center">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(pageNum => (
-                  pageNum === 1 || 
-                  pageNum === totalPages || 
-                  (pageNum >= page - 1 && pageNum <= page + 1)
-                ))
-                .map((pageNum, i, array) => (
-                  <div key={pageNum}>
-                    {i > 0 && array[i - 1] !== pageNum - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <button
-                      onClick={() => handlePageChange(pageNum)}
-                      className={`min-w-[2rem] px-1.5 py-1 rounded-md ${
-                        page === pageNum
-                          ? 'bg-primary-50 text-primary-600 font-medium'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  </div>
-                ))}
-            </div>
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(pageNum => (
+                pageNum === 1 ||
+                pageNum === totalPages ||
+                (pageNum >= page - 1 && pageNum <= page + 1)
+              ))
+              .map((pageNum, i, array) => (
+                <div key={pageNum} className="flex items-center gap-1">
+                  {i > 0 && array[i - 1] !== pageNum - 1 && (
+                    <span className="px-1 text-xs text-zinc-400">…</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`num h-8 min-w-[2rem] rounded-lg px-2 text-xs font-semibold transition ${
+                      page === pageNum
+                        ? 'bg-zinc-900 text-white'
+                        : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                </div>
+              ))}
             <button
+              type="button"
               onClick={() => handlePageChange(page + 1)}
               disabled={page === totalPages}
-              className={`p-1.5 rounded-md ${
-                page === totalPages
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+              className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <FiChevronRight size={16} />
+              <FiChevronRight size={15} />
               <span className="sr-only">Next Page</span>
             </button>
           </div>
@@ -298,6 +306,6 @@ const DataTable = ({
     </div>
   );
 };
- 
+
 export default DataTable;
  

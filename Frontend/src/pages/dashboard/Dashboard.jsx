@@ -1,199 +1,109 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion as _motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { FiTag, FiLayers, FiUsers, FiUserCheck, FiTrendingUp, FiTrendingDown, FiBarChart, FiPieChart } from 'react-icons/fi';
-import { BiRupee } from 'react-icons/bi';
-import { GiGoldBar, GiGoldNuggets, GiJewelCrown, GiDiamonds } from 'react-icons/gi';
+import { useSelector } from 'react-redux';
+import {
+  FiTag, FiUsers, FiUserCheck, FiTrendingUp, FiTrendingDown, FiMinus, FiPlus, FiFileText,
+  FiTruck, FiBox, FiArrowRight, FiCalendar, FiRefreshCw,
+} from 'react-icons/fi';
+import { GiGoldBar, GiJewelCrown, GiDiamondRing } from 'react-icons/gi';
 import { useGetRatesQuery, useGetCategoriesQuery, useGetSubcategoriesQuery, useGetEmployeesQuery, useGetRolesQuery, useGetLatestRatesQuery } from '../../store/api/mockApi';
+import { selectCurrentUser } from '../../store/slices/authSlice';
 
-// Luxury frame component
-const LuxuryFrame = ({ children, className = "" }) => (
-  <div className={`relative ${className}`}>
-    <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-gold"></div>
-    <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-gold"></div>
-    <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-gold"></div>
-    <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-gold"></div>
-    {children}
-  </div>
+const isToday = (date) => {
+  if (!date) return false;
+  const t = new Date();
+  const d = new Date(date);
+  return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() && d.getFullYear() === t.getFullYear();
+};
+
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+
+/* small count tile with an icon */
+const StatCard = ({ title, value, icon, isLoading, link, hint }) => (
+  <Link to={link} className="group block">
+    <_motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-soft transition duration-200 group-hover:-translate-y-0.5 group-hover:border-zinc-300 group-hover:shadow-md"
+    >
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-zinc-900 text-white transition group-hover:bg-black">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{title}</p>
+        {isLoading ? (
+          <span className="mt-1.5 block h-7 w-14 animate-pulse rounded-md bg-zinc-100" />
+        ) : (
+          <p className="num mt-0.5 text-[26px] font-bold leading-tight tracking-tight text-zinc-900">{value}</p>
+        )}
+        {hint && <p className="truncate text-xs text-zinc-400">{hint}</p>}
+      </div>
+      <FiArrowRight className="h-4 w-4 shrink-0 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-600" />
+    </_motion.div>
+  </Link>
 );
 
-// Stat Card Component
-const StatCard = ({ title, value, icon, color, isLoading }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5, transition: { duration: 0.2 } }}
-      className="card-luxury hover:shadow-gold transition-all duration-300 group relative overflow-hidden"
-    >
-      {/* Highlight glow on hover */}
-      <div className="absolute inset-0 bg-gold/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
-      
-      {/* Corner accents */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-gold/30 rounded-tl-sm"></div>
-      <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-gold/30 rounded-tr-sm"></div>
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-gold/30 rounded-bl-sm"></div>
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-gold/30 rounded-br-sm"></div>
-      
-      <div className="flex items-center relative z-10">
-        <div className={`w-16 h-16 rounded-lg ${color} flex items-center justify-center mr-4 shadow-md group-hover:scale-105 transition-transform relative overflow-hidden`}>
-          {/* Animated background highlight */}
-          <motion.div
-            className="absolute inset-0 bg-white/20 -translate-x-full"
-            animate={{ x: ["100%", "-100%"] }}
-            transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 6 }}
-            style={{ rotate: "35deg", width: "150%" }}
-          />
-          {icon}
-        </div>
-        <div>
-          <h3 className="text-sm font-medium text-luxury-charcoal uppercase tracking-wider">{title}</h3>
-          {isLoading ? (
-            <div className="h-6 w-16 bg-gold-lightest rounded animate-pulse mt-1"></div>
-          ) : (
-            <p className="text-2xl font-semibold text-luxury-charcoal font-display flex items-center">
-              {value}
-              {/* <span className="ml-2 text-xs py-1 px-2 bg-gold-lightest rounded-full text-gold-dark font-medium">+22%</span> */}
-            </p>
-          )}
-        </div>
+/* today's rate for one metal, with the change since the previous rate */
+const RateCard = ({ category, rate, isLoading, trend = 0, prevRate, rateDate }) => {
+  if (isLoading) {
+    return (
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-soft">
+        <span className="block h-3 w-20 animate-pulse rounded bg-zinc-100" />
+        <span className="mt-4 block h-8 w-32 animate-pulse rounded bg-zinc-100" />
+        <span className="mt-4 block h-3 w-24 animate-pulse rounded bg-zinc-100" />
       </div>
-    </motion.div>
+    );
+  }
+  const silver = /silver/i.test(category || '');
+  const up = trend > 0.005;
+  const down = trend < -0.005;
+  const fresh = isToday(rateDate);
+  return (
+    <_motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-soft"
+    >
+      <div className={`absolute inset-x-0 top-0 h-1 ${silver ? 'bg-gradient-to-r from-zinc-300 via-zinc-400 to-zinc-300' : 'bg-gradient-to-r from-gold-light via-gold to-gold-dark'}`} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className={`grid h-9 w-9 place-items-center rounded-xl ${silver ? 'bg-zinc-100 text-zinc-500' : 'bg-gold-lightest text-gold'}`}>
+            <GiGoldBar className="h-5 w-5" />
+          </span>
+          <div className="leading-tight">
+            <p className="text-sm font-semibold text-zinc-900">{category}</p>
+            <p className="text-[11px] text-zinc-500">per gram</p>
+          </div>
+        </div>
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+          up ? 'bg-emerald-50 text-emerald-700' : down ? 'bg-rose-50 text-rose-700' : 'bg-zinc-100 text-zinc-500'}`}>
+          {up ? <FiTrendingUp className="h-3 w-3" /> : down ? <FiTrendingDown className="h-3 w-3" /> : <FiMinus className="h-3 w-3" />}
+          {prevRate ? `${trend > 0 ? '+' : ''}${trend.toFixed(2)}%` : 'New'}
+        </span>
+      </div>
+      <p className="num mt-4 text-[28px] font-bold leading-none tracking-tight text-zinc-900">
+        ₹{Number(rate).toLocaleString('en-IN')}
+      </p>
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-500">
+        <span className={`h-1.5 w-1.5 rounded-full ${fresh ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+        {fresh ? 'Updated today' : `Last updated ${rateDate ? new Date(rateDate).toLocaleDateString('en-IN') : '—'}`}
+        {prevRate ? <span className="ml-auto text-zinc-400">prev ₹{Number(prevRate).toLocaleString('en-IN')}</span> : null}
+      </p>
+    </_motion.div>
   );
 };
 
-// Rate Card Component
-const RateCard = ({ category, rate, isLoading, trend = 0, rateDate }) => {
-  // Helper to check if date is today
-  const isToday = (date) => {
-    if (!date) return false;
-    const today = new Date();
-    const d = new Date(date);
-    return d.getDate() === today.getDate() &&
-           d.getMonth() === today.getMonth() &&
-           d.getFullYear() === today.getFullYear();
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5, transition: { duration: 0.2 } }}
-      className="card-luxury bg-gradient-to-br from-luxury-midnight to-gray-900 text-white overflow-hidden relative group hover:shadow-gold transition-all duration-300"
-    >
-      {/* Decorative diamond shape in background */}
-      <div className="absolute -right-4 -bottom-4 opacity-10 text-gold group-hover:opacity-20 transition-opacity">
-        <GiJewelCrown className="h-24 w-24" />
-      </div>
-      
-      {/* Luxury corner accents */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-gold/30"></div>
-      <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-gold/30"></div>
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-gold/30"></div>
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-gold/30"></div>
-      
-      {isLoading ? (
-        <div className="flex flex-col space-y-2">
-          <div className="h-5 w-24 bg-gray-700 rounded animate-pulse"></div>
-          <div className="h-8 w-36 bg-gray-700 rounded animate-pulse"></div>
-          <div className="h-4 w-16 bg-gray-700 rounded animate-pulse mt-2"></div>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-gray-300 uppercase tracking-wide">{category}</h3>
-          </div>
-          <div className="relative mb-4">
-            <motion.p 
-              className="text-3xl font-bold text-gold-light font-display flex items-baseline"
-              animate={{ scale: [1, 1.02, 1] }}
-              transition={{ duration: 3, repeat: Infinity, repeatType: "reverse" }}
-            >
-              ₹{rate}<span className="text-lg font-normal">/g</span>
-            </motion.p>
-            <div className="absolute -bottom-1 left-0 h-0.5 w-12 bg-gradient-luxury"></div>
-          </div>
-          <div className="flex items-center">
-            <p className="text-xs text-gray-400">
-              <span className={`inline-block w-2 h-2 ${rateDate && isToday(rateDate) ? 'bg-green-500' : 'bg-red-500'} rounded-full mr-1`}></span>
-              {rateDate && isToday(rateDate)
-                ? "Last updated today"
-                : `Last updated${rateDate ? ' ' + new Date(rateDate).toLocaleDateString() : ''}`}
-            </p>
-          </div>
-        </>
-      )}
-    </motion.div>
-  );
-};
-
-// Chart Placeholder Component
-const ChartPlaceholder = ({ title, icon, height = 'h-64' }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ 
-        boxShadow: "0 12px 24px rgba(212, 175, 55, 0.25)",
-        transition: { duration: 0.2 }
-      }}
-      className={`card-luxury ${height} hover:shadow-gold transition-all duration-300 relative overflow-hidden`}
-    >
-      {/* Luxury corner accents */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-gold/30"></div>
-      <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-gold/30"></div>
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-gold/30"></div>
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-gold/30"></div>
-      
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center">
-          <span className="text-gold mr-3 bg-gold-lightest/70 p-2 rounded-md">
-            {icon}
-          </span> 
-          <h2 className="text-lg font-medium text-luxury-charcoal font-heading">
-            {title}
-          </h2>
-        </div>
-        <div className="flex items-center space-x-2">
-          <span className="text-xs py-1 px-3 bg-gold-lightest rounded-full text-gold-dark cursor-pointer hover:bg-gold-lighter transition-colors">Week</span>
-          <span className="text-xs py-1 px-3 bg-gold rounded-full text-white cursor-pointer">Month</span>
-          <span className="text-xs py-1 px-3 bg-gold-lightest rounded-full text-gold-dark cursor-pointer hover:bg-gold-lighter transition-colors">Year</span>
-        </div>
-      </div>
-      <div className="flex items-center justify-center h-full bg-gold-lightest/30 rounded-lg border border-dashed border-gold/30 relative overflow-hidden">
-        <div className="text-center max-w-sm">
-          <div className="text-gold-light/50 mb-3">
-            {icon}
-          </div>
-          <p className="text-luxury-charcoal/70">Interactive chart visualization will appear here</p>
-          <button className="mt-4 px-4 py-2 bg-gradient-luxury text-white rounded-md text-sm font-medium hover:shadow-gold transition-all">Generate Report</button>
-        </div>
-        {/* Decorative gold specks */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full bg-gold"
-            initial={{ 
-              top: `${Math.random() * 100}%`, 
-              left: `${Math.random() * 100}%`,
-              width: `${Math.random() * 2 + 2}px`,
-              height: `${Math.random() * 2 + 2}px`,
-              opacity: Math.random() * 0.6,
-            }}
-            animate={{ 
-              opacity: [Math.random() * 0.3, Math.random() * 0.7, Math.random() * 0.3],
-            }}
-            transition={{ 
-              duration: 3 + Math.random() * 2, 
-              repeat: Infinity,
-              repeatType: "reverse",
-            }}
-          />
-        ))}
-      </div>
-    </motion.div>
-  );
-};
+const QUICK = [
+  { label: 'New Sale', hint: 'Bill a customer', href: '/salescreate', icon: FiPlus, accent: true },
+  { label: 'New Estimate', hint: 'Quote a price', href: '/estimatecreate', icon: FiFileText },
+  { label: 'New Purchase', hint: 'Add bought stock', href: '/purchasemaster', icon: FiTruck },
+  { label: 'Products', hint: 'Stock levels', href: '/products', icon: FiBox },
+  { label: 'Metal Rates', hint: "Set today's rate", href: '/rates', icon: GiGoldBar },
+  { label: 'Customers', hint: 'Customer list', href: '/customer', icon: FiUsers },
+];
 
 const Dashboard = () => {
   // Use both all rates and latest rates
@@ -217,7 +127,7 @@ const Dashboard = () => {
   }
 
   // Prepare current rates with percentage change
-  const currentRates = (latestRatesData?.data || []).map(latest => {
+  const currentRates = (Array.isArray(latestRatesData?.data) ? latestRatesData.data : []).map(latest => {
     const prev = getPreviousDayRate(latest.category_id, latest.rate_date);
     let percentChange = 0;
     if (prev && prev.rate_per_gram > 0) {
@@ -246,139 +156,136 @@ const Dashboard = () => {
     { 
       title: 'Metal',
       value: getCount(categories),
-      icon: <FiTag className="h-6 w-6 text-white" />,
-      color: 'bg-gradient-luxury',
+      icon: <FiTag className="h-5 w-5" />,
+      hint: 'Gold, silver …',
       isLoading: isLoadingCategories,
       link: '/categories'
     },
     { 
       title: 'Category',
       value: getCount(subcategories),
-      icon: <GiJewelCrown className="h-6 w-6 text-white" />,
-      color: 'bg-gradient-luxury',
+      icon: <GiJewelCrown className="h-5 w-5" />,
+      hint: 'Ornament types',
       isLoading: isLoadingSubcategories,
       link: '/subcategories'
     },
     { 
       title: 'Employees',
       value: getCount(employees),
-      icon: <FiUsers className="h-6 w-6 text-white" />,
-      color: 'bg-gradient-luxury',
+      icon: <FiUsers className="h-5 w-5" />,
+      hint: 'Staff accounts',
       isLoading: isLoadingEmployees,
       link: '/employees'
     },
     { 
       title: 'Roles',
       value: getCount(roles),
-      icon: <FiUserCheck className="h-6 w-6 text-white" />,
-      color: 'bg-gradient-luxury',
+      icon: <FiUserCheck className="h-5 w-5" />,
+      hint: 'Access levels',
       isLoading: isLoadingRoles,
       link: '/roles'
     },
   ];
   
+  const user = useSelector(selectCurrentUser);
+  const name = (user?.full_name || user?.username || '').split(' ')[0];
+  const ratesLoading = isLoadingLatestRates || isLoadingAllRates;
+  const anyStale = currentRates.length > 0 && currentRates.some((r) => !isToday(r.rate_date));
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="relative pb-10"
-    >
-      {/* Decorative background elements */}
-      <div className="absolute top-20 right-0 w-60 h-60 bg-gold/5 rounded-full blur-3xl -z-10" />
-      <div className="absolute bottom-0 left-10 w-80 h-80 bg-gold/5 rounded-full blur-3xl -z-10" />
-      
-      {/* Dashboard header */}
-      <div className="flex justify-between items-center mb-12">
-        <div>
-          <h1 className="text-3xl font-heading text-luxury-charcoal mb-2 flex items-center">
-            <span className="text-gold mr-3">
-              <GiDiamonds className="inline-block" />
-            </span>
-            Dashboard
-          </h1>
-          <div className="flex items-center">
-            <div className="h-0.5 w-20 bg-gradient-luxury rounded-full"></div>
-            <p className="text-sm text-gray-600 ml-3">
-               Jewelry Management
+    <_motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="space-y-6 pb-6">
+      {/* welcome */}
+      <section className="relative overflow-hidden rounded-2xl bg-zinc-950 px-6 py-7 text-white shadow-lg sm:px-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/[0.07] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-white/[0.04] blur-3xl" />
+        <GiDiamondRing className="pointer-events-none absolute -bottom-6 right-6 h-40 w-40 text-white/[0.04]" />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="flex items-center gap-2 text-xs font-medium text-white/50">
+              <FiCalendar className="h-3.5 w-3.5" />
+              {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              {greeting()}{name ? `, ${name}` : ''}
+            </h1>
+            <p className="mt-1.5 text-sm text-white/60">Here is how your shop looks today.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/salescreate" className="btn bg-white text-zinc-900 shadow-sm hover:bg-zinc-100"><FiPlus className="h-4 w-4" />New Sale</Link>
+            <Link to="/estimatecreate" className="btn border border-white/15 bg-white/10 text-white hover:bg-white/20"><FiFileText className="h-4 w-4" />New Estimate</Link>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {statsItems.map((item, index) => (
-          <Link key={index} to={item.link} className="block">
-            <StatCard
-              title={item.title}
-              value={item.value}
-              icon={item.icon}
-              color={item.color}
-              isLoading={item.isLoading}
-            />
-          </Link>
+      {/* counts */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {statsItems.map((item) => (
+          <StatCard key={item.title} {...item} />
         ))}
       </div>
 
-      {/* Current Rates */}
-      <div className="mb-2">
-        <div className="flex items-center">
-          <h2 className="text-xl font-heading text-luxury-charcoal">Current Metal Rates</h2>
-          <div className="h-px flex-grow bg-gold/20 ml-4"></div>
-          <span className="text-xs py-1 px-3 bg-gold-lightest rounded-full text-gold-dark ml-4">Live Prices</span>
+      {/* rates */}
+      <section>
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <h2 className="section-title !mb-0">Current Metal Rates</h2>
+          {anyStale && (
+            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">Some rates are not updated today</span>
+          )}
+          <Link to="/rates" className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 hover:text-zinc-900">
+            <FiRefreshCw className="h-3.5 w-3.5" />Update rates
+          </Link>
         </div>
-        <div className="flex items-center mt-2 space-x-4">
-          <span className="text-xs text-gray-600">Showing latest updated rates</span>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {isLoadingLatestRates || isLoadingAllRates ? (
-          Array(4).fill(0).map((_, index) => (
-            <RateCard key={index} isLoading={true} />
-          ))
-        ) : currentRates && currentRates.length > 0 ? (
-          currentRates.map((rate) => (
-            <RateCard
-              key={rate.rate_id}
-              category={rate.Category?.category_name || rate.category_name}
-              rate={rate.rate_per_gram}
-              trend={rate.percentChange}
-              rateDate={rate.rate_date}
-              isLoading={false}
-            />
-          ))
-        ) : (
-          <div className="col-span-full card-luxury bg-gold-lightest border-l-4 border-gold">
-            <div className="flex items-center">
-              <div className="ml-3">
-                <p className="text-sm font-medium text-luxury-charcoal">
-                  No rate data available. 
-                  <Link to="/rates" className="ml-1 font-semibold text-gold hover:text-gold-dark transition-colors">
-                    Add rates
-                  </Link>
-                </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {ratesLoading ? (
+            Array.from({ length: 4 }).map((_, i) => <RateCard key={i} isLoading />)
+          ) : currentRates.length > 0 ? (
+            currentRates.map((rate) => (
+              <RateCard
+                key={rate.rate_id}
+                category={rate.Category?.category_name || rate.category_name}
+                rate={rate.rate_per_gram}
+                trend={rate.percentChange}
+                prevRate={rate.prevRate}
+                rateDate={rate.rate_date}
+              />
+            ))
+          ) : (
+            <div className="col-span-full flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-zinc-300 bg-white p-6">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold-lightest text-gold"><GiGoldBar className="h-5 w-5" /></span>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-zinc-900">No rates yet</p>
+                <p className="text-xs text-zinc-500">Add today&apos;s gold and silver rates to start billing.</p>
               </div>
+              <Link to="/rates" className="btn btn-primary"><FiPlus className="h-4 w-4" />Add rates</Link>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </section>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 gap-6 mb-10">
-        {/* Removed Rate Trends/Charts section as requested */}
-      </div>
-
-      {/* Recent Transactions Placeholder */}
-      <div className="mb-6">
-        <ChartPlaceholder 
-          title="Recent Transactions" 
-          icon={<BiRupee className="h-6 w-6" />}
-          height="h-96" 
-        />
-      </div>
-    </motion.div>
+      {/* quick actions */}
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-soft">
+        <h2 className="section-title">Quick Actions</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {QUICK.map((q) => (
+            <Link
+              key={q.href}
+              to={q.href}
+              className={`group flex flex-col gap-3 rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md ${
+                q.accent ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-black' : 'border-zinc-200 bg-white hover:border-zinc-300'}`}
+            >
+              <span className={`grid h-10 w-10 place-items-center rounded-xl ${q.accent ? 'bg-white/10 text-white ring-1 ring-white/15' : 'bg-zinc-100 text-zinc-700 group-hover:bg-zinc-900 group-hover:text-white'} transition`}>
+                <q.icon className="h-5 w-5" />
+              </span>
+              <span>
+                <span className={`block text-sm font-semibold ${q.accent ? 'text-white' : 'text-zinc-900'}`}>{q.label}</span>
+                <span className={`block text-xs ${q.accent ? 'text-white/60' : 'text-zinc-500'}`}>{q.hint}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </_motion.div>
   );
 };
 
-export default Dashboard; 
+export default Dashboard;

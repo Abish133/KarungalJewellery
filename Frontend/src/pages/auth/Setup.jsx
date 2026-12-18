@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCreateSetupMutation, useCheckSetupStatusQuery } from '../../store/api/setupApi';
 import { motion } from 'framer-motion';
 import { FiShoppingBag, FiShield, FiUser, FiLoader, FiCheck, FiAlertCircle } from 'react-icons/fi';
-import { GiDiamonds } from 'react-icons/gi';
 import toast from 'react-hot-toast';
 
 const DEFAULT_DATA = {
@@ -188,17 +187,9 @@ const Setup = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center">
-          <div className="h-px w-8 bg-gradient-luxury opacity-50"></div>
-          <GiDiamonds className="text-gold mx-2" />
-          <h2 className="text-xl font-heading text-luxury-charcoal tracking-wide px-2">
-            INITIAL SETUP
-          </h2>
-          <GiDiamonds className="text-gold mx-2" />
-          <div className="h-px w-8 bg-gradient-luxury opacity-50"></div>
-        </div>
-        <p className="text-sm text-gold-dark mt-2 font-display">
+      <div className="mb-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-zinc-900">Initial setup</h2>
+        <p className="mt-1 text-sm text-zinc-500">
           Create your first store, role, and admin account
         </p>
       </div>

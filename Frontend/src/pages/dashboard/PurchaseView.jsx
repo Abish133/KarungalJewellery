@@ -94,42 +94,42 @@ const PurchaseViewPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="bg-white rounded-lg shadow-md p-6 mb-6"
+          className="card mb-6"
         >
           <h2 className="text-xl font-semibold text-gray-800 mb-4">Purchase Information</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div>
-              <span className="block text-sm font-medium text-gray-500">Purchase Date</span>
-              <span className="text-base text-gray-900">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Purchase Date</span>
+              <span className="text-[15px] font-medium text-zinc-900">
                 {new Date(purchaseData.purchase_date).toLocaleDateString()}
               </span>
             </div>
             <div>
-              <span className="block text-sm font-medium text-gray-500">Store Location</span>
-              <span className="text-base text-gray-900">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Store Location</span>
+              <span className="text-[15px] font-medium text-zinc-900">
                 {store?.store_name || 'Unknown'}
               </span>
             </div>
             <div>
-              <span className="block text-sm font-medium text-gray-500">Payment Mode</span>
-              <span className="text-base text-gray-900">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Payment Mode</span>
+              <span className="text-[15px] font-medium text-zinc-900">
                 {purchaseData.payment_mode}
                 {purchaseData.is_credit && ' (Credit Purchase)'}
               </span>
             </div>
             {/* <div>
-              <span className="block text-sm font-medium text-gray-500">Created By</span>
-              <span className="text-base text-gray-900">Employee ID: {purchaseData.created_by}</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Created By</span>
+              <span className="text-[15px] font-medium text-zinc-900">Employee ID: {purchaseData.created_by}</span>
             </div>
             <div>
-              <span className="block text-sm font-medium text-gray-500">Created At</span>
-              <span className="text-base text-gray-900">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Created At</span>
+              <span className="text-[15px] font-medium text-zinc-900">
                 {new Date(purchaseData.created_at).toLocaleString()}
               </span>
             </div>
             <div>
-              <span className="block text-sm font-medium text-gray-500">Updated At</span>
-              <span className="text-base text-gray-900">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Updated At</span>
+              <span className="text-[15px] font-medium text-zinc-900">
                 {new Date(purchaseData.updated_at).toLocaleString()}
               </span>
             </div> */}
@@ -142,25 +142,25 @@ const PurchaseViewPage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white rounded-lg shadow-md p-6 mb-6"
+            className="card mb-6"
           >
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Vendor Details</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
-                <span className="block text-sm font-medium text-gray-500">Vendor Name</span>
-                <span className="text-base text-gray-900">{vendor.name || 'Unknown'}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Vendor Name</span>
+                <span className="text-[15px] font-medium text-zinc-900">{vendor.name || 'Unknown'}</span>
               </div>
               <div>
-                <span className="block text-sm font-medium text-gray-500">Phone</span>
-                <span className="text-base text-gray-900">{vendor.phone || 'N/A'}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Phone</span>
+                <span className="text-[15px] font-medium text-zinc-900">{vendor.phone || 'N/A'}</span>
               </div>
               <div>
-                <span className="block text-sm font-medium text-gray-500">Email</span>
-                <span className="text-base text-gray-900">{vendor.email || 'N/A'}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Email</span>
+                <span className="text-[15px] font-medium text-zinc-900">{vendor.email || 'N/A'}</span>
               </div>
               <div className="sm:col-span-2 lg:col-span-3">
-                <span className="block text-sm font-medium text-gray-500">Address</span>
-                <span className="text-base text-gray-900">{vendor.address || 'N/A'}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Address</span>
+                <span className="text-[15px] font-medium text-zinc-900">{vendor.address || 'N/A'}</span>
               </div>
             </div>
           </motion.div>
@@ -172,7 +172,7 @@ const PurchaseViewPage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="bg-white rounded-lg shadow-md p-6 mb-6"
+            className="card mb-6"
           >
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Credit Payment Details</h2>
             {creditLedgers.map((ledger) => (
@@ -180,20 +180,20 @@ const PurchaseViewPage = () => {
                 {/* <h3 className="text-lg font-medium text-gray-800 mb-3">Credit Ledger {index + 1}</h3> */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <span className="block text-sm font-medium text-gray-500">Due Amount</span>
-                    <span className="text-base text-gray-900">₹{parseFloat(ledger.due_amount || 0).toFixed(2)}</span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Due Amount</span>
+                    <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(ledger.due_amount || 0).toFixed(2)}</span>
                   </div>
                   <div>
-                    <span className="block text-sm font-medium text-gray-500">Paid Amount</span>
-                    <span className="text-base text-gray-900">₹{parseFloat(ledger.paid_amount || 0).toFixed(2)}</span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Paid Amount</span>
+                    <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(ledger.paid_amount || 0).toFixed(2)}</span>
                   </div>
                   <div>
-                    <span className="block text-sm font-medium text-gray-500">Balance Amount</span>
-                    <span className="text-base text-gray-900">₹{parseFloat(ledger.balance_amount || 0).toFixed(2)}</span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Balance Amount</span>
+                    <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(ledger.balance_amount || 0).toFixed(2)}</span>
                   </div>
                   <div>
-                    <span className="block text-sm font-medium text-gray-500">Payment Date</span>
-                    <span className="text-base text-gray-900">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Payment Date</span>
+                    <span className="text-[15px] font-medium text-zinc-900">
                       {ledger.payment_date ? new Date(ledger.payment_date).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
@@ -208,7 +208,7 @@ const PurchaseViewPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="bg-white rounded-lg shadow-md p-6 mb-6"
+          className="card mb-6"
         >
           <h2 className="text-xl font-semibold text-gray-800 mb-4">Purchase Items</h2>
           {purchaseItems.length === 0 ? (
@@ -225,67 +225,67 @@ const PurchaseViewPage = () => {
                   <h3 className="text-lg font-medium text-gray-800 mb-3">Item {index + 1}</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Item Description</span>
-                      <span className="text-base text-gray-900">{item.item_description || 'N/A'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Item Description</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.item_description || 'N/A'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Category</span>
-                      <span className="text-base text-gray-900">{category.category_name || 'Unknown'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Category</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{category.category_name || 'Unknown'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Subcategory</span>
-                      <span className="text-base text-gray-900">{subcategory.subcategory_name || 'Unknown'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Subcategory</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{subcategory.subcategory_name || 'Unknown'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Quantity</span>
-                      <span className="text-base text-gray-900">{item.quantity}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Quantity</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.quantity}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Weight (grams)</span>
-                      <span className="text-base text-gray-900">{item.weight}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Weight (grams)</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.weight}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Purity (%)</span>
-                      <span className="text-base text-gray-900">{item.purity_percentage}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Purity (%)</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.purity_percentage}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Fine Weight</span>
-                      <span className="text-base text-gray-900">{item.fine_weight}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Fine Weight</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.fine_weight}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Rate (₹/gram)</span>
-                      <span className="text-base text-gray-900">{item.rate_per_gram}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Rate (₹/gram)</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.rate_per_gram}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">HSN Code</span>
-                      <span className="text-base text-gray-900">{item.hsn_code || 'N/A'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">HSN Code</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.hsn_code || 'N/A'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Making Charges</span>
-                      <span className="text-base text-gray-900">₹{parseFloat(item.making_charges || 0).toFixed(2)}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Making Charges</span>
+                      <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(item.making_charges || 0).toFixed(2)}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Stone Charges</span>
-                      <span className="text-base text-gray-900">₹{parseFloat(item.stone_charges || 0).toFixed(2)}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Stone Charges</span>
+                      <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(item.stone_charges || 0).toFixed(2)}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Wastage (%)</span>
-                      <span className="text-base text-gray-900">{item.wastage_percentage || '0'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Wastage (%)</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.wastage_percentage || '0'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">Wastage Amount</span>
-                      <span className="text-base text-gray-900">₹{parseFloat(item.wastage_amount || 0).toFixed(2)}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Wastage Amount</span>
+                      <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(item.wastage_amount || 0).toFixed(2)}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">GST (%)</span>
-                      <span className="text-base text-gray-900">{item.gst_percentage || '0'}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">GST (%)</span>
+                      <span className="text-[15px] font-medium text-zinc-900">{item.gst_percentage || '0'}</span>
                     </div>
                     <div>
-                      <span className="block text-sm font-medium text-gray-500">GST Amount</span>
-                      <span className="text-base text-gray-900">₹{parseFloat(item.gst_amount || 0).toFixed(2)}</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">GST Amount</span>
+                      <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(item.gst_amount || 0).toFixed(2)}</span>
                     </div>
                     <div className="sm:col-span-2 lg:col-span-3">
-                      <span className="block text-sm font-medium text-gray-500">Item Price (₹)</span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Item Price (₹)</span>
                       <span className="text-base font-semibold text-gray-900">₹{parseFloat(item.item_price || 0).toFixed(2)}</span>
                     </div>
                   </div>
@@ -300,7 +300,7 @@ const PurchaseViewPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5 }}
-          className="bg-white rounded-lg shadow-md p-6 mb-6"
+          className="card mb-6"
         >
           <div className="flex flex-col sm:flex-row justify-between gap-8">
             <div className={purchaseData.is_credit ? 'w-full sm:w-1/2' : 'w-full'}>
@@ -308,11 +308,11 @@ const PurchaseViewPage = () => {
               <div className="space-y-4">
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-gray-500">Total Amount</span>
-                  <span className="text-base text-gray-900">₹{parseFloat(purchaseData.total_amount || 0).toFixed(2)}</span>
+                  <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(purchaseData.total_amount || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-gray-500">Discount Amount</span>
-                  <span className="text-base text-gray-900">₹{parseFloat(purchaseData.discount_amount || 0).toFixed(2)}</span>
+                  <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(purchaseData.discount_amount || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-gray-500">Final Amount</span>
@@ -326,11 +326,11 @@ const PurchaseViewPage = () => {
                 <div className="space-y-4">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-500">Total Due</span>
-                    <span className="text-base text-gray-900">₹{parseFloat(creditLedgers[0]?.due_amount || 0).toFixed(2)}</span>
+                    <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(creditLedgers[0]?.due_amount || 0).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-500">Paid Amount</span>
-                    <span className="text-base text-gray-900">₹{parseFloat(creditLedgers[0]?.paid_amount || 0).toFixed(2)}</span>
+                    <span className="text-[15px] font-medium text-zinc-900">₹{parseFloat(creditLedgers[0]?.paid_amount || 0).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-500">Remaining Due</span>

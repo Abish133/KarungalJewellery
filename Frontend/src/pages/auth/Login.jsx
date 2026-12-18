@@ -6,7 +6,6 @@ import { selectAuthError, selectAuthLoading, selectUserRole, selectIsAdmin } fro
 import { motion } from 'framer-motion';
 import { FiMail, FiLock, FiLoader, FiEye, FiEyeOff } from 'react-icons/fi';
 import { RiLockPasswordLine } from 'react-icons/ri';
-import { GiDiamonds } from 'react-icons/gi';
 import toast from 'react-hot-toast';
 
 const Login = () => {
@@ -118,29 +117,22 @@ const Login = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center">
-          <div className="h-px w-8 bg-gradient-luxury opacity-50"></div>
-          <GiDiamonds className="text-gold mx-2" />
-          <h2 className="text-2xl font-heading text-luxury-charcoal tracking-wide px-2">
-            SIGN IN
-          </h2>
-          <GiDiamonds className="text-gold mx-2" />
-          <div className="h-px w-8 bg-gradient-luxury opacity-50"></div>
-        </div>
+      <div className="mb-7">
+        <h2 className="text-2xl font-semibold tracking-tight text-zinc-900">Welcome back</h2>
+        <p className="mt-1 text-sm text-zinc-500">Sign in to continue to your shop.</p>
         {/* <p className="text-sm text-gold-dark mt-2 font-display">
           Access your premium jewelry management system
         </p> */}
       </div>
 
-      <form className="space-y-6" onSubmit={handleSubmit}>
+      <form className="space-y-5" onSubmit={handleSubmit}>
         <div className="group">
-          <label htmlFor="email" className="block text-sm font-medium text-luxury-charcoal mb-1 ml-1 group-focus-within:text-gold-dark transition-colors">
+          <label htmlFor="email" className="label">
             Email Address
           </label>
           <div className="relative rounded-md group">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none group-focus-within:text-gold transition-colors">
-              <FiMail className="h-5 w-5 text-gold" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
+              <FiMail className="h-4 w-4" />
             </div>
             <input
               id="email"
@@ -150,21 +142,19 @@ const Login = () => {
               required
               value={formData.email}
               onChange={handleChange}
-              className="input-field pl-12 py-3 focus:ring-gold focus:border-gold group transition-all"
+              className="input-field h-11 pl-10"
               placeholder="Enter your email"
             />
-            {/* Animated bottom border */}
-            <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-luxury group-focus-within:w-full transition-all duration-300"></div>
           </div>
         </div>
 
         <div className="group">
-          <label htmlFor="password" className="block text-sm font-medium text-luxury-charcoal mb-1 ml-1 group-focus-within:text-gold-dark transition-colors">
+          <label htmlFor="password" className="label">
             Password
           </label>
           <div className="relative rounded-md group">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <FiLock className="h-5 w-5 text-gold" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
+              <FiLock className="h-4 w-4" />
             </div>
             <input
               id="password"
@@ -174,22 +164,20 @@ const Login = () => {
               required
               value={formData.password}
               onChange={handleChange}
-              className="input-field pl-12 pr-12 py-3 focus:ring-gold focus:border-gold group transition-all"
+              className="input-field h-11 pl-10 pr-11"
               placeholder="Enter your password"
             />
             {/* Password visibility toggle button */}
             <div 
-              className="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer text-gold hover:text-gold-dark"
+              className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3.5 text-zinc-400 hover:text-zinc-800"
               onClick={togglePasswordVisibility}
             >
-              {showPassword ? <FiEyeOff className="h-5 w-5" /> : <FiEye className="h-5 w-5" />}
+              {showPassword ? <FiEyeOff className="h-4 w-4" /> : <FiEye className="h-4 w-4" />}
             </div>
-            {/* Animated bottom border */}
-            <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-luxury group-focus-within:w-full transition-all duration-300"></div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center">
             <input
               id="remember_me"
@@ -197,20 +185,15 @@ const Login = () => {
               type="checkbox"
               checked={rememberMe}
               onChange={handleRememberMeChange}
-              className="h-4 w-4 text-gold-dark focus:ring-gold-dark border-gray-300 rounded"
+              className="h-4 w-4 rounded"
             />
-            <label htmlFor="remember_me" className="ml-2 block text-sm text-luxury-charcoal">
+            <label htmlFor="remember_me" className="ml-2 block text-sm text-zinc-600">
               Remember me
             </label>
           </div>
           <div>
-            <Link to="/forgot-password" className="text-sm font-medium text-gold hover:text-gold-dark">
+            <Link to="/forgot-password" className="text-sm font-semibold text-gold-dark hover:text-gold-darker">
               Forgot your password?
-            </Link>
-          </div>
-          <div>
-            <Link to="/setup" className="text-sm font-medium text-gold hover:text-gold-dark">
-              First time? Run setup
             </Link>
           </div>
         </div>
@@ -219,13 +202,18 @@ const Login = () => {
           <button
             type="submit"
             disabled={isLoading || loginLoading}
-            className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-luxury hover:bg-gold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gold disabled:opacity-50"
+            className="btn btn-primary h-11 w-full"
           >
             {(isLoading || loginLoading) ? (
               <FiLoader className="animate-spin h-5 w-5 mr-2" />
             ) : 'Sign in'}
           </button>
         </div>
+
+        <p className="border-t border-zinc-100 pt-5 text-center text-sm text-zinc-500">
+          First time here?{' '}
+          <Link to="/setup" className="font-semibold text-zinc-900 hover:underline">Run setup</Link>
+        </p>
       </form>
     </motion.div>
   );

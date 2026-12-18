@@ -344,7 +344,7 @@
 //   };
  
 //   if (isLoadingEstimate || !invoiceData) {
-//     return <div className="container mx-auto px-4 py-6">Loading estimate data...</div>;
+//     return <div className="w-full">Loading estimate data...</div>;
 //   }
  
 //   const totalCGST = invoiceData.items.reduce((sum, item) => {
@@ -365,7 +365,7 @@
 //   }
  
 //   return (
-//     <div className="container mx-auto px-4 py-6">
+//     <div className="w-full">
 //       {isDownloading && (
 //         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
 //           <div className="bg-white p-6 rounded-lg shadow-lg text-center">
@@ -578,13 +578,13 @@
 //           <div className="flex justify-end mt-6 print:hidden">
 //             <button
 //               onClick={handlePrint}
-//               className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+//               className="btn btn-secondary"
 //             >
 //               <FiPrinter className="mr-2" /> Print Estimate
 //             </button>
 //             <button
 //               onClick={handleDownloadPDF}
-//               className="download-button flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+//               className="download-button btn btn-primary"
 //               disabled={isDownloading}
 //             >
 //               <FiDownload className="mr-2" /> {isDownloading ? 'Processing...' : 'Download PDF'}
@@ -653,6 +653,7 @@
 
 
 
+import BusyIndicator from '../../components/ui/BusyIndicator';
 import React, { useEffect, useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiPrinter, FiArrowLeft, FiDownload } from 'react-icons/fi';
@@ -984,7 +985,7 @@ const EstimateCreateInvoice = () => {
   };
 
   if (isLoadingEstimate || !invoiceData) {
-    return <div className="container mx-auto px-4 py-6">Loading estimate data...</div>;
+    return <div className="w-full">Loading estimate data...</div>;
   }
 
   const totalCGST = invoiceData.items.reduce((sum, item) => {
@@ -1005,15 +1006,8 @@ const EstimateCreateInvoice = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6">
-      {isDownloading && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-            <p className="text-gray-700">Downloading PDF...</p>
-          </div>
-        </div>
-      )}
+    <div className="w-full">
+      <BusyIndicator show={isDownloading} label="Downloading PDF…" />
 
       <div className="max-w-4xl mx-auto bg-white" ref={componentRef}>
         <div className="p-6 border border-gray-200">
@@ -1228,19 +1222,19 @@ const EstimateCreateInvoice = () => {
           <div className="flex justify-end mt-6 print:hidden">
             <button
               onClick={handleBack}
-              className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+              className="btn btn-secondary"
             >
               <FiArrowLeft className="mr-2" /> Back
             </button>
             <button
               onClick={handlePrint}
-              className="flex items-center bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-colors mr-4"
+              className="btn btn-secondary"
             >
               <FiPrinter className="mr-2" /> Print Estimate
             </button>
             <button
               onClick={handleDownloadPDF}
-              className="download-button flex items-center bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+              className="download-button btn btn-primary"
               disabled={isDownloading}
             >
               <FiDownload className="mr-2" /> {isDownloading ? 'Processing...' : 'Download PDF'}

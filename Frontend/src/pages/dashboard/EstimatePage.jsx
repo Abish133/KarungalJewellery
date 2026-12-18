@@ -48,7 +48,7 @@
 //         <div className="p-4 bg-red-100 text-red-700 rounded-md">
 //           <p>Something went wrong: {this.state.error?.message || 'Unknown error'}</p>
 //           <button
-//             className="mt-2 bg-red-500 text-white px-4 py-2 rounded-md"
+//             className="btn btn-danger mt-2"
 //             onClick={() => this.setState({ hasError: false, error: null })}
 //           >
 //             Retry
@@ -66,37 +66,37 @@
 //   //   const style = document.createElement('style');
 //   //   style.innerHTML = `
 //   //     input:focus, select:focus, textarea:focus {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //     }
 //   //     select:focus {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //     }
 //   //     .product-select {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //       outline: none !important;
-//   //       box-shadow: 0 0 0 2px #f5d77f !important;
+//   //       box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
 //   //       background-color: white !important;
 //   //     }
 //   //     .product-select:focus {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //       outline: none !important;
-//   //       box-shadow: 0 0 0 2px #f5d77f !important;
+//   //       box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
 //   //     }
 //   //     .product-select:hover {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //       outline: none !important;
-//   //       box-shadow: 0 0 0 2px #f5d77f !important;
+//   //       box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
 //   //     }
 //   //     .product-select:active {
-//   //       --tw-ring-color: #f5d77f !important;
-//   //       border-color: #f5d77f !important;
+//   //       --tw-ring-color: #18181b !important;
+//   //       border-color: #18181b !important;
 //   //       outline: none !important;
-//   //       box-shadow: 0 0 0 2px #f5d77f !important;
+//   //       box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
 //   //     }
 //   //   `;
 //   //   document.head.appendChild(style);
@@ -886,7 +886,7 @@
 
 //   return (
 //     <ErrorBoundary>
-//       <div className="container mx-auto px-4 py-6">
+//       <div className="w-full">
 //         <h1 className="text-2xl font-semibold text-gray-800 mb-6">New Estimate</h1>
 
 //         <form onSubmit={handleSubmit}>
@@ -894,9 +894,9 @@
 //           <motion.div
 //             initial={{ opacity: 0, y: 20 }}
 //             animate={{ opacity: 1, y: 0 }}
-//             className="bg-white rounded-md shadow-sm p-6 mb-6"
+//             className="card mb-6"
 //           >
-//             <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Information</h2>
+//             <h2 className="section-title">Estimate Information</h2>
 //             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
 //               <FormField
 //                 label="Estimate Number"
@@ -912,10 +912,10 @@
 //                 max={currentDate}
 //               />
 //               <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-1">Store Location</label>
+//                 <label className="label">Store Location</label>
 //                 <input
 //                   type="text"
-//                   className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                   className="input-field"
 //                   value={storeData?.store_name || (isLoadingStore ? 'Loading...' : 'No store selected')}
 //                   disabled
 //                   readOnly
@@ -926,10 +926,10 @@
 //             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
 //             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //               <div className="relative">
-//                 <label className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile</label>
+//                 <label className="label">Customer Mobile</label>
 //                 <input
 //                   type="text"
-//                   className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                   className="input-field"
 //                   placeholder="Enter Customer Mobile"
 //                   value={customerMobile}
 //                   onChange={(e) => handleCustomerMobileChange(e.target.value)}
@@ -937,11 +937,11 @@
 //                 />
 //                 {isSearchingCustomers && <p className="text-sm text-gray-500 mt-1">Searching customers...</p>}
 //                 {customerSearchResults.length > 0 && (
-//                   <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+//                   <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
 //                     {customerSearchResults.map((customer) => (
 //                       <div
 //                         key={customer.id}
-//                         className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+//                         className="mx-1 cursor-pointer rounded-lg px-3 py-2 text-sm hover:bg-zinc-50"
 //                         onClick={() => selectCustomer(customer)}
 //                       >
 //                         {customer.mobile} - {customer.name}
@@ -950,9 +950,9 @@
 //                   </div>
 //                 )}
 //                 {showAddCustomer && customerMobile.length >= 2 && (
-//                   <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+//                   <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
 //                     <div
-//                       className="px-4 py-2 text-primary-600 hover:bg-gray-100 cursor-pointer flex items-center"
+//                       className="mx-1 flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
 //                       onClick={() => navigate('/customer')}
 //                     >
 //                       <FiPlus size={16} className="mr-2" /> Add New Customer
@@ -969,10 +969,10 @@
 //             </div>
 //             <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mt-4">
 //               <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-1">Payment Mode</label>
+//                 <label className="label">Payment Mode</label>
 //                 <div className="flex items-center space-x-6">
 //                   <select
-//                     className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                     className="input-field"
 //                     value={paymentMode}
 //                     onChange={(e) => setPaymentMode(e.target.value)}
 //                   >
@@ -1000,15 +1000,15 @@
 //                 <h3 className="text-md font-medium text-gray-700 mb-2">Customer Details</h3>
 //                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 //                   <div>
-//                     <label className="block text-xs text-gray-500">Name</label>
+//                     <label className="block text-[11px] font-medium text-zinc-500">Name</label>
 //                     <p className="text-sm">{customerName}</p>
 //                   </div>
 //                   <div>
-//                     <label className="block text-xs text-gray-500">Mobile</label>
+//                     <label className="block text-[11px] font-medium text-zinc-500">Mobile</label>
 //                     <p className="text-sm">{customerMobile}</p>
 //                   </div>
 //                   <div>
-//                     <label className="block text-xs text-gray-500">Address</label>
+//                     <label className="block text-[11px] font-medium text-zinc-500">Address</label>
 //                     <p className="text-sm">{customerAddress || 'No address available'}</p>
 //                   </div>
 //                 </div>
@@ -1021,9 +1021,9 @@
 //             <motion.div
 //               initial={{ opacity: 0, y: 20 }}
 //               animate={{ opacity: 1, y: 0 }}
-//               className="bg-white rounded-md shadow-sm p-6 mb-6"
+//               className="card mb-6"
 //             >
-//               <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Payment Details</h2>
+//               <h2 className="section-title">Credit Payment Details</h2>
 //               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //                 <FormField
 //                   label="Initial Payment"
@@ -1049,9 +1049,9 @@
 //             initial={{ opacity: 0, y: 20 }}
 //             animate={{ opacity: 1, y: 0 }}
 //             transition={{ delay: 0.1 }}
-//             className="bg-white rounded-md shadow-sm p-6 mb-6"
+//             className="card mb-6"
 //           >
-//             <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Items</h2>
+//             <h2 className="section-title">Estimate Items</h2>
 //             {estimateItems.map((item, index) => (
 //               <div key={item.id} className="mb-6 border-b pb-6 last:border-0 last:pb-0">
 //                 <div className="flex justify-between items-center mb-4">
@@ -1068,7 +1068,7 @@
 //                 </div>
 //                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 //                   <div>
-//                     <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
+//                     <label className="label">Product</label>
 //                     <select
 //                       className="input-field w-full border border-gray-300 rounded-md p-2 product-select"
 //                       value={item.product_id}
@@ -1078,8 +1078,8 @@
 //                       }}
 //                       disabled={isLoadingProducts}
 //                       // style={{
-//                       //   borderColor: '#f5d77f',
-//                       //   boxShadow: '0 0 0 2px #f5d77f',
+//                       //   borderColor: '#18181b',
+//                       //   boxShadow: '0 0 0 3px rgb(24 24 27 / 0.12)',
 //                       //   outline: 'none'
 //                       // }}
 //                     >
@@ -1095,11 +1095,11 @@
 //                     )}
 //                   </div>
 //                   <div>
-//                     <label className="block text-sm font-medium text-gray-700 mb-1">Product Code</label>
+//                     <label className="label">Product Code</label>
 //                     <div className="flex items-center gap-2">
 //                       <input
 //                         type="text"
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         placeholder="Enter or scan product code"
 //                         value={item.product_code}
 //                         onChange={(e) => {
@@ -1117,8 +1117,8 @@
 //                           }
 //                         }}
 //                          style={{
-//                         border: '2px solid #f5d77f',
-//                         boxShadow: '0 0 0 2px #f5d77f',
+//                         border: '1px solid #18181b',
+//                         boxShadow: '0 0 0 3px rgb(24 24 27 / 0.12)',
 //                         outline: 'none',
 //                         backgroundColor: 'white'
 //                       }}
@@ -1291,7 +1291,7 @@
 //             <button
 //               type="button"
 //               onClick={toggleExchangeSection}
-//               className="flex items-center text-blue-600 hover:text-blue-800 bg Umbelliferoneblue-50 px-4 py-2 rounded-md"
+//               className="btn btn-secondary"
 //             >
 //               {showExchangeSection ? 'Hide Exchange Products' : 'Add Exchange Products'}
 //             </button>
@@ -1300,9 +1300,9 @@
 //             <motion.div
 //               initial={{ opacity: 0, y: 20 }}
 //               animate={{ opacity: 1, y: 0 }}
-//               className="bg-white rounded-md shadow-sm p-6 mb-6"
+//               className="card mb-6"
 //             >
-//               <h2 className="text-xl font-semibold mb-4">Exchange Products</h2>
+//               <h2 className="section-title">Exchange Products</h2>
 //               {exchangeProducts.map((item, index) => (
 //                 <div key={item.id} className="border p-4 rounded-md mb-4 relative">
 //                   <button
@@ -1313,19 +1313,19 @@
 //                   </button>
 //                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+//                       <label className="label">Item Name</label>
 //                       <input
 //                         type="text"
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         value={item.exchange_product_name}
 //                         onChange={(e) => handleExchangeProductChange(item.id, 'exchange_product_name', e.target.value)}
 //                         placeholder="Enter item name"
 //                       />
 //                     </div>
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+//                       <label className="label">Category</label>
 //                       <select
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         value={item.category_id}
 //                         onChange={(e) => handleExchangeProductChange(item.id, 'category_id', e.target.value)}
 //                         disabled={isLoadingCategories}
@@ -1355,9 +1355,9 @@
 //                   </div>
 //                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Subcategory</label>
+//                       <label className="label">Subcategory</label>
 //                       <select
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         value={item.subcategory_id}
 //                         onChange={(e) => handleExchangeProductChange(item.id, 'subcategory_id', e.target.value)}
 //                         disabled={isLoadingSubcategories}
@@ -1385,10 +1385,10 @@
 //                       )}
 //                     </div>
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Weight (grams)</label>
+//                       <label className="label">Weight (grams)</label>
 //                       <input
 //                         type="text"
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         placeholder="0.00"
 //                         value={item.weight}
 //                         onChange={(e) => handleExchangeProductChange(item.id, 'weight', e.target.value)}
@@ -1397,7 +1397,7 @@
 //                   </div>
 //                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Rate (₹/gram)</label>
+//                       <label className="label">Rate (₹/gram)</label>
 //                       <input
 //                         type="text"
 //                         className="input-field w-full border border-gray-300 rounded-md p-2 bg-gray-100"
@@ -1407,10 +1407,10 @@
 //                       />
 //                     </div>
 //                     <div>
-//                       <label className="block text-sm font-medium text-gray-700 mb-1">Value (₹)</label>
+//                       <label className="label">Value (₹)</label>
 //                       <input
 //                         type="text"
-//                         className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                         className="input-field"
 //                         value={item.value}
 //                         onChange={(e) => handleExchangeProductChange(item.id, 'value', e.target.value)}
 //                         placeholder="0.00"
@@ -1434,50 +1434,50 @@
 //             initial={{ opacity: 0, y: 20 }}
 //             animate={{ opacity: 1, y: 0 }}
 //             transition={{ delay: 0.3 }}
-//             className="bg-white rounded-md shadow-sm p-6 mb-6"
+//             className="card mb-6"
 //           >
 //             <div className="flex justify-between">
 //               <div className={isCreditEstimate ? 'w-1/2' : 'w-full'}>
-//                 <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Summary</h2>
+//                 <h2 className="section-title">Estimate Summary</h2>
 //                 <div className="mb-4">
-//                   <label className="block text-sm font-medium text-gray-700 mb-1">Total Amount</label>
-//                   <div className="input-field bg-gray-100 p-2 text-right">₹{totalAmount.toFixed(2)}</div>
+//                   <label className="label">Total Amount</label>
+//                   <div className="input-field num bg-zinc-50 text-right">₹{totalAmount.toFixed(2)}</div>
 //                 </div>
 //                 <div className="mb-4">
-//                   <label className="block text-sm font-medium text-gray-700 mb-1">Discount Amount</label>
+//                   <label className="label">Discount Amount</label>
 //                   <input
 //                     type="text"
-//                     className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+//                     className="input-field"
 //                     placeholder="0.00"
 //                     value={discount}
 //                     onChange={(e) => handleDiscountChange(e.target.value)}
 //                   />
 //                 </div>
 //                 <div className="mb-4">
-//                   <label className="block text-sm font-medium text-gray-700 mb-1">Exchange Value</label>
-//                   <div className="input-field bg-gray-100 p-2 text-right">₹{exchangeValue.toFixed(2)}</div>
+//                   <label className="label">Exchange Value</label>
+//                   <div className="input-field num bg-zinc-50 text-right">₹{exchangeValue.toFixed(2)}</div>
 //                 </div>
 //                 <div>
-//                   <label className="block text-sm font-medium text-gray-700 mb-1">Final Amount</label>
-//                   <div className="input-field bg-gray-100 p-2 text-right font-bold">₹{finalAmount.toFixed(2)}</div>
+//                   <label className="label">Final Amount</label>
+//                   <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">₹{finalAmount.toFixed(2)}</div>
 //                 </div>
 //               </div>
 //               {isCreditEstimate && (
 //                 <div className="w-1/2 ml-8">
-//                   <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Summary</h2>
+//                   <h2 className="section-title">Credit Summary</h2>
 //                   <div className="mb-4">
-//                     <label className="block text-sm font-medium text-gray-700 mb-1">Total Due</label>
-//                     <div className="input-field bg-gray-100 p-2 text-right">₹{finalAmount.toFixed(2)}</div>
+//                     <label className="label">Total Due</label>
+//                     <div className="input-field num bg-zinc-50 text-right">₹{finalAmount.toFixed(2)}</div>
 //                   </div>
 //                   <div className="mb-4">
-//                     <label className="block text-sm font-medium text-gray-700 mb-1">Initial Payment</label>
-//                     <div className="input-field bg-gray-100 p-2 text-right">
+//                     <label className="label">Initial Payment</label>
+//                     <div className="input-field num bg-zinc-50 text-right">
 //                       ₹{(parseFloat(initialPayment) || 0).toFixed(2)}
 //                     </div>
 //                   </div>
 //                   <div>
-//                     <label className="block text-sm font-medium text-gray-700 mb-1">Remaining Due</label>
-//                     <div className="input-field bg-gray-100 p-2 text-right font-bold">
+//                     <label className="label">Remaining Due</label>
+//                     <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
 //                       ₹{(finalAmount - (parseFloat(initialPayment) || 0)).toFixed(2)}
 //                     </div>
 //                   </div>
@@ -1491,14 +1491,14 @@
 //             <button
 //               type="button"
 //               onClick={handleCancel}
-//               className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+//               className="btn btn-secondary"
 //               disabled={isSaving}
 //             >
 //               Cancel
 //             </button>
 //             <button
 //               type="submit"
-//               className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+//               className="btn btn-primary"
 //               disabled={isSaving}
 //             >
 //               {isSaving ? 'Saving...' : 'Create Estimate'}
@@ -1563,7 +1563,7 @@ class ErrorBoundary extends React.Component {
         <div className="p-4 bg-red-100 text-red-700 rounded-md">
           <p>Something went wrong: {this.state.error?.message || 'Unknown error'}</p>
           <button
-            className="mt-2 bg-red-500 text-white px-4 py-2 rounded-md"
+            className="btn btn-danger mt-2"
             onClick={() => this.setState({ hasError: false, error: null })}
           >
             Retry
@@ -1581,47 +1581,47 @@ const EstimatePage = () => {
     const style = document.createElement('style');
     style.innerHTML = `
       input:focus, select:focus, textarea:focus {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
       select:focus {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
       .product-select {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
         background-color: white !important;
       }
       .product-select:focus {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
       .product-select:hover {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
       .product-select:active {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
       .input-field:focus {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
         outline: none !important;
-        box-shadow: 0 0 0 2px #f5d77f !important;
+        box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12) !important;
       }
     `;
     document.head.appendChild(style);
@@ -2594,17 +2594,17 @@ const EstimatePage = () => {
 
   return (
     <ErrorBoundary>
-      <div className="container mx-auto px-4 py-6">
-        <h1 className="text-2xl font-semibold text-gray-800 mb-6">New Estimate</h1>
+      <div className="w-full">
+        <h1 className="page-title-bar">New Estimate</h1>
 
         <form onSubmit={handleSubmit}>
           {/* Estimate Information */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Information</h2>
+            <h2 className="section-title">Estimate Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <FormField
                 label="Estimate Number"
@@ -2620,10 +2620,10 @@ const EstimatePage = () => {
                 max={currentDate}
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Store Location</label>
+                <label className="label">Store Location</label>
                 <input
                   type="text"
-                  className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                  className="input-field"
                   value={storeData?.store_name || (isLoadingStore ? 'Loading...' : 'No store selected')}
                   disabled
                   readOnly
@@ -2634,10 +2634,10 @@ const EstimatePage = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="relative">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile</label>
+                <label className="label">Customer Mobile</label>
                 <input
                   type="text"
-                  className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                  className="input-field"
                   placeholder="Enter Customer Mobile"
                   value={customerMobile}
                   onChange={(e) => handleCustomerMobileChange(e.target.value)}
@@ -2645,11 +2645,11 @@ const EstimatePage = () => {
                 />
                 {isSearchingCustomers && <p className="text-sm text-gray-500 mt-1">Searching customers...</p>}
                 {customerSearchResults.length > 0 && (
-                  <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+                  <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
                     {customerSearchResults.map((customer) => (
                       <div
                         key={customer.id}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                        className="mx-1 cursor-pointer rounded-lg px-3 py-2 text-sm hover:bg-zinc-50"
                         onClick={() => selectCustomer(customer)}
                       >
                         {customer.mobile} - {customer.name}
@@ -2658,9 +2658,9 @@ const EstimatePage = () => {
                   </div>
                 )}
                 {showAddCustomer && customerMobile.length >= 2 && (
-                  <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+                  <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
                     <div
-                      className="px-4 py-2 text-primary-600 hover:bg-gray-100 cursor-pointer flex items-center"
+                      className="mx-1 flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
                       onClick={() => navigate('/customer')}
                     >
                       <FiPlus size={16} className="mr-2" /> Add New Customer
@@ -2677,10 +2677,10 @@ const EstimatePage = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mt-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Payment Mode</label>
+                <label className="label">Payment Mode</label>
                 <div className="flex items-center space-x-6">
                   <select
-                    className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                    className="input-field"
                     value={paymentMode}
                     onChange={(e) => setPaymentMode(e.target.value)}
                   >
@@ -2708,15 +2708,15 @@ const EstimatePage = () => {
                 <h3 className="text-md font-medium text-gray-700 mb-2">Customer Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-500">Name</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Name</label>
                     <p className="text-sm">{customerName}</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500">Mobile</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Mobile</label>
                     <p className="text-sm">{customerMobile}</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500">Address</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Address</label>
                     <p className="text-sm">{customerAddress || 'No address available'}</p>
                   </div>
                 </div>
@@ -2729,9 +2729,9 @@ const EstimatePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-md shadow-sm p-6 mb-6"
+              className="card mb-6"
             >
-              <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Payment Details</h2>
+              <h2 className="section-title">Credit Payment Details</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   label="Initial Payment"
@@ -2757,9 +2757,9 @@ const EstimatePage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Items</h2>
+            <h2 className="section-title">Estimate Items</h2>
             {estimateItems.map((item, index) => (
               <div key={item.id} className="mb-6 border-b pb-6 last:border-0 last:pb-0">
                 <div className="flex justify-between items-center mb-4">
@@ -2776,7 +2776,7 @@ const EstimatePage = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                    <label className="label">Product</label>
                     <select
                       className="input-field w-full border border-gray-300 rounded-md p-2 "
                       value={item.product_id}
@@ -2786,8 +2786,8 @@ const EstimatePage = () => {
                       }}
                       disabled={isLoadingProducts}
                     // style={{
-                    //   borderColor: '#f5d77f',
-                    //   boxShadow: '0 0 0 2px #f5d77f',
+                    //   borderColor: '#18181b',
+                    //   boxShadow: '0 0 0 3px rgb(24 24 27 / 0.12)',
                     //   outline: 'none'
                     // }}
                     >
@@ -2803,11 +2803,11 @@ const EstimatePage = () => {
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Product Code</label>
+                    <label className="label">Product Code</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         placeholder="Enter or scan product code"
                         value={item.product_code}
                         onChange={(e) => {
@@ -2825,8 +2825,8 @@ const EstimatePage = () => {
                           }
                         }}
                         style={{
-                          border: '2px solid #f5d77f',
-                          boxShadow: '0 0 0 2px #f5d77f',
+                          border: '1px solid #18181b',
+                          boxShadow: '0 0 0 3px rgb(24 24 27 / 0.12)',
                           outline: 'none',
                           backgroundColor: 'white'
                         }}
@@ -2998,7 +2998,7 @@ const EstimatePage = () => {
             <button
               type="button"
               onClick={toggleExchangeSection}
-              className="flex items-center text-blue-600 hover:text-blue-800 bg Umbelliferoneblue-50 px-4 py-2 rounded-md"
+              className="btn btn-secondary"
             >
               {showExchangeSection ? 'Hide Exchange Products' : 'Add Exchange Products'}
             </button>
@@ -3007,9 +3007,9 @@ const EstimatePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-md shadow-sm p-6 mb-6"
+              className="card mb-6"
             >
-              <h2 className="text-xl font-semibold mb-4">Exchange Products</h2>
+              <h2 className="section-title">Exchange Products</h2>
               {exchangeProducts.map((item, index) => (
                 <div key={item.id} className="border p-4 rounded-md mb-4 relative">
                   <button
@@ -3020,19 +3020,19 @@ const EstimatePage = () => {
                   </button>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+                      <label className="label">Item Name</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.exchange_product_name}
                         onChange={(e) => handleExchangeProductChange(item.id, 'exchange_product_name', e.target.value)}
                         placeholder="Enter item name"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                      <label className="label">Category</label>
                       <select
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.category_id}
                         onChange={(e) => handleExchangeProductChange(item.id, 'category_id', e.target.value)}
                         disabled={isLoadingCategories}
@@ -3062,9 +3062,9 @@ const EstimatePage = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Subcategory</label>
+                      <label className="label">Subcategory</label>
                       <select
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.subcategory_id}
                         onChange={(e) => handleExchangeProductChange(item.id, 'subcategory_id', e.target.value)}
                         disabled={isLoadingSubcategories}
@@ -3092,10 +3092,10 @@ const EstimatePage = () => {
                       )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Weight (grams)</label>
+                      <label className="label">Weight (grams)</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         placeholder="0.00"
                         value={item.weight}
                         onChange={(e) => handleExchangeProductChange(item.id, 'weight', e.target.value)}
@@ -3104,7 +3104,7 @@ const EstimatePage = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Rate (₹/gram)</label>
+                      <label className="label">Rate (₹/gram)</label>
                       <input
                         type="text"
                         className="input-field w-full border border-gray-300 rounded-md p-2 bg-gray-100"
@@ -3114,10 +3114,10 @@ const EstimatePage = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Value (₹)</label>
+                      <label className="label">Value (₹)</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.value}
                         onChange={(e) => handleExchangeProductChange(item.id, 'value', e.target.value)}
                         placeholder="0.00"
@@ -3141,50 +3141,50 @@ const EstimatePage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
             <div className="flex justify-between">
               <div className={isCreditEstimate ? 'w-1/2' : 'w-full'}>
-                <h2 className="text-lg font-medium text-gray-700 mb-4">Estimate Summary</h2>
+                <h2 className="section-title">Estimate Summary</h2>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Total Amount</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">₹{totalAmount.toFixed(2)}</div>
+                  <label className="label">Total Amount</label>
+                  <div className="input-field num bg-zinc-50 text-right">₹{totalAmount.toFixed(2)}</div>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Discount Amount</label>
+                  <label className="label">Discount Amount</label>
                   <input
                     type="text"
-                    className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                    className="input-field"
                     placeholder="0.00"
                     value={discount}
                     onChange={(e) => handleDiscountChange(e.target.value)}
                   />
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Exchange Value</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">₹{exchangeValue.toFixed(2)}</div>
+                  <label className="label">Exchange Value</label>
+                  <div className="input-field num bg-zinc-50 text-right">₹{exchangeValue.toFixed(2)}</div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Final Amount</label>
-                  <div className="input-field bg-gray-100 p-2 text-right font-bold">₹{finalAmount.toFixed(2)}</div>
+                  <label className="label">Final Amount</label>
+                  <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">₹{finalAmount.toFixed(2)}</div>
                 </div>
               </div>
               {isCreditEstimate && (
                 <div className="w-1/2 ml-8">
-                  <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Summary</h2>
+                  <h2 className="section-title">Credit Summary</h2>
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Total Due</label>
-                    <div className="input-field bg-gray-100 p-2 text-right">₹{finalAmount.toFixed(2)}</div>
+                    <label className="label">Total Due</label>
+                    <div className="input-field num bg-zinc-50 text-right">₹{finalAmount.toFixed(2)}</div>
                   </div>
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Initial Payment</label>
-                    <div className="input-field bg-gray-100 p-2 text-right">
+                    <label className="label">Initial Payment</label>
+                    <div className="input-field num bg-zinc-50 text-right">
                       ₹{(parseFloat(initialPayment) || 0).toFixed(2)}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Remaining Due</label>
-                    <div className="input-field bg-gray-100 p-2 text-right font-bold">
+                    <label className="label">Remaining Due</label>
+                    <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
                       ₹{(finalAmount - (parseFloat(initialPayment) || 0)).toFixed(2)}
                     </div>
                   </div>
@@ -3198,14 +3198,14 @@ const EstimatePage = () => {
             <button
               type="button"
               onClick={handleCancel}
-              className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn btn-secondary"
               disabled={isSaving}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn btn-primary"
               disabled={isSaving}
             >
               {isSaving ? 'Saving...' : 'Create Estimate'}

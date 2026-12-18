@@ -46,7 +46,7 @@ class ErrorBoundary extends React.Component {
           <p>Something went wrong: {this.state.error?.message || 'Unknown error'}</p>
           <p>Please check the sale ID in the URL and try again.</p>
           <button
-            className="mt-2 bg-red-500 text-white px-4 py-2 rounded-md"
+            className="btn btn-danger mt-2"
             onClick={() => {
               this.setState({ hasError: false, error: null });
               window.location.href = '/sales';
@@ -67,8 +67,8 @@ const UpdateSalePage = () => {
     const style = document.createElement('style');
     style.innerHTML = `
       input:focus, select:focus, textarea:focus {
-        --tw-ring-color: #f5d77f !important;
-        border-color: #f5d77f !important;
+        --tw-ring-color: #18181b !important;
+        border-color: #18181b !important;
       }
     `;
     document.head.appendChild(style);
@@ -84,10 +84,10 @@ const UpdateSalePage = () => {
   // Validate sale ID
   if (!id || isNaN(id)) {
     return (
-      <div className="container mx-auto px-4 py-6">
+      <div className="w-full">
         <p className="text-red-500">Invalid sale ID</p>
         <button
-          className="mt-2 bg-blue-500 text-white px-4 py-2 rounded-md"
+          className="btn btn-primary mt-2"
           onClick={() => navigate('/sales')}
         >
           Back to Sales
@@ -907,21 +907,21 @@ if (!userId || isNaN(parseInt(userId))) {
 
   // Render loading for dependencies
   if (isLoadingStore || isLoadingProducts || isLoadingCategories || isLoadingSubcategories || isLoadingInventory) {
-    return <div className="container mx-auto px-4 py-6">Loading dependencies...</div>;
+    return <div className="w-full">Loading dependencies...</div>;
   }
 
   // Render loading, error, or main content
   if (isLoadingSale || isFetching) {
-    return <div className="container mx-auto px-4 py-6">Loading sale data...</div>;
+    return <div className="w-full">Loading sale data...</div>;
   }
 
   if (saleError) {
     console.error('Sale query error:', saleError);
     return (
-      <div className="container mx-auto px-4 py-6">
+      <div className="w-full">
         <p className="text-red-500">Error: {saleError?.data?.message || 'Failed to load sale data'}</p>
         <button
-          className="mt-2 bg-blue-500 text-white px-4 py-2 rounded-md"
+          className="btn btn-primary mt-2"
           onClick={() => navigate('/sales')}
         >
           Back to Sales
@@ -932,16 +932,16 @@ if (!userId || isNaN(parseInt(userId))) {
 
   return (
     <ErrorBoundary>
-      <div className="container mx-auto px-4 py-6">
-        <h1 className="text-2xl font-semibold text-gray-800 mb-6">Edit Sale</h1>
+      <div className="w-full">
+        <h1 className="page-title-bar">Edit Sale</h1>
         <form onSubmit={handleSubmit}>
           {/* Sale Information */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-700 mb-4">Sale Information</h2>
+            <h2 className="section-title">Sale Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <FormField label="Invoice ID" value={saleData?.invoice_id || saleId} disabled readOnly />
               <FormField
@@ -953,10 +953,10 @@ if (!userId || isNaN(parseInt(userId))) {
                 required
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Store Location</label>
+                <label className="label">Store Location</label>
                 <input
                   type="text"
-                  className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                  className="input-field"
                   value={storeData?.store_name || 'Loading...'}
                   disabled
                   readOnly
@@ -966,10 +966,10 @@ if (!userId || isNaN(parseInt(userId))) {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="relative">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile</label>
+                <label className="label">Customer Mobile</label>
                 <input
                   type="text"
-                  className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                  className="input-field"
                   placeholder="Enter Customer Mobile"
                   value={customerMobile}
                   onChange={(e) => setCustomerMobile(e.target.value)}
@@ -978,11 +978,11 @@ if (!userId || isNaN(parseInt(userId))) {
                 {isSearchingCustomers && <p className="text-sm text-gray-500 mt-1">Searching...</p>}
                 {searchError && <p className="text-sm text-red-500 mt-1">Failed to search customers</p>}
                 {customerSearchResults.length > 0 && (
-                  <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+                  <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
                     {customerSearchResults.map((customer) => (
                       <div
                         key={customer.id}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                        className="mx-1 cursor-pointer rounded-lg px-3 py-2 text-sm hover:bg-zinc-50"
                         onClick={() => selectCustomer(customer)}
                       >
                         {customer.mobile} - {customer.name}
@@ -991,9 +991,9 @@ if (!userId || isNaN(parseInt(userId))) {
                   </div>
                 )}
                 {showAddCustomer && customerMobile.length >= 2 && (
-                  <div className="absolute z-10 w-full bg-white shadow-lg rounded-md mt-1 border border-gray-200">
+                  <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl shadow-black/10">
                     <div
-                      className="px-4 py-2 text-blue-600 hover:bg-gray-100 cursor-pointer flex items-center"
+                      className="mx-1 flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
                       onClick={() => navigate('/customer')}
                     >
                       <FiPlus size={16} className="mr-2" /> Add New Customer
@@ -1009,10 +1009,10 @@ if (!userId || isNaN(parseInt(userId))) {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mt-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Payment Mode</label>
+                <label className="label">Payment Mode</label>
                 <div className="flex items-center space-x-6">
                   <select
-                    className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                    className="input-field"
                     value={paymentMode}
                     onChange={(e) => setPaymentMode(e.target.value)}
                   >
@@ -1040,15 +1040,15 @@ if (!userId || isNaN(parseInt(userId))) {
                 <h3 className="text-md font-medium text-gray-700 mb-2">Customer Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-500">Name</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Name</label>
                     <p className="text-sm">{customerName}</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500">Mobile</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Mobile</label>
                     <p className="text-sm">{customerMobile}</p>
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500">Customer ID</label>
+                    <label className="block text-[11px] font-medium text-zinc-500">Customer ID</label>
                     <p className="text-sm">{selectedCustomer}</p>
                   </div>
                 </div>
@@ -1061,9 +1061,9 @@ if (!userId || isNaN(parseInt(userId))) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-md shadow-sm p-6 mb-6"
+              className="card mb-6"
             >
-              <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Payment Details</h2>
+              <h2 className="section-title">Credit Payment Details</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   label="Initial Payment"
@@ -1089,9 +1089,9 @@ if (!userId || isNaN(parseInt(userId))) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
-            <h2 className="text-lg font-medium text-gray-700 mb-4">Sale Items</h2>
+            <h2 className="section-title">Sale Items</h2>
             {saleItems.map((item, index) => (
               <div key={item.id} className="mb-6 border-b pb-6 last:border-0 last:pb-0">
                 <div className="flex justify-between items-center mb-4">
@@ -1108,9 +1108,9 @@ if (!userId || isNaN(parseInt(userId))) {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                    <label className="label">Product</label>
                     <select
-                      className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                      className="input-field"
                       value={item.product_id}
                       onChange={(e) => handleSaleItemChange(item.id, 'product_id', e.target.value)}
                       disabled={isLoadingProducts || isLoadingInventory}
@@ -1127,11 +1127,11 @@ if (!userId || isNaN(parseInt(userId))) {
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Product Code</label>
+                    <label className="label">Product Code</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         placeholder="Enter or scan product code"
                         value={item.product_code}
                         onChange={(e) => {
@@ -1144,8 +1144,8 @@ if (!userId || isNaN(parseInt(userId))) {
                           }
                         }}
                          style={{
-                        border: '2px solid #f5d77f',
-                        boxShadow: '0 0 0 2px #f5d77f',
+                        border: '1px solid #18181b',
+                        boxShadow: '0 0 0 3px rgb(24 24 27 / 0.12)',
                         outline: 'none',
                         backgroundColor: 'white'
                       }}
@@ -1345,7 +1345,7 @@ if (!userId || isNaN(parseInt(userId))) {
             <button
               type="button"
               onClick={toggleExchangeSection}
-              className="flex items-center text-blue-600 hover:text-blue-800 bg-blue-50 px-4 py-2 rounded-md"
+              className="btn btn-secondary"
             >
               {showExchangeSection ? 'Hide Exchange Products' : 'Add Exchange Products'}
             </button>
@@ -1354,9 +1354,9 @@ if (!userId || isNaN(parseInt(userId))) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-md shadow-sm p-6 mb-6"
+              className="card mb-6"
             >
-              <h2 className="text-xl font-semibold mb-4">Exchange Products</h2>
+              <h2 className="section-title">Exchange Products</h2>
               {exchangeProducts.map((item, index) => (
                 <div key={item.id} className="border p-4 rounded-md mb-4 relative">
                   <button
@@ -1367,19 +1367,19 @@ if (!userId || isNaN(parseInt(userId))) {
                   </button>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+                      <label className="label">Item Name</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.exchange_product_name}
                         onChange={(e) => handleExchangeProductChange(item.id, 'exchange_product_name', e.target.value)}
                         placeholder="Enter item name"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                      <label className="label">Category</label>
                       <select
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.category_id}
                         onChange={(e) => handleExchangeProductChange(item.id, 'category_id', e.target.value)}
                         disabled={isLoadingCategories}
@@ -1404,9 +1404,9 @@ if (!userId || isNaN(parseInt(userId))) {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Subcategory</label>
+                      <label className="label">Subcategory</label>
                       <select
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.subcategory_id}
                         onChange={(e) => handleExchangeProductChange(item.id, 'subcategory_id', e.target.value)}
                         disabled={isLoadingSubcategories || !item.category_id}
@@ -1421,10 +1421,10 @@ if (!userId || isNaN(parseInt(userId))) {
                       {isLoadingSubcategories && <p className="text-sm text-gray-500 mt-1">Loading subcategories...</p>}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Weight (grams)</label>
+                      <label className="label">Weight (grams)</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         placeholder="0.00"
                         value={item.weight}
                         onChange={(e) => handleExchangeProductChange(item.id, 'weight', e.target.value)}
@@ -1433,7 +1433,7 @@ if (!userId || isNaN(parseInt(userId))) {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div style={{ display: item.exchange_id ? 'none' : 'block' }}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Rate (₹/gram)</label>
+                      <label className="label">Rate (₹/gram)</label>
                       <input
                         type="text"
                         className="input-field w-full border border-gray-300 rounded-md p-2 bg-gray-100"
@@ -1443,10 +1443,10 @@ if (!userId || isNaN(parseInt(userId))) {
                       />
                     </div>
                     <div style={{ gridColumn: item.exchange_id ? 'span 2' : 'span 1' }}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Value (₹)</label>
+                      <label className="label">Value (₹)</label>
                       <input
                         type="text"
-                        className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                        className="input-field"
                         value={item.value}
                         onChange={(e) => handleExchangeProductChange(item.id, 'value', e.target.value)}
                         placeholder="0.00"
@@ -1470,50 +1470,50 @@ if (!userId || isNaN(parseInt(userId))) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-md shadow-sm p-6 mb-6"
+            className="card mb-6"
           >
             <div className="flex justify-between">
               <div className={isCreditSale ? 'w-1/2' : 'w-full'}>
-                <h2 className="text-lg font-medium text-gray-700 mb-4">Sale Summary</h2>
+                <h2 className="section-title">Sale Summary</h2>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Total Amount</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">₹{totalAmount.toFixed(2)}</div>
+                  <label className="label">Total Amount</label>
+                  <div className="input-field num bg-zinc-50 text-right">₹{totalAmount.toFixed(2)}</div>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Discount Amount</label>
+                  <label className="label">Discount Amount</label>
                   <input
                     type="text"
-                    className="input-field w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-[#f5d77f]"
+                    className="input-field"
                     placeholder="0.00"
                     value={discount}
                     onChange={(e) => handleDiscountChange(e.target.value)}
                   />
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Exchange Value</label>
-                  <div className="input-field bg-gray-100 p-2 text-right">₹{exchangeValue.toFixed(2)}</div>
+                  <label className="label">Exchange Value</label>
+                  <div className="input-field num bg-zinc-50 text-right">₹{exchangeValue.toFixed(2)}</div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Final Amount</label>
-                  <div className="input-field bg-gray-100 p-2 text-right font-bold">₹{finalAmount.toFixed(2)}</div>
+                  <label className="label">Final Amount</label>
+                  <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">₹{finalAmount.toFixed(2)}</div>
                 </div>
               </div>
               {isCreditSale && (
                 <div className="w-1/2 ml-8">
-                  <h2 className="text-lg font-medium text-gray-700 mb-4">Credit Summary</h2>
+                  <h2 className="section-title">Credit Summary</h2>
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Total Due</label>
-                    <div className="input-field bg-gray-100 p-2 text-right">₹{finalAmount.toFixed(2)}</div>
+                    <label className="label">Total Due</label>
+                    <div className="input-field num bg-zinc-50 text-right">₹{finalAmount.toFixed(2)}</div>
                   </div>
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Initial Payment</label>
-                    <div className="input-field bg-gray-100 p-2 text-right">
+                    <label className="label">Initial Payment</label>
+                    <div className="input-field num bg-zinc-50 text-right">
                       ₹{(parseFloat(initialPayment || '0') || 0).toFixed(2)}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Remaining Due</label>
-                    <div className="input-field bg-gray-100 p-2 text-right font-bold">
+                    <label className="label">Remaining Due</label>
+                    <div className="input-field num bg-zinc-50 text-right font-semibold text-zinc-900">
                       ₹{(finalAmount - (parseFloat(initialPayment || '0') || 0)).toFixed(2)}
                     </div>
                   </div>
@@ -1527,14 +1527,14 @@ if (!userId || isNaN(parseInt(userId))) {
             <button
               type="button"
               onClick={handleCancel}
-              className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn btn-secondary"
               disabled={isUpdating}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors"
+              className="btn btn-primary"
               disabled={isUpdating}
             >
               {isUpdating ? 'Updating...' : 'Update Sale'}

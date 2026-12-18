@@ -998,15 +998,15 @@ const CustomerSalesSettlement = () => {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">Customer Credit Settlement</h1>
+    <div className="w-full">
+      <h1 className="page-title-bar">Customer Credit Settlement</h1>
       
       {/* Toast Container */}
       <ToastContainer />
 
       {/* Customer Credit Summary Section */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Customer Credit Summary</h2>
+      <div className="card mb-6">
+        <h2 className="section-title">Customer Credit Summary</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div className="p-4 bg-purple-50 rounded-md">
@@ -1053,12 +1053,12 @@ const CustomerSalesSettlement = () => {
       </div>
 
       {/* Customer Selection Section */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Select Customer</h2>
+      <div className="card mb-6">
+        <h2 className="section-title">Select Customer</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="label">
               Customer
             </label>
             <select
@@ -1094,7 +1094,7 @@ const CustomerSalesSettlement = () => {
                   }
                 }
               }}
-              className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
+              className="input-field pr-10"
               disabled={isCustomersLoading}
             >
               <option value="">Select Customer</option>
@@ -1126,7 +1126,7 @@ const CustomerSalesSettlement = () => {
             {/* Phone suggestions dropdown */}
             {phoneMatches.length > 0 && (
               <div className="relative z-10">
-                <ul className="absolute w-full mt-1 bg-white shadow-lg max-h-56 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                <ul className="absolute z-20 mt-1.5 max-h-56 w-full overflow-auto rounded-xl border border-zinc-200 bg-white py-1 text-sm shadow-xl shadow-black/10">
                   {phoneMatches.map((customer) => (
                     <li
                       key={customer.customer_id}
@@ -1164,15 +1164,15 @@ const CustomerSalesSettlement = () => {
             <h3 className="text-md font-medium mb-2">Customer Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs text-gray-500">Phone</label>
+                <label className="block text-[11px] font-medium text-zinc-500">Phone</label>
                 <p className="text-sm">{selectedCustomer.phone || selectedCustomer.mobile || phone}</p>
               </div>
               <div>
-                <label className="block text-xs text-gray-500">Email</label>
+                <label className="block text-[11px] font-medium text-zinc-500">Email</label>
                 <p className="text-sm">{selectedCustomer.email || '-'}</p>
               </div>
               <div>
-                <label className="block text-xs text-gray-500">Address</label>
+                <label className="block text-[11px] font-medium text-zinc-500">Address</label>
                 <p className="text-sm">{selectedCustomer.address || '-'}</p>
               </div>
             </div>
@@ -1182,7 +1182,7 @@ const CustomerSalesSettlement = () => {
 
       {/* Credit History Section */}
       {selectedCustomer && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div className="card mb-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-xl font-semibold">Credit History</h2>
 
@@ -1273,41 +1273,41 @@ const CustomerSalesSettlement = () => {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 shadow-sm border border-gray-200 rounded-md">
+                <table className="min-w-full divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         <div className="flex items-center">
                           Sales ID
                         </div>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         <div className="flex items-center">
                           Invoice Number
                         </div>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         <div className="flex items-center">
                           Sales Date
                         </div>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         Due Amount
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         Paid Amount
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         <div className="flex items-center">
                           Balance
                         </div>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         <div className="flex items-center">
                           Status
                         </div>
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
+                      <th className="cursor-pointer select-none whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900">
                         Payment History
                       </th>
                       <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -1315,33 +1315,33 @@ const CustomerSalesSettlement = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="divide-y divide-zinc-100 bg-white">
                     {filteredCredits.map((credit) => (
                       <tr
                         key={credit.credit_id}
                         className={`${selectedCredit && selectedCredit.credit_id === credit.credit_id ? 'bg-blue-50' : ''} hover:bg-gray-50 transition-colors duration-150`}
                       >
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span className="text-sm font-medium text-gray-900">{credit.sales_id}</span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span className="text-sm font-medium text-gray-900">{credit.invoice_number || 'N/A'}</span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span className="text-sm text-gray-500">
                             {credit.sales_date ? new Date(credit.sales_date).toLocaleDateString() : 'N/A'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                           ₹{credit.due_amount.toLocaleString('en-IN')}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                           ₹{credit.paid_amount.toLocaleString('en-IN')}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span className="text-sm font-medium text-gray-900">₹{credit.balance_amount.toLocaleString('en-IN')}</span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                             ${credit.status === 'Fully Paid' ? 'bg-green-100 text-green-800' :
                               credit.status === 'Partially Paid' ? 'bg-yellow-100 text-yellow-800' :
@@ -1403,8 +1403,8 @@ const CustomerSalesSettlement = () => {
 
       {/* Payment Details Section (only show if a credit is selected for payment) */}
       {selectedCredit && actionType === 'select' && selectedCredit.balance_amount > 0 && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-          <h2 className="text-xl font-semibold mb-4">Make Payment</h2>
+        <div className="card mb-6">
+          <h2 className="section-title">Make Payment</h2>
 
           <div className="p-4 mb-6 bg-blue-50 rounded-md">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1504,13 +1504,13 @@ const CustomerSalesSettlement = () => {
                   setActionType(null);
                   setSelectedCredit(null);
                 }}
-                className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 transition-colors duration-150"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors duration-150 flex items-center"
+                className="btn btn-primary"
                 disabled={loading || makePaymentLoading || !paymentAmount || parseFloat(paymentAmount) <= 0 || parseFloat(paymentAmount) > selectedCredit.balance_amount}
               >
                 {loading || makePaymentLoading ? (
@@ -1534,7 +1534,7 @@ const CustomerSalesSettlement = () => {
       )}
 
       {selectedCredit && (actionType === 'view' || paymentHistory.length > 0) && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div className="card mb-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-semibold">Payment History</h2>
             
@@ -1611,18 +1611,18 @@ const CustomerSalesSettlement = () => {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 shadow-sm border border-gray-200 rounded-md">
+                <table className="min-w-full divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Date</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Mode</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Notes</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created By</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Payment Date</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Amount</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Payment Mode</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Reference</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Notes</th>
+                      <th className="whitespace-nowrap bg-zinc-50 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Created By</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="divide-y divide-zinc-100 bg-white">
                     {paymentHistory.length === 0 ? (
                       <tr>
                         <td colSpan="6" className="px-6 py-4 text-center text-sm text-gray-500">
@@ -1635,7 +1635,7 @@ const CustomerSalesSettlement = () => {
                           key={payment.payment_id || index} 
                           className={`${payment.is_initial_payment ? 'bg-blue-50' : 'hover:bg-gray-50'} transition-colors duration-150`}
                         >
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                             {payment.payment_date ? new Date(payment.payment_date).toLocaleString() : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -1644,16 +1644,16 @@ const CustomerSalesSettlement = () => {
                               {payment.is_initial_payment && <span className="text-xs ml-1">(Initial)</span>}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                             {payment.payment_mode}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                             {payment.reference || '-'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                             {payment.notes || '-'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-zinc-600">
                             {payment.created_by_name || payment.creator_name || payment.created_by || 'System'}
                           </td>
                         </tr>
@@ -1682,7 +1682,7 @@ const CustomerSalesSettlement = () => {
               <div className="mt-6 flex justify-end space-x-3">
                 <button
                   onClick={() => setActionType(null)}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 transition-colors duration-150 flex items-center"
+                  className="btn btn-secondary"
                 >
                   <svg className="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -1691,7 +1691,7 @@ const CustomerSalesSettlement = () => {
                 </button>
                 <button
                   onClick={() => setActionType('select')}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors duration-150 flex items-center"
+                  className="btn btn-primary"
                 >
                   <FaRupeeSign className="mr-2 h-5 w-5" />
                   Make Payment
@@ -1707,7 +1707,7 @@ const CustomerSalesSettlement = () => {
         <button
           type="button"
           onClick={clearSelection}
-          className="px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 transition-colors duration-150"
+          className="btn btn-secondary"
         >
           Clear Form
         </button>
@@ -1719,7 +1719,7 @@ const CustomerSalesSettlement = () => {
             clearSelection();
             window.location.href = '/sale-list';
           }}
-          className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors duration-150"
+          className="btn btn-primary"
         >
           Back to Sales
         </button>

@@ -3,7 +3,7 @@ import React from 'react';
 
 const FormField = ({ label, type = 'text', value, onChange, placeholder, disabled, readOnly }) => (
   <div className="mb-4">
-    <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+    <label className="label">{label}</label>
     <input
       type={type}
       value={value}
