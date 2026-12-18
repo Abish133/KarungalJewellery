@@ -246,7 +246,7 @@ const Profile = () => {
         <div className="relative h-32 overflow-hidden bg-zinc-950"><div className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/[0.08] blur-3xl" /><div className="absolute -bottom-20 left-1/4 h-48 w-48 rounded-full bg-white/[0.04] blur-3xl" /></div>
         <div className="px-6 pb-6">
           <div className="flex flex-col md:flex-row">
-            <div className="flex justify-center md:justify-start -mt-16">
+            <div className="relative z-10 -mt-16 flex shrink-0 justify-center md:justify-start">
               {profileData?.profile_image ? (
                 <img
                   src={profileData.profile_image}
@@ -263,7 +263,7 @@ const Profile = () => {
                 </div>
               )}
             </div>
-            <div className="md:ml-6 mt-4 md:mt-0 flex-grow text-center md:text-left">
+            <div className="mt-4 flex-grow text-center md:ml-6 md:mt-0 md:pt-4 md:text-left">
               <div className="flex flex-col md:flex-row justify-between items-center">
                 <div>
                   <h1 className="text-2xl font-bold text-gray-800">{profileData?.full_name || 'User Name'}</h1>
