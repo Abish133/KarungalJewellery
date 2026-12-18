@@ -381,7 +381,8 @@ const Reports = () => {
     if (tab === 'occasions') p.days = 15;
     return p;
   }, [tab, from, to, storeId, meta.dated]);
-  const { data, isFetching, isError, refetch } = useGetReportQuery(params);
+  // currentData is only ever the data for the tab on screen (data would keep the previous tab's while loading)
+  const { currentData: data, isFetching, isError, refetch } = useGetReportQuery(params);
   const Body = BODIES[tab];
 
   // Sales, purchases and credit notes for the period as a Tally import file

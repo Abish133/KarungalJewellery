@@ -36,7 +36,7 @@ const Row = ({ left, sub, right, rightSub, to }) => (
 /** Everything one customer has done with the shop: bills, returns, orders, schemes, loans. */
 export default function CustomerHistoryDrawer({ customer, onClose }) {
   const id = customer?.customer_id;
-  const { data, isFetching } = useGetReportQuery({ name: 'customer-history', customer_id: id }, { skip: !id });
+  const { currentData: data, isFetching } = useGetReportQuery({ name: 'customer-history', customer_id: id }, { skip: !id });
   const [tab, setTab] = useState('bills');
   const s = data?.summary;
 
