@@ -186,6 +186,10 @@ const updatePurchaseWithItemsAndLedger = async (req, res) => {
     try {
       const { id } = req.params;
       const parsed_purchase_id = parseInt(id, 10);
+      if (await require('./purchaseReturnsController').hasReturns(parsed_purchase_id, transaction)) {
+        await transaction.rollback();
+        return responseHandler(res, { data: null, status: 'error', message: 'Goods from this purchase were returned (debit note). It can no longer be edited or deleted.', statusCode: 400, error: 'Purchase has returns' });
+      }
       if (isNaN(parsed_purchase_id)) {
         await transaction.rollback();
         return responseHandler(res, {
@@ -634,6 +638,10 @@ const deletePurchaseWithItemsAndLedger = async (req, res) => {
     try {
       const { id } = req.params;
       const parsed_purchase_id = parseInt(id, 10);
+      if (await require('./purchaseReturnsController').hasReturns(parsed_purchase_id, transaction)) {
+        await transaction.rollback();
+        return responseHandler(res, { data: null, status: 'error', message: 'Goods from this purchase were returned (debit note). It can no longer be edited or deleted.', statusCode: 400, error: 'Purchase has returns' });
+      }
 
       if (isNaN(parsed_purchase_id)) {
         await transaction.rollback();
@@ -756,6 +764,10 @@ const permanentlyDeletePurchaseWithItemsAndLedger = async (req, res) => {
     try {
       const { id } = req.params;
       const parsed_purchase_id = parseInt(id, 10);
+      if (await require('./purchaseReturnsController').hasReturns(parsed_purchase_id, transaction)) {
+        await transaction.rollback();
+        return responseHandler(res, { data: null, status: 'error', message: 'Goods from this purchase were returned (debit note). It can no longer be edited or deleted.', statusCode: 400, error: 'Purchase has returns' });
+      }
     
       if (isNaN(parsed_purchase_id)) {
         await transaction.rollback();

@@ -2130,21 +2130,11 @@ const createSaleWithItemsAndLedger = async (req, res) => {
       }
 
       // Fetch inventory settings for the store
-      const inventorySettings = await InventorySettings.findOne({
+      const inventorySettings = (await InventorySettings.findOne({
         where: { store_id: parseInt(sale.store_id), is_deleted: false },
         transaction,
-      });
-
-      if (!inventorySettings) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Inventory settings not found for the specified store',
-          statusCode: 400,
-          error: 'Missing inventory settings',
-        });
-      }
+      }))
+        || { inventory_stock_type: 0 }; // FIFO until the store chooses in Settings
 
       // Validate inventory for each sale item
       for (const item of sale_items) {
@@ -2591,48 +2581,23 @@ const checkInventoryAvailability = async (req, res) => {
 
 const getAllRateMasters = async (req, res) => {
   try {
-    // Fetch the latest rate for each category
-    let rates = await RateMaster.findAll({
-      where: {
-        is_deleted: false,
-      },
-      include: [
-        {
-          model: Category,
-          attributes: ['category_id', 'category_name'],
-        },
-      ],
-      attributes: [
-        'rate_id',
-        'category_id',
-        'rate_per_gram',
-        'rate_date',
-        'created_at',
-      ],
-      subQuery: false,
-      group: [
-        'RateMaster.category_id',
-        'RateMaster.rate_id',
-        'RateMaster.rate_per_gram',
-        'RateMaster.rate_date',
-        'RateMaster.created_at',
-        'Category.category_id',
-        'Category.category_name',
-      ],
-      having: sequelize.literal(`(rate_date, created_at) = (
-        SELECT MAX(rm2.rate_date), MAX(rm2.created_at)
-        FROM rate_masters rm2
-        WHERE rm2.category_id = RateMaster.category_id
-        AND rm2.is_deleted = false
-        AND rm2.rate_date = (
-          SELECT MAX(rm3.rate_date)
-          FROM rate_masters rm3
-          WHERE rm3.category_id = RateMaster.category_id
-          AND rm3.is_deleted = false
+    // Latest rate for each metal and purity. A rate without purity is the pure-metal rate.
+    const rates = await sequelize.query(`
+      SELECT rm.rate_id, rm.category_id, rm.rate_per_gram, rm.purity_percentage, rm.rate_date, rm.created_at,
+             c.category_name AS 'Category.category_name'
+      FROM rate_masters rm
+      LEFT JOIN categories c ON c.category_id = rm.category_id
+      WHERE rm.is_deleted = false
+        AND rm.rate_id = (
+          SELECT rm2.rate_id FROM rate_masters rm2
+          WHERE rm2.category_id = rm.category_id
+            AND rm2.purity_percentage <=> rm.purity_percentage
+            AND rm2.is_deleted = false
+          ORDER BY rm2.rate_date DESC, rm2.rate_id DESC
+          LIMIT 1
         )
-      )`),
-      order: [['category_id', 'ASC']],
-    });
+      ORDER BY rm.category_id ASC, rm.purity_percentage IS NULL DESC, rm.purity_percentage DESC`,
+      { type: sequelize.QueryTypes.SELECT, nest: true });
 
     // Format response
     const formattedRates = rates.map((rate) => ({
@@ -2640,6 +2605,7 @@ const getAllRateMasters = async (req, res) => {
       category_id: rate.category_id,
       category_name: rate.Category ? rate.Category.category_name : null,
       rate_per_gram: parseFloat(rate.rate_per_gram),
+      purity_percentage: rate.purity_percentage === null ? null : parseFloat(rate.purity_percentage),
       rate_date: rate.rate_date,
       created_at: rate.created_at,
     }));
@@ -2776,21 +2742,11 @@ const updateSaleWithItemsAndLedger = async (req, res) => {
       }
 
       // Fetch inventory settings for the store
-      const inventorySettings = await InventorySettings.findOne({
+      const inventorySettings = (await InventorySettings.findOne({
         where: { store_id: parseInt(sale.store_id), is_deleted: false },
         transaction,
-      });
-
-      if (!inventorySettings) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Inventory settings not found for the specified store',
-          statusCode: 400,
-          error: 'Missing inventory settings',
-        });
-      }
+      }))
+        || { inventory_stock_type: 0 }; // FIFO until the store chooses in Settings
 
       // Step 1: Find and update the Sale record
       const existingSale = await Sale.findByPk(parsed_sale_id, { transaction });

@@ -36,6 +36,11 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false
     },
+    // null = pure-metal rate, applied to fine weight; a value (e.g. 91.6) = rate for that purity, applied to net weight
+    purity_percentage: {
+      type: DataTypes.DECIMAL(5, 2),
+      allowNull: true
+    },
     rate_date: {
       type: DataTypes.DATEONLY,
       allowNull: false

@@ -49,6 +49,7 @@ export const navigation = [
   { name: 'Orders & Repairs', href: '/orders', icon: FiTool, screenId: 'orders' },
   { name: 'Savings Schemes', href: '/schemes', icon: FiAward, screenId: 'schemes' },
   { name: 'Stock Transfers', href: '/transfers', icon: FiRepeat, screenId: 'transfers' },
+  { name: 'Purchase Returns', href: '/purchase-returns', icon: FiCornerUpLeft, screenId: 'purchasereturns' },
   { name: 'Audit Log', href: '/audit', icon: FiActivity, screenId: 'audit' },
   { name: 'Backup', href: '/backup', icon: FiDatabase, screenId: 'backup' },
 ];
@@ -71,6 +72,7 @@ const MENUS = [
     key: 'purchase', label: 'Purchase', icon: FiTruck, items: [
       { label: 'New Purchase', hint: 'Record stock bought', href: '/purchasemaster', icon: FiPlus, screenId: 'purchaselist' },
       { label: 'Purchases', hint: 'All purchase bills', href: '/purchaselist', icon: FiFileText, screenId: 'purchaselist' },
+      { label: 'Purchase Returns', hint: 'Debit notes to vendors', href: '/purchase-returns', icon: FiCornerUpLeft, screenId: 'purchasereturns' },
       { label: 'Vendors', hint: 'Suppliers', href: '/vendor', icon: FiTruck, screenId: 'null' },
     ],
   },

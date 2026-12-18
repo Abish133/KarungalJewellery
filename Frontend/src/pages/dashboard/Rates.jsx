@@ -10,6 +10,10 @@ import { FiCalendar, FiFilter, FiPlus } from "react-icons/fi";
 import { useGetCategoriesQuery } from "../../store/api/categoryApi";
 import { useAddRateMutation, useDeleteRateMutation, useGetRatesQuery, useUpdateRateMutation } from "../../store/api/rateApi";
 import { hasPermission } from "../../utils/permissions";
+import { PURITY_PRESETS } from "../../utils/pricing";
+
+/** Same purity, with "pure metal" (empty) counted as its own kind of rate. */
+const samePurity = (a, b) => (a === null || a === undefined || a === '' ? null : Number(a)) === (b === null || b === undefined || b === '' ? null : Number(b));
 
 const Rates = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -17,6 +21,7 @@ const Rates = () => {
   const [formData, setFormData] = useState({
     category_id: '',
     rate_per_gram: '',
+    purity_percentage: '',
     rate_date: new Date().toISOString().split('T')[0],
     is_deleted: false
   });
@@ -131,7 +136,7 @@ const Rates = () => {
     // Check if we're creating a new rate and a rate already exists for this category and date
     if (!selectedRate) {
       const existingRate = rates.find(
-        rate => rate.category_id == formData.category_id && 
+        rate => rate.category_id == formData.category_id && samePurity(rate.purity_percentage, formData.purity_percentage) &&
                 new Date(rate.rate_date).toISOString().split('T')[0] === formData.rate_date
       );
       
@@ -168,6 +173,7 @@ const Rates = () => {
       setFormData({
         category_id: rate.category_id,
         rate_per_gram: rate.rate_per_gram,
+        purity_percentage: rate.purity_percentage ?? '',
         rate_date: new Date(rate.rate_date).toISOString().split('T')[0],
         is_deleted: isDeleted(rate.is_deleted)
       });
@@ -176,6 +182,7 @@ const Rates = () => {
       setFormData({
         category_id: '',
         rate_per_gram: '',
+        purity_percentage: '',
         rate_date: new Date().toISOString().split('T')[0],
         is_deleted: false
       });
@@ -286,7 +293,7 @@ const Rates = () => {
       // Check if we're creating a new rate but a rate already exists for this category and date
       if (!selectedRate) {
         const existingRate = rates.find(
-          rate => rate.category_id == formData.category_id && 
+          rate => rate.category_id == formData.category_id && samePurity(rate.purity_percentage, formData.purity_percentage) &&
                   new Date(rate.rate_date).toISOString().split('T')[0] === formData.rate_date
         );
         
@@ -302,6 +309,7 @@ const Rates = () => {
             await updateRate({
               id: existingRate.rate_id,
               ...formData,
+              purity_percentage: formData.purity_percentage === '' ? null : Number(formData.purity_percentage),
             }).unwrap();
             toast.success('Rate updated successfully');
             setIsModalOpen(false);
@@ -318,12 +326,14 @@ const Rates = () => {
         await updateRate({
           id: selectedRate.rate_id,
           ...formData,
+          purity_percentage: formData.purity_percentage === '' ? null : Number(formData.purity_percentage),
         }).unwrap();
         toast.success('Rate updated successfully');
       } else {
         // Add new rate - ensure is_deleted is set properly
         const newRateData = {
           ...formData,
+          purity_percentage: formData.purity_percentage === '' ? null : Number(formData.purity_percentage),
           is_deleted: Boolean(formData.is_deleted)
         };
         await addRate(newRateData).unwrap();
@@ -403,6 +413,14 @@ const Rates = () => {
           <span>{parseFloat(row.rate_per_gram).toFixed(2)}</span>
         </div>
       ),
+    },
+    {
+      key: 'purity_percentage',
+      header: 'Purity',
+      sortable: true,
+      render: (row) => (row.purity_percentage === null || row.purity_percentage === undefined
+        ? <span className="text-zinc-500">Pure metal</span>
+        : <span className="font-medium">{parseFloat(row.purity_percentage)}%</span>),
     },
     {
       key: 'status',
@@ -648,6 +666,26 @@ const Rates = () => {
               {formErrors.category_id && (
                 <div className="text-red-500 text-sm mt-1">{formErrors.category_id}</div>
               )}
+            </div>
+
+            <div className="mb-4">
+              <label className="label">Purity</label>
+              <select
+                name="purity_percentage"
+                className="input-field"
+                value={formData.purity_percentage === null ? '' : String(formData.purity_percentage)}
+                onChange={handleChange}
+              >
+                <option value="">Pure metal (24K / 999) — applied to fine weight</option>
+                {PURITY_PRESETS.filter((p) => p.value < 99.9).map((p) => (
+                  <option key={p.value} value={String(p.value)}>{p.label} — applied to net weight</option>
+                ))}
+                {formData.purity_percentage !== '' && formData.purity_percentage !== null
+                  && !PURITY_PRESETS.some((p) => String(p.value) === String(Number(formData.purity_percentage))) && (
+                  <option value={String(formData.purity_percentage)}>{formData.purity_percentage}%</option>
+                )}
+              </select>
+              <p className="mt-1 text-xs text-zinc-500">Add a 22K or 18K rate only if you quote it separately; otherwise bills use the pure-metal rate on fine weight.</p>
             </div>
 
             <FormField

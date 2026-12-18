@@ -13,7 +13,9 @@ import {
   useSearchCustomersByPhoneMutation,
   useGetSaleByIdQuery,
   useGetInventoriesQuery,
+  useGetRatesQuery,
 } from '../../store/api/salesApi';
+import { priceLine, pickRate } from '../../utils/pricing';
 import { useGetProductsQuery } from '../../store/api/productApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
@@ -112,6 +114,7 @@ const UpdateSalePage = () => {
   const { data: allSubcategoriesData = { results: [] }, isLoading: isLoadingSubcategories } =
     useGetSubcategoriesQuery();
   const { data: inventoryData, isLoading: isLoadingInventory } = useGetInventoriesQuery();
+  const { data: ratesData } = useGetRatesQuery();
 
   // Form states
   const [saleId, setSaleId] = useState('');
@@ -202,43 +205,32 @@ if (!userId || isNaN(parseInt(userId))) {
 
         // Map SaleItems
         const mappedSaleItems = (Array.isArray(saleData.SaleItems) ? saleData.SaleItems : []).map((item, index) => {
-          const weight = parseFloat(item.weight || '0') || 0;
-          const purity = parseFloat(item.purity_percentage || '91.6') || 91.6;
-          const ratePerGram = parseFloat(item.rate_per_gram || '1000') || 1000;
-          const makingCharges = parseFloat(item.making_charges || '0') || 0;
           const quantity = parseInt(item.quantity || '1') || 1;
-          const unitPrice = weight * ratePerGram + makingCharges;
-          const totalPrice = unitPrice * quantity;
-
-          // Find product code from products if not provided in sale item
-          let productCode = item.product_code || '';
-          if (item.product_id && !productCode) {
-            const matchingProduct = products.find(p => p.product_id.toString() === item.product_id.toString());
-            if (matchingProduct) {
-              console.log('Found matching product with code:', matchingProduct.product_code);
-              productCode = matchingProduct.product_code || '';
-            }
-          }
-
+          const linePrice = parseFloat(item.item_price || '0') || 0;
+          const product = products.find((p) => String(p.product_id) === String(item.product_id));
+          // Lines keep the price they were billed at until something on them is changed
           return {
             id: index + 1,
             sale_item_id: item.sale_item_id || undefined,
             product_id: item.product_id?.toString() || '',
-            product_code: productCode,
+            product_code: item.product_code || product?.product_code || '',
+            category_id: product?.category_id,
             quantity,
-            unit_price: unitPrice.toFixed(2),
-            total_price: totalPrice.toFixed(2),
+            unit_price: (linePrice / quantity).toFixed(2),
+            total_price: linePrice.toFixed(2),
+            item_price: linePrice.toFixed(2),
             weight: item.weight?.toString() || '0.00',
+            stone_weight: item.stone_weight?.toString() || '0.00',
+            net_weight: item.net_weight?.toString() || '0.00',
             purity_percentage: item.purity_percentage?.toString() || '91.6',
             fine_weight: item.fine_weight?.toString() || '0.00',
-            rate_per_gram: item.rate_per_gram?.toString() || '1000.00',
-            making_charges: item.making_charges?.toString() || '0.00',
-            item_price: item.item_price?.toString() || '0.00',
+            rate_per_gram: item.rate_per_gram?.toString() || '0.00',
+            rate_basis: item.rate_basis || 'fine',
+            value_added: item.value_added?.toString() || '0.00',
+            discount_amount: item.discount_amount?.toString() || '0.00',
             hsn_code: item.hsn_code || '',
             stone_charges: item.stone_charges?.toString() || '0.00',
-            wastage_percentage: item.wastage_percentage?.toString() || '0.00',
-            wastage_amount: item.wastage_amount?.toString() || '0.00',
-            gst_percentage: item.gst_percentage?.toString() || '0.00',
+            gst_percentage: item.gst_percentage?.toString() || '3.00',
             gst_amount: item.gst_amount?.toString() || '0.00',
           };
         });
@@ -445,11 +437,29 @@ if (!userId || isNaN(parseInt(userId))) {
               updatedItem.product_code = fullProduct.product_code || '';
               updatedItem.weight = fullProduct.weight?.toString() || '0.00';
               updatedItem.purity_percentage = fullProduct.purity_percentage?.toString() || '91.6';
-              updatedItem.making_charges = fullProduct.making_charges?.toString() || '0.00';
               updatedItem.hsn_code = fullProduct.hsn_code || '';
               updatedItem.stone_charges = fullProduct.stone_charges?.toString() || '0.00';
-              updatedItem.wastage_percentage = fullProduct.wastage_percentage?.toString() || '0.00';
-              updatedItem.gst_percentage = fullProduct.gst_percentage?.toString() || '0.00';
+              updatedItem.stone_weight = fullProduct.stone_weight?.toString() || '0.00';
+              updatedItem.value_added = fullProduct.value_added?.toString() || '0.00';
+              updatedItem.gst_percentage = '3.00';
+              updatedItem.category_id = fullProduct.category_id;
+              const picked = pickRate(ratesData, fullProduct.category_id, updatedItem.purity_percentage);
+              if (picked) {
+                updatedItem.rate_per_gram = picked.rate.toFixed(2);
+                updatedItem.rate_basis = picked.basis;
+              }
+            }
+          }
+
+          // A different purity may have its own rate
+          if (field === 'purity_percentage' && !updatedItem.category_id) {
+            updatedItem.category_id = products.find((p) => String(p.product_id) === String(updatedItem.product_id))?.category_id;
+          }
+          if (field === 'purity_percentage' && updatedItem.category_id) {
+            const picked = pickRate(ratesData, updatedItem.category_id, value);
+            if (picked) {
+              updatedItem.rate_per_gram = picked.rate.toFixed(2);
+              updatedItem.rate_basis = picked.basis;
             }
           }
 
@@ -513,50 +523,8 @@ if (!userId || isNaN(parseInt(userId))) {
             }
           }
 
-          // Calculate fine weight when weight or purity changes
-          if (field === 'weight' || field === 'purity_percentage') {
-            const weight = parseFloat(updatedItem.weight) || 0;
-            const purity = parseFloat(updatedItem.purity_percentage) || 0;
-            updatedItem.fine_weight = ((weight * purity) / 100).toFixed(2);
-          }
-
-          // Calculate item price when relevant fields change
-          if (['weight', 'purity_percentage', 'rate_per_gram', 'making_charges', 'quantity', 'stone_charges', 'wastage_percentage', 'gst_percentage'].includes(field)) {
-            const weight = parseFloat(updatedItem.weight) || 0;
-            const purityPercentage = parseFloat(updatedItem.purity_percentage) || 0;
-            const ratePerGram = parseFloat(updatedItem.rate_per_gram) || 0;
-            const makingCharges = parseFloat(updatedItem.making_charges) || 0;
-            const stoneCharges = parseFloat(updatedItem.stone_charges) || 0;
-            const wastagePercentage = parseFloat(updatedItem.wastage_percentage) || 0;
-            const gstPercentage = parseFloat(updatedItem.gst_percentage) || 0;
-            const quantity = parseInt(updatedItem.quantity) || 1;
-
-            // Calculate fine weight
-            const fineWeight = (weight * purityPercentage) / 100;
-            updatedItem.fine_weight = fineWeight.toFixed(2);
-
-            // Calculate wastage amount
-            const wastageAmount = (weight * wastagePercentage) / 100;
-            updatedItem.wastage_amount = wastageAmount.toFixed(2);
-
-            // Calculate base price
-            const basePrice = (weight * ratePerGram) + makingCharges + stoneCharges;
-            
-            // Calculate GST amount
-            const gstAmount = (basePrice * gstPercentage) / 100;
-            updatedItem.gst_amount = gstAmount.toFixed(2);
-
-            // Calculate unit price (including GST)
-            const unitPrice = basePrice + gstAmount;
-            updatedItem.unit_price = unitPrice.toFixed(2);
-
-            // Calculate total price
-            const totalPrice = unitPrice * quantity;
-            updatedItem.total_price = totalPrice.toFixed(2);
-            updatedItem.item_price = totalPrice.toFixed(2);
-          }
-
-          return updatedItem;
+          // Same calculation as the new-sale screen
+          return priceLine(updatedItem);
         });
 
         // Recalculate totals after updating items
@@ -568,7 +536,7 @@ if (!userId || isNaN(parseInt(userId))) {
         return updatedItems;
       });
     },
-    [products, inventoryData, selectedStore, discount, exchangeValue]
+    [products, ratesData, inventoryData, selectedStore, discount, exchangeValue, saleData]
   );
 
   // Add sale item
@@ -586,14 +554,16 @@ if (!userId || isNaN(parseInt(userId))) {
         weight: '0.00',
         purity_percentage: '91.6',
         fine_weight: '0.00',
-        rate_per_gram: '1000.00',
-        making_charges: '0.00',
+        rate_per_gram: '0.00',
+        rate_basis: 'fine',
+        value_added: '0.00',
+        stone_weight: '0.00',
+        net_weight: '0.00',
+        discount_amount: '0.00',
         item_price: '0.00',
         hsn_code: '',
         stone_charges: '0.00',
-        wastage_percentage: '0.00',
-        wastage_amount: '0.00',
-        gst_percentage: '0.00',
+        gst_percentage: '3.00',
         gst_amount: '0.00',
       },
     ]);
@@ -844,13 +814,15 @@ if (!userId || isNaN(parseInt(userId))) {
         hsn_code: item.hsn_code || null,
         purity_percentage: parseFloat(item.purity_percentage || '91.6') || 91.6,
         fine_weight: parseFloat(item.fine_weight || '0') || 0,
-        rate_per_gram: parseFloat(item.rate_per_gram || '1000') || 1000,
-        making_charges: parseFloat(item.making_charges || '0') || 0,
+        rate_per_gram: parseFloat(item.rate_per_gram || '0') || 0,
+        rate_basis: item.rate_basis || 'fine',
+        value_added: parseFloat(item.value_added || '0') || 0,
+        stone_weight: parseFloat(item.stone_weight || '0') || 0,
+        net_weight: parseFloat(item.net_weight || '0') || 0,
+        discount_amount: parseFloat(item.discount_amount || '0') || 0,
         item_price: parseFloat(item.item_price || '0') || 0,
         quantity: parseInt(item.quantity || '1') || 1,
         stone_charges: parseFloat(item.stone_charges || '0') || 0,
-        wastage_percentage: parseFloat(item.wastage_percentage || '0') || 0,
-        wastage_amount: parseFloat(item.wastage_amount || '0') || 0,
         gst_percentage: parseFloat(item.gst_percentage || '0') || 0,
         gst_amount: parseFloat(item.gst_amount || '0') || 0,
       })),
@@ -1274,15 +1246,15 @@ if (!userId || isNaN(parseInt(userId))) {
                     placeholder="0.00"
                   />
                   <FormField
-                    label="Rate (₹/gram)"
+                    label={`Rate (₹/gram) ${item.rate_basis === 'purity' ? '· on net wt' : '· on fine wt'}`}
                     value={item.rate_per_gram}
                     onChange={(e) => handleSaleItemChange(item.id, 'rate_per_gram', e.target.value)}
-                    placeholder="1000.00"
+                    placeholder="0.00"
                   />
                   <FormField
-                    label="Making Charges"
-                    value={item.making_charges}
-                    onChange={(e) => handleSaleItemChange(item.id, 'making_charges', e.target.value)}
+                    label="Value Added (%)"
+                    value={item.value_added}
+                    onChange={(e) => handleSaleItemChange(item.id, 'value_added', e.target.value)}
                     placeholder="0.00"
                   />
                 </div>
@@ -1317,15 +1289,15 @@ if (!userId || isNaN(parseInt(userId))) {
                     placeholder="0.00"
                   />
                   <FormField
-                    label="Wastage (%)"
-                    value={item.wastage_percentage}
-                    onChange={(e) => handleSaleItemChange(item.id, 'wastage_percentage', e.target.value)}
+                    label="Stone Weight"
+                    value={item.stone_weight}
+                    onChange={(e) => handleSaleItemChange(item.id, 'stone_weight', e.target.value)}
                     placeholder="0.00"
                   />
                   <FormField
-                    label="Wastage Amount (₹)"
-                    value={item.wastage_amount}
-                    readOnly
+                    label="Discount on this item (₹)"
+                    value={item.discount_amount}
+                    onChange={(e) => handleSaleItemChange(item.id, 'discount_amount', e.target.value.replace(/[^0-9.]/g, ''))}
                     placeholder="0.00"
                   />
 

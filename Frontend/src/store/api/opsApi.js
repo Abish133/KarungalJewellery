@@ -14,7 +14,7 @@ export const opsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
+  tagTypes: ['PurchaseReturns', 'Returns', 'Advances', 'Reports', 'Jobs', 'Schemes', 'Transfers', 'Audit', 'Loyalty'],
   endpoints: (builder) => ({
     // returns / credit notes
     getReturns: builder.query({
@@ -146,6 +146,22 @@ export const opsApi = createApi({
       invalidatesTags: ['Transfers', 'Reports'],
     }),
 
+    // ---- purchase returns / debit notes
+    getPurchaseReturns: builder.query({
+      query: () => '/purchasereturns',
+      transformResponse: (r) => r?.data || [],
+      providesTags: ['PurchaseReturns'],
+    }),
+    getReturnablePurchase: builder.query({
+      query: (purchaseId) => `/purchasereturns/purchase/${purchaseId}`,
+      transformResponse: (r) => r?.data,
+      providesTags: ['PurchaseReturns'],
+    }),
+    createPurchaseReturn: builder.mutation({
+      query: (body) => ({ url: '/purchasereturns', method: 'POST', body }),
+      invalidatesTags: ['PurchaseReturns', 'Reports'],
+    }),
+
     // ---- audit log (admin)
     getAuditLog: builder.query({
       query: (params = {}) => ({ url: '/audit', params }),
@@ -157,6 +173,9 @@ export const opsApi = createApi({
 });
 
 export const {
+  useGetPurchaseReturnsQuery,
+  useGetReturnablePurchaseQuery,
+  useCreatePurchaseReturnMutation,
   useGetTransfersQuery,
   useCreateTransferMutation,
   useFinishTransferMutation,

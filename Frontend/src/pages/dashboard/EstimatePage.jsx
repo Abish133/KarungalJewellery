@@ -1532,6 +1532,7 @@ import {
   useGetInventoriesQuery
 } from '../../store/api/estimateApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
+import { priceLine, pickRate } from '../../utils/pricing';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
 import { v4 as uuidv4 } from 'uuid';
@@ -1972,45 +1973,27 @@ const EstimatePage = () => {
               updatedItem.value_added = fullProduct.value_added?.toString() || '0.00';
               updatedItem.gst_percentage = '3.00'; // Set default GST to 3%
 
-              // Set rate_per_gram from rates API based on product's category
-              if (ratesData?.data && ratesData.data.length > 0) {
-                if (fullProduct.category_id) {
-                  const matchingRate = ratesData.data.find(rate =>
-                    rate.category_id === fullProduct.category_id
-                  );
-                  if (matchingRate) {
-                    updatedItem.rate_per_gram = matchingRate.rate_per_gram.toString();
-                  } else {
-                    updatedItem.rate_per_gram = ratesData.data[0].rate_per_gram.toString();
-                  }
-                } else {
-                  updatedItem.rate_per_gram = ratesData.data[0].rate_per_gram.toString();
-                }
+              // Rate for this metal and purity (a purity rate wins over the pure-metal rate)
+              updatedItem.category_id = fullProduct.category_id;
+              const picked = pickRate(ratesData, fullProduct.category_id, updatedItem.purity_percentage);
+              if (picked) {
+                updatedItem.rate_per_gram = picked.rate.toFixed(2);
+                updatedItem.rate_basis = picked.basis;
               }
+            }
+          }
+
+          // A different purity may have its own rate
+          if (field === 'purity_percentage' && updatedItem.category_id) {
+            const picked = pickRate(ratesData, updatedItem.category_id, value);
+            if (picked) {
+              updatedItem.rate_per_gram = picked.rate.toFixed(2);
+              updatedItem.rate_basis = picked.basis;
             }
           }
 
           if (field === 'product_id' && value) {
             debugInventoryForProduct(value);
-          }
-
-          // Calculate fine weight when weight or purity changes
-          if (field === 'weight' || field === 'purity_percentage') {
-            const weight = parseFloat(updatedItem.weight) || 0;
-            const purity = parseFloat(updatedItem.purity_percentage) || 0;
-            updatedItem.fine_weight = ((weight * purity) / 100).toFixed(2);
-
-            // Calculate net weight after fine weight is updated
-            const fineWeight = parseFloat(updatedItem.fine_weight) || 0;
-            const stoneWeight = parseFloat(updatedItem.stone_weight) || 0;
-            updatedItem.net_weight = (fineWeight - stoneWeight).toFixed(2);
-          }
-
-          // Calculate net weight when stone weight changes
-          if (field === 'stone_weight') {
-            const fineWeight = parseFloat(updatedItem.fine_weight) || 0;
-            const stoneWeight = parseFloat(value) || 0;
-            updatedItem.net_weight = (fineWeight - stoneWeight).toFixed(2);
           }
 
           // Handle quantity changes with inventory validation
@@ -2117,53 +2100,8 @@ const EstimatePage = () => {
 
 
 
-          // Calculate item price when relevant fields change
-          if ([
-            'weight',
-            'purity_percentage',
-            'rate_per_gram',
-            'quantity',
-            'stone_charges',
-            'gst_percentage',
-            'value_added',
-            'stone_weight'
-          ].includes(field)) {
-            const weight = parseFloat(updatedItem.weight) || 0;
-            const stoneWeight = parseFloat(updatedItem.stone_weight) || 0;
-            const purityPercentage = parseFloat(updatedItem.purity_percentage) || 0;
-            const ratePerGram = parseFloat(updatedItem.rate_per_gram) || 0;
-            const valueAddedPercent = parseFloat(updatedItem.value_added) || 0;
-            const gstPercentage = parseFloat(updatedItem.gst_percentage) || 0;
-            const stoneCharges = parseFloat(updatedItem.stone_charges) || 0;
-            const quantity = parseInt(updatedItem.quantity) || 1;
-
-            // Net Weight
-            const netWeight = weight - stoneWeight;
-            updatedItem.net_weight = netWeight.toFixed(2);
-
-            // Fine Weight
-            const fineWeight = (netWeight * purityPercentage) / 100;
-            updatedItem.fine_weight = fineWeight.toFixed(2);
-
-            // Gold Value
-            const goldValue = fineWeight * ratePerGram;
-            updatedItem.gold_value = goldValue.toFixed(2); // (optional, for debug)
-
-            // Value Added Amount
-            const valueAddedAmount = (goldValue * valueAddedPercent) / 100;
-            updatedItem.value_added_amount = valueAddedAmount.toFixed(2); // (optional, for debug)
-
-            // GST Amount
-            const gstAmount = (goldValue + valueAddedAmount + stoneCharges) * (gstPercentage / 100);
-            updatedItem.gst_amount = gstAmount.toFixed(2);
-
-            // Total Price
-            const totalPrice = goldValue + valueAddedAmount + stoneCharges + gstAmount;
-            updatedItem.total_price = (totalPrice * quantity).toFixed(2);
-            updatedItem.item_price = (totalPrice * quantity).toFixed(2);
-          }
-
-          return updatedItem;
+          // Weights, VA, discount, GST and price — same calculation on every bill screen
+          return priceLine(updatedItem);
         });
 
         // Recalculate totals
@@ -2281,6 +2219,8 @@ const EstimatePage = () => {
         stone_weight: parseFloat(item.stone_weight) || 0,
         net_weight: parseFloat(item.net_weight) || 0,
         value_added: parseFloat(item.value_added) || 0,
+        discount_amount: parseFloat(item.discount_amount) || 0,
+        rate_basis: item.rate_basis || 'fine',
         gst_percentage: parseFloat(item.gst_percentage) || 0,
         gst_amount: parseFloat(item.gst_amount) || 0,
       })),
@@ -2911,7 +2851,8 @@ const EstimatePage = () => {
                     label="Net Weight"
                     type="text"
                     value={item.net_weight}
-                    onChange={(e) => handleSaleItemChange(item.id, 'net_weight', e.target.value)}
+                    readOnly
+                    disabled={true}
                     placeholder="0.00"
                   />
                   <FormField
@@ -2932,7 +2873,7 @@ const EstimatePage = () => {
                     placeholder="0"
                   />
                   <FormField
-                    label={`Rate (₹/gram) ${isLoadingRates ? '(Loading...)' : ''}`}
+                    label={`Rate (₹/gram) ${isLoadingRates ? '(Loading...)' : item.rate_basis === 'purity' ? '· on net wt' : '· on fine wt'}`}
                     type="text"
                     value={item.rate_per_gram}
                     onChange={(e) => handleSaleItemChange(item.id, 'rate_per_gram', e.target.value)}
@@ -2973,7 +2914,14 @@ const EstimatePage = () => {
                   />
 
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <FormField
+                    label="Discount on this item (₹)"
+                    type="text"
+                    value={item.discount_amount || ''}
+                    onChange={(e) => handleSaleItemChange(item.id, 'discount_amount', e.target.value.replace(/[^0-9.]/g, ''))}
+                    placeholder="0.00"
+                  />
                   <FormField
                     label="Total Price (₹)"
                     type="text"

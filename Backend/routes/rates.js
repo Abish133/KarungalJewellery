@@ -53,7 +53,7 @@ router.get('/latest', authenticate, async (req, res) => {
   try {
     // Get the latest rate for each category
     const latestRates = await RateMaster.findAll({
-      where: { is_deleted: false },
+      where: { is_deleted: false, purity_percentage: null }, // pure-metal rates only
       attributes: [
         'rate_id',
         'category_id',
@@ -117,7 +117,7 @@ router.get('/latest-with-trend', authenticate, async (req, res) => {
   try {
     // Get all rates ordered by date (desc) for each category
     const allRates = await RateMaster.findAll({
-      where: { is_deleted: false },
+      where: { is_deleted: false, purity_percentage: null }, // pure-metal rates only
       attributes: [
         'rate_id',
         'category_id',
@@ -235,7 +235,7 @@ router.get('/latest-with-trend', authenticate, async (req, res) => {
   try {
     // Get all rates ordered by date (desc) for each category
     const allRates = await RateMaster.findAll({
-      where: { is_deleted: false },
+      where: { is_deleted: false, purity_percentage: null }, // pure-metal rates only
       attributes: [
         'rate_id',
         'category_id',

@@ -1411,7 +1411,18 @@ module.exports = (sequelize, DataTypes) => {
     },
     value_added:{
       type: DataTypes.DECIMAL(10,3),
-      allowNull: false
+      allowNull: false,
+      defaultValue: 0
+    },
+    discount_amount: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0
+    },
+    rate_basis: {
+      type: DataTypes.ENUM('fine', 'purity'),
+      allowNull: false,
+      defaultValue: 'fine'
     },
     quantity: {
       type: DataTypes.INTEGER,

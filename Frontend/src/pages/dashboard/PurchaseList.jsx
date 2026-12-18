@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiPlus, FiUser, FiCalendar, FiCreditCard, FiFilter, FiPhone, FiEye, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiUser, FiCalendar, FiCreditCard, FiFilter, FiPhone, FiEye, FiEdit, FiTrash2, FiCornerUpLeft } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../components/ui/DataTable';
@@ -223,6 +223,11 @@ const handleEdit = (purchase) => {
           {hasPermission('write') && (
             <button onClick={() => handleEdit(row)} title="Edit">
               <FiEdit className="text-yellow-500 hover:text-yellow-700" />
+            </button>
+          )}
+          {hasPermission('write') && (
+            <button onClick={() => navigate(`/purchase-returns?purchase=${row.purchase_id}`)} title="Return goods to vendor (debit note)">
+              <FiCornerUpLeft className="text-zinc-600 hover:text-zinc-900" />
             </button>
           )}
           {hasPermission('delete') && (

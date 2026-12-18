@@ -51,6 +51,7 @@ import Schemes from './pages/dashboard/Schemes'
 import StockTransfers from './pages/dashboard/StockTransfers'
 import AuditLog from './pages/dashboard/AuditLog'
 import Backup from './pages/dashboard/Backup'
+import PurchaseReturns from './pages/dashboard/PurchaseReturns'
 import Vendors from './pages/dashboard/Vendors'
 import { NotificationProvider } from './pages/dashboard/NotificationContext';
 
@@ -225,6 +226,7 @@ function App() {
           <Route path="transfers" element={<ProtectedRoute requiredScreen="transfers" requiredPermission="read" resource="transfers"><StockTransfers /></ProtectedRoute>} />
           <Route path="audit" element={<ProtectedRoute requiredScreen="audit" requiredPermission="read" resource="audit"><AuditLog /></ProtectedRoute>} />
           <Route path="backup" element={<ProtectedRoute requiredScreen="backup" requiredPermission="read" resource="backup"><Backup /></ProtectedRoute>} />
+          <Route path="purchase-returns" element={<ProtectedRoute requiredScreen="purchasereturns" requiredPermission="read" resource="purchasereturns"><PurchaseReturns /></ProtectedRoute>} />
           <Route path="advances" element={<ProtectedRoute requiredScreen="advances" requiredPermission="read" resource="advances"><Advances /></ProtectedRoute>} />
 
           <Route path="store" element={<ProtectedRoute requiredScreen="store" requiredPermission="read" resourceType="store"><Store /></ProtectedRoute>} />

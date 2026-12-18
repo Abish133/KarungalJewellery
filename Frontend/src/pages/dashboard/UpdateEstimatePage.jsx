@@ -1461,6 +1461,7 @@ import {
   useGetInventoriesQuery,
 } from '../../store/api/estimateApi';
 import { useGetProductsQuery } from '../../store/api/productApi';
+import { priceLine, pickRate } from '../../utils/pricing';
 import { useGetCategoriesQuery } from '../../store/api/categoryApi';
 import { useGetSubcategoriesQuery } from '../../store/api/subcategoryApi';
 import { v4 as uuidv4 } from 'uuid';
@@ -1638,16 +1639,20 @@ const UpdateEstimatePage = () => {
               purity_percentage: item.purity_percentage || '91.6',
               fine_weight: item.fine_weight || '0.00',
               rate_per_gram: item.rate_per_gram || '0.00',
-              making_charges: item.making_charges || '0.00',
+              rate_basis: item.rate_basis || 'fine',
+              category_id: product.category_id,
+              value_added: item.value_added ?? product.value_added ?? '0.00',
+              stone_weight: item.stone_weight ?? '0.00',
+              net_weight: item.net_weight ?? item.weight ?? '0.00',
+              discount_amount: item.discount_amount || '0.00',
               stone_charges: item.stone_charges || '0.00',
-              wastage_percentage: item.wastage_percentage || '0.00',
-              wastage_amount: item.wastage_amount || '0.00',
               gst_percentage: item.gst_percentage || '0.00',
               gst_amount: item.gst_amount || '0.00',
               item_price: item.item_price || '0.00',
-              unit_price: item.item_price || '0.00',
+              unit_price: ((parseFloat(item.item_price) || 0) / (parseInt(item.quantity, 10) || 1)).toFixed(2),
               total_price: item.item_price || '0.00',
               hsn_code: item.hsn_code || '',
+              _stored: true,
             };
           });
           setEstimateItems(mappedItems);
@@ -1723,14 +1728,16 @@ const UpdateEstimatePage = () => {
       weight: '0.00',
       purity_percentage: '91.6',
       fine_weight: '0.00',
-      rate_per_gram: '1000.00',
-      making_charges: '0.00',
+      rate_per_gram: '0.00',
+      rate_basis: 'fine',
+      value_added: '0.00',
+      stone_weight: '0.00',
+      net_weight: '0.00',
+      discount_amount: '0.00',
       item_price: '0.00',
       hsn_code: '',
       stone_charges: '0.00',
-      wastage_percentage: '0.00',
-      wastage_amount: '0.00',
-      gst_percentage: '0.00',
+      gst_percentage: '3.00',
       gst_amount: '0.00',
     };
     setEstimateItems([...estimateItems, newItem]);
@@ -1777,50 +1784,14 @@ const UpdateEstimatePage = () => {
     [inventoryData, selectedStore]
   );
 
-  // Helper function to calculate item totals
-  const calculateItemTotals = (item) => {
-    const weight = parseFloat(item.weight) || 0;
-    const purityPercentage = parseFloat(item.purity_percentage) || 0;
-    const ratePerGram = parseFloat(item.rate_per_gram) || 0;
-    const makingCharges = parseFloat(item.making_charges) || 0;
-    const stoneCharges = parseFloat(item.stone_charges) || 0;
-    const wastagePercentage = parseFloat(item.wastage_percentage) || 0;
-    const gstPercentage = parseFloat(item.gst_percentage) || 0;
-    const quantity = parseInt(item.quantity) || 1;
-
-    // Calculate fine weight
-    const fineWeight = (weight * (purityPercentage / 100)).toFixed(2);
-
-    // Calculate wastage amount
-    const wastageAmount = ((weight * ratePerGram * wastagePercentage) / 100).toFixed(2);
-
-    // Calculate base price (weight * rate per gram + making charges + stone charges + wastage amount)
-    const basePrice = (weight * ratePerGram) + makingCharges + stoneCharges + parseFloat(wastageAmount);
-
-    // Calculate GST amount
-    const gstAmount = ((basePrice * gstPercentage) / 100).toFixed(2);
-
-    // Calculate unit price (base price + GST)
-    const unitPrice = (basePrice + parseFloat(gstAmount)).toFixed(2);
-
-    // Calculate total price (unit price * quantity)
-    const totalPrice = (unitPrice * quantity).toFixed(2);
-
-    return {
-      ...item,
-      fine_weight: fineWeight,
-      wastage_amount: wastageAmount,
-      gst_amount: gstAmount,
-      unit_price: unitPrice,
-      item_price: unitPrice,
-      total_price: totalPrice,
-    };
-  };
+  // Saved lines keep their stored price until something on them changes; others use the shared calculation
+  const calculateItemTotals = (item) => (item._stored ? item : priceLine(item));
 
   // Update estimate item
   const updateEstimateItem = (index, field, value) => {
     const updatedItems = [...estimateItems];
     const updatedItem = { ...updatedItems[index] };
+    delete updatedItem._stored; // this line is being changed, so price it again
     const productId = parseInt(updatedItem.product_id);
 
     if (field === 'quantity') {
@@ -1903,14 +1874,29 @@ const UpdateEstimatePage = () => {
         updatedItem.product_code = selectedProduct.product_code;
         updatedItem.weight = selectedProduct.weight?.toString() || '0.00';
         updatedItem.purity_percentage = selectedProduct.purity_percentage?.toString() || '91.6';
-        updatedItem.making_charges = selectedProduct.making_charges?.toString() || '0.00';
         updatedItem.hsn_code = selectedProduct.hsn_code || '';
-        updatedItem.stone_charges = selectedProduct.stone_charges?.toString() || '0.00';
-        updatedItem.wastage_percentage = selectedProduct.wastage_percentage?.toString() || '0.00';
-        updatedItem.gst_percentage = selectedProduct.gst_percentage?.toString() || '0.00';
+        const full = products.find((p) => String(p.product_id) === String(value)) || {};
+        updatedItem.stone_charges = full.stone_charges?.toString() || '0.00';
+        updatedItem.stone_weight = full.stone_weight?.toString() || '0.00';
+        updatedItem.value_added = full.value_added?.toString() || '0.00';
+        updatedItem.gst_percentage = '3.00';
+        updatedItem.category_id = full.category_id;
+        const picked = pickRate(ratesData, full.category_id, updatedItem.purity_percentage);
+        if (picked) {
+          updatedItem.rate_per_gram = picked.rate.toFixed(2);
+          updatedItem.rate_basis = picked.basis;
+        }
       }
     } else {
       updatedItem[field] = value;
+      if (field === 'purity_percentage') {
+        const cat = updatedItem.category_id || products.find((p) => String(p.product_id) === String(updatedItem.product_id))?.category_id;
+        const picked = cat ? pickRate(ratesData, cat, value) : null;
+        if (picked) {
+          updatedItem.rate_per_gram = picked.rate.toFixed(2);
+          updatedItem.rate_basis = picked.basis;
+        }
+      }
     }
 
     // Recalculate all dependent fields
@@ -2092,10 +2078,12 @@ const UpdateEstimatePage = () => {
           purity_percentage: parseFloat(item.purity_percentage || 0),
           fine_weight: parseFloat(item.fine_weight || 0),
           rate_per_gram: parseFloat(item.rate_per_gram || 0),
-          making_charges: parseFloat(item.making_charges || 0),
+          rate_basis: item.rate_basis || 'fine',
+          value_added: parseFloat(item.value_added || 0),
+          stone_weight: parseFloat(item.stone_weight || 0),
+          net_weight: parseFloat(item.net_weight || 0),
+          discount_amount: parseFloat(item.discount_amount || 0),
           stone_charges: parseFloat(item.stone_charges || 0),
-          wastage_percentage: parseFloat(item.wastage_percentage || 0),
-          wastage_amount: parseFloat(item.wastage_amount || 0),
           gst_percentage: parseFloat(item.gst_percentage || 0),
           gst_amount: parseFloat(item.gst_amount || 0),
           item_price: parseFloat(item.item_price || 0),
@@ -2557,18 +2545,18 @@ const UpdateEstimatePage = () => {
                     placeholder="0"
                   />
                   <FormField
-                    label={`Rate (₹/gram) ${isLoadingRates ? '(Loading...)' : ''}`}
+                    label={`Rate (₹/gram) ${isLoadingRates ? '(Loading...)' : item.rate_basis === 'purity' ? '· on net wt' : '· on fine wt'}`}
                     type="text"
                     value={item.rate_per_gram}
                     onChange={(e) => updateEstimateItem(index, 'rate_per_gram', e.target.value)}
                     placeholder="0"
                   />
                   <FormField
-                    label="Making Charges"
+                    label="Value Added (%)"
                     type="text"
-                    value={item.making_charges}
-                    onChange={(e) => updateEstimateItem(index, 'making_charges', e.target.value)}
-                    placeholder="0"
+                    value={item.value_added}
+                    onChange={(e) => updateEstimateItem(index, 'value_added', e.target.value)}
+                    placeholder="0.00"
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -2580,17 +2568,17 @@ const UpdateEstimatePage = () => {
                     placeholder="0.00"
                   />
                   <FormField
-                    label="Wastage (%)"
+                    label="Stone Weight"
                     type="text"
-                    value={item.wastage_percentage}
-                    onChange={(e) => updateEstimateItem(index, 'wastage_percentage', e.target.value)}
+                    value={item.stone_weight}
+                    onChange={(e) => updateEstimateItem(index, 'stone_weight', e.target.value)}
                     placeholder="0.00"
                   />
                   <FormField
-                    label="Wastage Amount"
+                    label="Discount on this item (₹)"
                     type="text"
-                    value={item.wastage_amount}
-                    readOnly
+                    value={item.discount_amount}
+                    onChange={(e) => updateEstimateItem(index, 'discount_amount', e.target.value.replace(/[^0-9.]/g, ''))}
                     placeholder="0.00"
                   />
                 </div>

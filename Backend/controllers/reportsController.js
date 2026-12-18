@@ -191,7 +191,7 @@ const stockReport = wrap('stock', async (req) => {
       p.is_Seconds, c.category_name, sc.subcategory_name, p.category_id, p.created_at,
       COALESCE(SUM(i.available_quantity),0) quantity, COALESCE(SUM(i.overall_weight),0) seconds_weight,
       MIN(i.created_at) first_stocked,
-      (SELECT rm.rate_per_gram FROM rate_masters rm WHERE rm.category_id = p.category_id ORDER BY rm.rate_date DESC, rm.rate_id DESC LIMIT 1) rate
+      (SELECT rm.rate_per_gram FROM rate_masters rm WHERE rm.category_id = p.category_id AND rm.is_deleted = false AND rm.purity_percentage IS NULL ORDER BY rm.rate_date DESC, rm.rate_id DESC LIMIT 1) rate
     FROM products p
     LEFT JOIN inventories i ON i.product_id = p.product_id AND i.is_deleted = 0 ${storeClause('i', r.storeId)}
     LEFT JOIN categories c ON c.category_id = p.category_id

@@ -2508,21 +2508,11 @@ const createEstimateWithItemsAndLedger = async (req, res) => {
       }
 
       // Fetch inventory settings for the store
-      const inventorySettings = await InventorySettings.findOne({
+      const inventorySettings = (await InventorySettings.findOne({
         where: { store_id: parseInt(estimate.store_id), is_deleted: false },
         transaction,
-      });
-
-      if (!inventorySettings) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Inventory settings not found for the specified store',
-          statusCode: 400,
-          error: 'Missing inventory settings',
-        });
-      }
+      }))
+        || { inventory_stock_type: 0 }; // FIFO until the store chooses in Settings
 
       // Validate inventory for each estimate item
       for (const item of estimate_items) {
@@ -2923,21 +2913,11 @@ const updateEstimateWithItemsAndLedger = async (req, res) => {
       }
 
       // Fetch inventory settings for the store
-      const inventorySettings = await InventorySettings.findOne({
+      const inventorySettings = (await InventorySettings.findOne({
         where: { store_id: parseInt(estimate.store_id), is_deleted: false },
         transaction,
-      });
-
-      if (!inventorySettings) {
-        await transaction.rollback();
-        return responseHandler(res, {
-          data: null,
-          status: 'error',
-          message: 'Inventory settings not found for the specified store',
-          statusCode: 400,
-          error: 'Missing inventory settings',
-        });
-      }
+      }))
+        || { inventory_stock_type: 0 }; // FIFO until the store chooses in Settings
 
       // Converted / cancelled estimates are closed
       const current = await Estimate.findByPk(id, { transaction });
@@ -3707,9 +3687,11 @@ const convertEstimateToSale = async (req, res) => {
         fine_weight: it.fine_weight || 0,
         rate_per_gram: it.rate_per_gram || 0,
         stone_charges: it.stone_charges || 0,
-        stone_weight: 0,
-        net_weight: it.weight,
-        value_added: it.wastage_percentage || 0,
+        stone_weight: it.stone_weight || 0,
+        net_weight: it.net_weight ?? it.weight,
+        value_added: it.value_added ?? it.wastage_percentage ?? 0,
+        discount_amount: it.discount_amount || 0,
+        rate_basis: it.rate_basis || 'fine',
         gst_percentage: gstPct,
         gst_amount: gstAmount,
         item_price: round2(taxable + lineGstTotal),
